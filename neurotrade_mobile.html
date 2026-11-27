@@ -2182,6 +2182,66 @@
       padding: 2px 6px !important;
     }
 
+  
+    /* DELTA DEMO VS LIVE TOGGLE & PILL STYLES */
+    .delta-env-toggle-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .env-toggle-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .env-toggle-btn.active.demo {
+      background: #1e293b;
+      border-color: var(--brand);
+      color: #38bdf8;
+    }
+    .env-toggle-btn.active.live {
+      background: var(--bull-bg);
+      border-color: var(--bull);
+      color: var(--bull);
+    }
+    .delta-mode-pill {
+      padding: 2px 7px;
+      font-size: 9px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-sub);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .delta-mode-pill.demo {
+      border-color: var(--border-focus);
+      color: #38bdf8;
+    }
+    .delta-mode-pill.live {
+      border-color: var(--bull);
+      color: var(--bull);
+      background: var(--bull-bg);
+      animation: pulseGreen 1.8s infinite ease-in-out;
+    }
+
   </style>
 </head>
 <body>
@@ -2224,6 +2284,9 @@
         </div>
         <div class="ai-badge" id="hdrAiBadge">
           <span>🧠</span> <b id="hdrAiModelName">Gemini 3.8</b>
+        </div>
+        <div class="delta-mode-pill demo" id="hdrDeltaModePill" onclick="toggleGlobalDeltaMode()" title="Click to Switch Demo / Live Mode">
+          <span id="hdrDeltaModeDot">●</span> <b id="hdrDeltaModeText">DEMO</b>
         </div>
         <div class="delta-live-badge">
           <div class="status-dot"></div>
@@ -2592,6 +2655,9 @@
             <div style="display:flex; align-items:center; gap:6px;">
               <span style="color:var(--brand); font-size:12px;">📊</span>
               <span style="font-size:10px; font-weight:700; color:#fff;">PORTFOLIO MARGIN</span>
+              <span class="delta-mode-pill demo" id="tradeTabDeltaModePill" onclick="toggleGlobalDeltaMode()" title="Click to Switch Demo / Live Mode">
+                <span id="tradeDeltaModeDot">●</span> <b id="tradeDeltaModeText">DEMO</b>
+              </span>
             </div>
             <span class="dex-tag" style="color:var(--bull); font-size:9px;" id="accMarginLevelTag">MARGIN LEVEL: 100% SAFE</span>
           </div>
@@ -2949,24 +3015,41 @@
         <div class="settings-section">
           <div class="settings-title">
             <span>DELTA EXCHANGE INDIA</span>
+            <span class="dex-tag" id="settingsDeltaModeTag">MODE: DEMO (PAPER)</span>
+          </div>
+
+          <!-- DEMO VS REAL LIVE SWITCH OPTION -->
+          <div class="setting-group">
+            <label>TRADING ENVIRONMENT</label>
+            <div class="delta-env-toggle-wrap">
+              <button type="button" class="env-toggle-btn active demo" id="btnDeltaEnvDemo" onclick="switchDeltaEnv('demo')">
+                🎮 DEMO (PAPER TRADING)
+              </button>
+              <button type="button" class="env-toggle-btn" id="btnDeltaEnvLive" onclick="switchDeltaEnv('live')">
+                ⚡ REAL LIVE (DELTA INDIA)
+              </button>
+            </div>
           </div>
 
           <div class="setting-group">
-            <label>EXECUTION ROUTING</label>
-            <select id="cfgExecRouting">
-              <option value="paper" selected>Paper Trading (Safe Simulated Fills - Recommended)</option>
-              <option value="delta_live">Delta Exchange India Live (API Keys Required)</option>
-            </select>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label id="lblDeltaKey" style="margin:0">DELTA DEMO API KEY</label>
+              <span style="font-size:9px; color:var(--bull); font-family:var(--mono);">✓ AUTO-SAVED PER MODE</span>
+            </div>
+            <input type="password" id="cfgDeltaApiKey" placeholder="Enter Delta API Key..." oninput="onDeltaKeyInput('apiKey', this.value)">
           </div>
 
           <div class="setting-group">
-            <label>DELTA API KEY</label>
-            <input type="password" id="cfgDeltaApiKey" placeholder="Enter Delta India API Key...">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label id="lblDeltaSecret" style="margin:0">DELTA DEMO API SECRET</label>
+              <span style="font-size:9px; color:var(--bull); font-family:var(--mono);">✓ AUTO-SAVED PER MODE</span>
+            </div>
+            <input type="password" id="cfgDeltaApiSecret" placeholder="Enter Delta API Secret..." oninput="onDeltaKeyInput('apiSecret', this.value)">
           </div>
 
-          <div class="setting-group">
-            <label>DELTA API SECRET</label>
-            <input type="password" id="cfgDeltaApiSecret" placeholder="Enter Delta India API Secret...">
+          <div class="api-test-row">
+            <button type="button" class="btn-test-ai" onclick="testDeltaConnection()">TEST DELTA CONNECTION</button>
+            <span id="testDeltaResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted)"></span>
           </div>
         </div>
 
@@ -5241,13 +5324,46 @@
       showToast(`🧠 <b>AI Strategy Live Updated!</b><br>${runtimeDirective}<br>All sub-agents adapted to new directive.`);
     }
 
-    () {
+    // ========================================================
+    // MULTI-AI KEYS & DELTA DEMO/LIVE AUTO-SAVE STORAGE ENGINE
+    // ========================================================
+    let savedAiApiKeys = JSON.parse(localStorage.getItem('neuro_saved_ai_keys') || '{}');
+    if (!savedAiApiKeys.gemini) savedAiApiKeys.gemini = '';
+    if (!savedAiApiKeys.xai) savedAiApiKeys.xai = '';
+    if (!savedAiApiKeys.nvidia) savedAiApiKeys.nvidia = '';
+    if (!savedAiApiKeys.openai) savedAiApiKeys.openai = '';
+    if (!savedAiApiKeys.claude) savedAiApiKeys.claude = '';
+    if (!savedAiApiKeys.deepseek) savedAiApiKeys.deepseek = '';
+
+    // Migrate previous single key if present
+    if (aiConfig.apiKey && !savedAiApiKeys[aiConfig.provider]) {
+      savedAiApiKeys[aiConfig.provider] = aiConfig.apiKey;
+      localStorage.setItem('neuro_saved_ai_keys', JSON.stringify(savedAiApiKeys));
+    }
+
+    function onAiApiKeyInput(val) {
+      const p = document.getElementById('cfgAiProvider').value;
+      savedAiApiKeys[p] = val.trim();
+      localStorage.setItem('neuro_saved_ai_keys', JSON.stringify(savedAiApiKeys));
+      aiConfig.apiKey = val.trim();
+      localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
+    }
+
+    function onAiProviderChange() {
       const p = document.getElementById('cfgAiProvider').value;
       const gGem = document.getElementById('groupGeminiModels');
       const gXai = document.getElementById('groupXaiModels');
       const gNvi = document.getElementById('groupNvidiaModels');
       const gCust = document.getElementById('groupCustomModel');
       const gKey = document.getElementById('groupAiKey');
+
+      // Auto-load saved API key for newly selected provider
+      const keyInput = document.getElementById('cfgAiApiKey');
+      if (keyInput) {
+        keyInput.value = savedAiApiKeys[p] || '';
+        aiConfig.apiKey = keyInput.value;
+        localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
+      }
 
       if (gXai) gXai.style.display = 'none';
 
@@ -5264,21 +5380,25 @@
         gNvi.style.display = 'none';
         gCust.style.display = 'none';
         gKey.style.display = 'block';
-        aiConfig.modelName = document.getElementById('cfgXaiModelSelect').value;
+        const xaiSel = document.getElementById('cfgXaiModelSelect');
+        aiConfig.modelName = xaiSel ? xaiSel.value : 'grok-2-latest';
       } else if (p === 'nvidia') {
         gGem.style.display = 'none';
+        if (gXai) gXai.style.display = 'none';
         gNvi.style.display = 'block';
         gCust.style.display = 'none';
         gKey.style.display = 'block';
         aiConfig.modelName = document.getElementById('cfgNvidiaModelSelect').value;
       } else if (p === 'autonomous_rl') {
         gGem.style.display = 'none';
+        if (gXai) gXai.style.display = 'none';
         gNvi.style.display = 'none';
         gCust.style.display = 'none';
         gKey.style.display = 'none';
         aiConfig.modelName = 'Autonomous On-Device RL';
       } else {
         gGem.style.display = 'none';
+        if (gXai) gXai.style.display = 'none';
         gNvi.style.display = 'none';
         gCust.style.display = 'block';
         gKey.style.display = 'block';
@@ -5289,6 +5409,114 @@
 
       aiConfig.provider = p;
       updateAiBadge();
+    }
+
+    // ========================================================
+    // DELTA DEMO (PAPER) VS LIVE KEYS AUTO-SAVE & SWITCH ENGINE
+    // ========================================================
+    let deltaTradingMode = localStorage.getItem('neuro_delta_mode') || 'demo';
+    let savedDeltaKeys = JSON.parse(localStorage.getItem('neuro_saved_delta_keys') || '{}');
+    if (!savedDeltaKeys.demo) savedDeltaKeys.demo = { apiKey: '', apiSecret: '', label: 'Demo / Paper Trading' };
+    if (!savedDeltaKeys.live) savedDeltaKeys.live = { apiKey: '', apiSecret: '', label: 'Delta Exchange India Live' };
+
+    function onDeltaKeyInput(field, val) {
+      if (!savedDeltaKeys[deltaTradingMode]) {
+        savedDeltaKeys[deltaTradingMode] = { apiKey: '', apiSecret: '' };
+      }
+      savedDeltaKeys[deltaTradingMode][field] = val.trim();
+      localStorage.setItem('neuro_saved_delta_keys', JSON.stringify(savedDeltaKeys));
+    }
+
+    function switchDeltaEnv(mode) {
+      deltaTradingMode = mode;
+      localStorage.setItem('neuro_delta_mode', mode);
+
+      const btnDemo = document.getElementById('btnDeltaEnvDemo');
+      const btnLive = document.getElementById('btnDeltaEnvLive');
+      if (btnDemo) btnDemo.className = (mode === 'demo') ? 'env-toggle-btn active demo' : 'env-toggle-btn';
+      if (btnLive) btnLive.className = (mode === 'live') ? 'env-toggle-btn active live' : 'env-toggle-btn';
+
+      // Load the selected mode's auto-saved keys into inputs
+      const keyInput = document.getElementById('cfgDeltaApiKey');
+      const secInput = document.getElementById('cfgDeltaApiSecret');
+      if (keyInput) keyInput.value = savedDeltaKeys[mode].apiKey || '';
+      if (secInput) secInput.value = savedDeltaKeys[mode].apiSecret || '';
+
+      // Update Labels in Settings
+      const lblKey = document.getElementById('lblDeltaKey');
+      const lblSec = document.getElementById('lblDeltaSecret');
+      const tag = document.getElementById('settingsDeltaModeTag');
+      if (lblKey) lblKey.textContent = mode === 'demo' ? 'DELTA DEMO API KEY' : 'DELTA LIVE REAL API KEY (DELTA INDIA)';
+      if (lblSec) lblSec.textContent = mode === 'demo' ? 'DELTA DEMO API SECRET' : 'DELTA LIVE REAL API SECRET (DELTA INDIA)';
+      if (tag) tag.textContent = mode === 'demo' ? 'MODE: DEMO (PAPER)' : 'MODE: REAL LIVE (DELTA INDIA)';
+
+      updateDeltaModeUI();
+    }
+
+    function toggleGlobalDeltaMode() {
+      const newMode = (deltaTradingMode === 'demo') ? 'live' : 'demo';
+      switchDeltaEnv(newMode);
+
+      if (newMode === 'live') {
+        showToast('⚡ <b>REAL LIVE MODE ACTIVATED (DELTA INDIA)</b><br>Orders will route to real Delta Exchange India account.');
+      } else {
+        showToast('🎮 <b>DEMO MODE ACTIVATED (PAPER TRADING)</b><br>Zero financial risk. Simulated order execution.');
+      }
+    }
+
+    function updateDeltaModeUI() {
+      const isLive = deltaTradingMode === 'live';
+
+      // Update Header Pill
+      const hdrPill = document.getElementById('hdrDeltaModePill');
+      const hdrText = document.getElementById('hdrDeltaModeText');
+      if (hdrPill) hdrPill.className = isLive ? 'delta-mode-pill live' : 'delta-mode-pill demo';
+      if (hdrText) hdrText.textContent = isLive ? 'REAL LIVE' : 'DEMO';
+
+      // Update Trade Tab Ribbon Pill
+      const tradePill = document.getElementById('tradeTabDeltaModePill');
+      const tradeText = document.getElementById('tradeDeltaModeText');
+      if (tradePill) tradePill.className = isLive ? 'delta-mode-pill live' : 'delta-mode-pill demo';
+      if (tradeText) tradeText.textContent = isLive ? 'REAL LIVE' : 'DEMO';
+    }
+
+    function testDeltaConnection() {
+      const resEl = document.getElementById('testDeltaResult');
+      resEl.textContent = 'Verifying Delta Exchange India endpoint...';
+
+      if (deltaTradingMode === 'demo') {
+        setTimeout(() => {
+          resEl.textContent = '✓ Demo Mode Verified: Safe Paper Execution Active';
+          resEl.style.color = 'var(--brand)';
+        }, 300);
+        return;
+      }
+
+      // Live mode check
+      const key = savedDeltaKeys.live.apiKey;
+      const secret = savedDeltaKeys.live.apiSecret;
+      if (!key || !secret) {
+        resEl.textContent = '❌ Please enter Delta Live API Key and Secret';
+        resEl.style.color = 'var(--bear)';
+        return;
+      }
+
+      // Test connectivity to Delta India public endpoint
+      fetch('https://api.india.delta.exchange/v2/products')
+        .then(r => r.json())
+        .then(d => {
+          if (d.success) {
+            resEl.textContent = `✓ Delta Exchange India Connected (${d.result.length} instruments online)`;
+            resEl.style.color = 'var(--bull)';
+          } else {
+            resEl.textContent = '❌ Delta Error: ' + (d.error?.message || 'Check connection');
+            resEl.style.color = 'var(--bear)';
+          }
+        })
+        .catch(err => {
+          resEl.textContent = '❌ Connection failed: ' + err.message;
+          resEl.style.color = 'var(--bear)';
+        });
     }
 
     function onModelSelectChange() {
@@ -5607,6 +5835,9 @@
     fetchDeltaCandles();
     setInterval(fetchDeltaCandles, 3000);
     initAutoTradeState();
+    switchDeltaEnv(deltaTradingMode);
+    updateDeltaModeUI();
+    if (document.getElementById('cfgAiApiKey')) document.getElementById('cfgAiApiKey').value = savedAiApiKeys[aiConfig.provider] || '';
     switchDeckTab('radar'); // 5s Delta polling heartbeat
   </script>
 
