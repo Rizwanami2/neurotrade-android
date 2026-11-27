@@ -525,7 +525,7 @@
       border-left: 2px solid var(--brand);
     }
 
-    /* "TRADE KORO" ACTION BUTTON */
+    /* EXECUTE SIGNAL ACTION BUTTON */
     .trade-koro-container {
       display: flex;
       flex-direction: column;
@@ -2365,7 +2365,7 @@
 
       <!-- MASTER AGENT EXECUTIVE DECISION BANNER -->
       
-      <!-- ADVANCE SIGNAL & PREDICTIVE SETUP RADAR (অগ্রিম সিগন্যাল ও এন্ট্রি-TP-SL রাডার) -->
+      <!-- ADVANCE SIGNAL & PREDICTIVE SETUP RADAR -->
       <div class="advance-radar-card" id="advanceRadarCard">
         <div class="advance-radar-header">
           <div class="advance-title-row">
@@ -2389,12 +2389,12 @@
         <!-- Four Key Level Cards: Potential Entry Zone, Stop Loss, Conservative TP1, Runner TP2 -->
         <div class="adv-levels-grid">
           <div class="adv-level-box entry-zone">
-            <div class="adv-lbl">POTENTIAL ENTRY ZONE (কোথায় এন্ট্রি)</div>
+            <div class="adv-lbl">POTENTIAL ENTRY ZONE</div>
             <div class="adv-val" id="advEntryZone">--</div>
             <div class="adv-sub" id="advEntryDist">Awaiting Delta candles...</div>
           </div>
           <div class="adv-level-box stop-loss">
-            <div class="adv-lbl">PRECISE STOP LOSS (SL কি থাকবে)</div>
+            <div class="adv-lbl">PRECISE STOP LOSS (SL)</div>
             <div class="adv-val" id="advStopLoss" style="color:var(--bear)">--</div>
             <div class="adv-sub" id="advSlDist">1.5 ATR Invalidation</div>
           </div>
@@ -2412,7 +2412,7 @@
 
         <!-- Strategy Logic & Explicit Trigger Condition -->
         <div class="adv-condition-box">
-          <div class="adv-condition-title">🎯 ADVANCE TRIGGER CONDITION (কখন ও কিভাবে ট্রেড নিবেন):</div>
+          <div class="adv-condition-title">🎯 ADVANCE TRIGGER CONDITION:</div>
           <div class="adv-condition-text" id="advConditionText">
             AI agents analyzing recent Delta Exchange orderbook liquidity, swing highs/lows, and moving average pullbacks.
           </div>
@@ -2493,7 +2493,7 @@
           [MASTER]: Delta live candles verified. Signal (RSI2+DT) & Trend aligned Bullish. Risk approved 1% capital allocation.
         </div>
 
-        <!-- "TRADE KORO" ACTION BUTTON -->
+        <!-- EXECUTE SIGNAL ACTION BUTTON -->
         <div class="trade-koro-container">
           <div class="auto-trade-master-row">
             <div>
@@ -2507,7 +2507,7 @@
           </div>
           
           <button class="btn-trade-koro" id="btnTradeKoro" onclick="executeMasterTrade()">
-            ⚡ TRADE KORO (EXECUTE SIGNAL)
+            ⚡ EXECUTE MASTER SIGNAL
           </button>
 
 
@@ -4213,14 +4213,14 @@
       document.getElementById('lvlSl').textContent = '$' + (isLong ? last.close - slDist : last.close + slDist).toFixed(1);
       document.getElementById('lvlTp').textContent = '$' + (isLong ? last.close + tpDist : last.close - tpDist).toFixed(1);
 
-      // Update "TRADE KORO" Button Mode
+      // Update Execute Signal Button Mode
       const btnTrade = document.getElementById('btnTradeKoro');
       if (masterVerdict.includes('SELL')) {
         btnTrade.className = 'btn-trade-koro sell-mode';
-        btnTrade.innerHTML = '⚡ TRADE KORO (EXECUTE SHORT)';
+        btnTrade.innerHTML = '⚡ EXECUTE SHORT SIGNAL';
       } else {
         btnTrade.className = 'btn-trade-koro';
-        btnTrade.innerHTML = '⚡ TRADE KORO (EXECUTE LONG)';
+        btnTrade.innerHTML = '⚡ EXECUTE LONG SIGNAL';
       }
 
       // Sub-Agent UI
@@ -4284,7 +4284,7 @@
       stream.insertBefore(msg, stream.firstChild);
     }
 
-    // Master Trade Execution ("TRADE KORO")
+    // Master Trade Execution
     function executeMasterTrade() {
       if (currentCandles.length === 0) return;
       const last = currentCandles[currentCandles.length - 1];
@@ -4307,7 +4307,7 @@
         lots: lot,
         leverage: prof.leverage || 5,
         openTime: new Date().toLocaleTimeString(),
-        type: 'TRADE_KORO'
+        type: 'MASTER_SIGNAL'
       };
 
       runningTrades.push(trade);
@@ -4320,13 +4320,13 @@
         position: isLong ? 'belowBar' : 'aboveBar',
         color: isLong ? '#10b981' : '#ef4444',
         shape: isLong ? 'arrowUp' : 'arrowDown',
-        text: `TRADE KORO ${trade.side} @ $${last.close.toFixed(1)}`
+        text: `MASTER SIGNAL ${trade.side} @ $${last.close.toFixed(1)}`
       }]);
 
       const stream = document.getElementById('debateStream');
       const msg = document.createElement('div');
       msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[EXECUTION]:</span> ⚡ TRADE KORO ${trade.side} ${trade.symbol} @ $${last.close.toFixed(1)} (Lev: ${trade.leverage}x, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
+      msg.innerHTML = `<span class="speaker">[EXECUTION]:</span> ⚡ MASTER SIGNAL ${trade.side} ${trade.symbol} @ $${last.close.toFixed(1)} (Lev: ${trade.leverage}x, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
       stream.insertBefore(msg, stream.firstChild);
 
       switchNavTab('trades');
