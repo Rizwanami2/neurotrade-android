@@ -4262,10 +4262,12 @@
       renderRunningTrades();
 
       const stream = document.getElementById('debateStream');
-      const msg = document.createElement('div');
-      msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[AUTONOMOUS ROBOT]:</span> 🤖 Auto-Executed ${trade.side} ${trade.symbol} @ $${price.toFixed(1)} (Lots: ${lot}, Lev: ${trade.leverage}x, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
-      stream.insertBefore(msg, stream.firstChild);
+      if (stream) {
+        const msg = document.createElement('div');
+              msg.className = 'debate-msg master';
+              msg.innerHTML = `<span class="speaker">[AUTONOMOUS ROBOT]:</span> 🤖 Auto-Executed ${trade.side} ${trade.symbol} @ $${price.toFixed(1)} (Lots: ${lot}, Lev: ${trade.leverage}x, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
+              stream.insertBefore(msg, stream.firstChild);
+      }
     }
 
     // Master Trade Execution
@@ -4308,10 +4310,12 @@
       }]);
 
       const stream = document.getElementById('debateStream');
-      const msg = document.createElement('div');
-      msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[EXECUTION]:</span> ⚡ MASTER SIGNAL ${trade.side} ${trade.symbol} @ $${last.close.toFixed(1)} (Lev: ${trade.leverage}x, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
-      stream.insertBefore(msg, stream.firstChild);
+      if (stream) {
+        const msg = document.createElement('div');
+              msg.className = 'debate-msg master';
+              msg.innerHTML = `<span class="speaker">[EXECUTION]:</span> ⚡ MASTER SIGNAL ${trade.side} ${trade.symbol} @ $${last.close.toFixed(1)} (Lev: ${trade.leverage}x, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
+              stream.insertBefore(msg, stream.firstChild);
+      }
 
       switchNavTab('trades');
     }
@@ -4482,10 +4486,12 @@
         switchTradeSubTab('orders');
 
         const stream = document.getElementById('debateStream');
+      if (stream) {
         const msg = document.createElement('div');
-        msg.className = 'debate-msg';
-        msg.innerHTML = `<span class="speaker" style="color:var(--brand)">[ORDERBOOK]:</span> Limit Order Placed: ${order.side} ${order.symbol} @ $${limitPrice.toFixed(1)} (${lot} lots, ${manualLev}x Lev).`;
-        stream.insertBefore(msg, stream.firstChild);
+                msg.className = 'debate-msg';
+                msg.innerHTML = `<span class="speaker" style="color:var(--brand)">[ORDERBOOK]:</span> Limit Order Placed: ${order.side} ${order.symbol} @ $${limitPrice.toFixed(1)} (${lot} lots, ${manualLev}x Lev).`;
+                stream.insertBefore(msg, stream.firstChild);
+      }
 
         alert(`✓ Limit Order Placed: ${order.side} ${order.symbol} @ $${limitPrice.toFixed(1)}`);
       } else {
@@ -4513,10 +4519,12 @@
         switchTradeSubTab('positions');
 
         const stream = document.getElementById('debateStream');
+      if (stream) {
         const msg = document.createElement('div');
-        msg.className = 'debate-msg';
-        msg.innerHTML = `<span class="speaker" style="color:var(--bull)">[MARKET FILL]:</span> Executed ${trade.side} ${trade.symbol} (${trade.lots} lots, ${trade.leverage}x Lev) @ $${execPrice.toFixed(1)}.`;
-        stream.insertBefore(msg, stream.firstChild);
+                msg.className = 'debate-msg';
+                msg.innerHTML = `<span class="speaker" style="color:var(--bull)">[MARKET FILL]:</span> Executed ${trade.side} ${trade.symbol} (${trade.lots} lots, ${trade.leverage}x Lev) @ $${execPrice.toFixed(1)}.`;
+                stream.insertBefore(msg, stream.firstChild);
+      }
       }
 
       updateAccountMarginBar();
@@ -4561,7 +4569,7 @@
     // Running Positions Renderer with Full Actions
     function saveRunningTrades() {
       localStorage.setItem('neuro_running_trades', JSON.stringify(runningTrades));
-      document.getElementById('runningCount').textContent = runningTrades.length;
+      const rc = document.getElementById('runningCount'); if (rc) rc.textContent = runningTrades.length;
       document.getElementById('navTradesCount').textContent = runningTrades.length;
       document.getElementById('tSubPosCount').textContent = runningTrades.length;
     }
@@ -4798,10 +4806,12 @@
       updateAccountMarginBar();
 
       const stream = document.getElementById('debateStream');
-      const msg = document.createElement('div');
-      msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[RECONCILIATION]:</span> Closed ${closedTrade.side} ${closedTrade.symbol} @ $${mark.toFixed(1)} PnL: ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${reason}). Balance: $${paperBalance.toFixed(2)}`;
-      stream.insertBefore(msg, stream.firstChild);
+      if (stream) {
+        const msg = document.createElement('div');
+              msg.className = 'debate-msg master';
+              msg.innerHTML = `<span class="speaker">[RECONCILIATION]:</span> Closed ${closedTrade.side} ${closedTrade.symbol} @ $${mark.toFixed(1)} PnL: ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${reason}). Balance: $${paperBalance.toFixed(2)}`;
+              stream.insertBefore(msg, stream.firstChild);
+      }
     }
 
     // Enhanced Ticker Execution Loop (Auto-Check Running Positions AND Pending Limit Orders)
@@ -4838,10 +4848,12 @@
           saveRunningTrades();
 
           const stream = document.getElementById('debateStream');
-          const msg = document.createElement('div');
-          msg.className = 'debate-msg';
-          msg.innerHTML = `<span class="speaker" style="color:var(--bull)">[LIMIT FILLED]:</span> ${filledTrade.side} ${filledTrade.symbol} @ $${filledTrade.entryPrice.toFixed(1)}. Position is now ACTIVE!`;
-          stream.insertBefore(msg, stream.firstChild);
+      if (stream) {
+        const msg = document.createElement('div');
+                  msg.className = 'debate-msg';
+                  msg.innerHTML = `<span class="speaker" style="color:var(--bull)">[LIMIT FILLED]:</span> ${filledTrade.side} ${filledTrade.symbol} @ $${filledTrade.entryPrice.toFixed(1)}. Position is now ACTIVE!`;
+                  stream.insertBefore(msg, stream.firstChild);
+      }
         }
       }
 
@@ -5209,119 +5221,6 @@
       }
 
       showToast(`⚡ <b>Strategy Profile Activated:</b> ${prof.name}<br>Agent weights & risk rules updated in real time!`);
-    }
-
-    // ==========================================
-    let aiChatHistory = [];
-    let runtimeDirective = localStorage.getItem('neuro_runtime_directive') || 'Standard Order Block & DualThrust Confluence';
-
-    
-    // ==========================================
-    let tabChatConversation = JSON.parse(localStorage.getItem('neuro_tab_chat_history') || '[]');
-
-    ):</b><br>
-            Hello Trader. I am your active trading engine connected live to Delta Exchange India.
-            <br><br>
-            You can ask me to:
-            <br>• Analyze current <b>BTCUSD</b> or <b>XAUTUSD</b> Order Blocks and Liquidity
-            <br>• Advise on entry zones, Stop Loss, and Take Profit
-            <br>• Update live strategy in runtime (e.g. <i>"Tighten SL to 1 ATR"</i>, <i>"Focus on 5M Scalp"</i>, <i>"Target 3.5R runner"</i>) without needing an app update!
-          </div>
-        `;
-        return;
-      }
-
-      let html = '';
-      tabChatConversation.forEach(m => {
-        if (m.role === 'user') {
-          html += `<div class="ai-chat-bubble user"><b>You:</b><br>${escapeHtml(m.text)}</div>`;
-        } else {
-          html += `<div class="ai-chat-bubble ai"><b>${escapeHtml(aiConfig.modelName)}:</b><br>${m.text}</div>`;
-        }
-      });
-      box.innerHTML = html;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    
-
-    
-
-    async );
-      localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
-      inp.value = '';
-      renderTabChatMessages();
-
-      const sendBtn = document.getElementById('btnTabChatSend');
-      if (sendBtn) {
-        sendBtn.disabled = true;
-        sendBtn.textContent = '...';
-      }
-
-      try {
-        const response = await queryAiModelForStrategy(text);
-        
-        // Check for strategy update tag
-        const match = response.match(/\[STRATEGY_UPDATE:\s*(\{.*?\})\]/s);
-        let cleanText = response.replace(/\[STRATEGY_UPDATE:\s*\{.*?\}\]/s, '').trim();
-
-        if (match) {
-          try {
-            const config = JSON.parse(match[1]);
-            applyLiveStrategyUpdate(config);
-            cleanText += `<br><br><span style="color:var(--bull); font-weight:700;">✅ [STRATEGY UPDATED LIVE]: ${config.directive}</span><br><span style="font-size:10px; color:var(--text-muted)">TP Ratio: ${config.tpRatio}R | SL: ${config.slAtrMult} ATR | Lev: ${config.leverage || 'Same'}x</span>`;
-          } catch (e) {
-            console.warn('Failed parsing strategy JSON:', e);
-          }
-        }
-
-        tabChatConversation.push({ role: 'ai', text: cleanText });
-        localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
-        renderTabChatMessages();
-      } catch (err) {
-        console.error('Tab chat error:', err);
-        const fallbackText = `Strategy directive recorded: "${text}". Neural weights and runtime parameters adjusted for ${currentAsset}.`;
-        applyFallbackStrategyRule(text);
-        tabChatConversation.push({ role: 'ai', text: fallbackText });
-        localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
-        renderTabChatMessages();
-      } finally {
-        if (sendBtn) {
-          sendBtn.disabled = false;
-          sendBtn.textContent = 'SEND';
-        }
-      }
-    }
-
-    (config) {
-      if (config.directive) {
-        runtimeDirective = config.directive;
-        localStorage.setItem('neuro_runtime_directive', runtimeDirective);
-        const dirEl = document.getElementById('activeDirectiveText');
-        if (dirEl) dirEl.textContent = runtimeDirective;
-      }
-
-      if (config.weights) {
-        neuralMemory.weights = Object.assign(neuralMemory.weights, config.weights);
-        saveNeuralMemory();
-      }
-
-      const prof = strategyProfiles[activeProfileKey] || strategyProfiles.balanced;
-      if (config.tpRatio) prof.tpRatio = config.tpRatio;
-      if (config.slAtrMult) prof.slAtrMult = config.slAtrMult;
-      if (config.leverage) prof.leverage = config.leverage;
-
-      // Re-run consensus with new parameters
-      if (currentCandles.length > 5) {
-        const smaData = calculateSMA(currentCandles, 20);
-        const emaData = calculateEMA(currentCandles, 50);
-        const rsiVal = calculateRSI(currentCandles, 2);
-        const atrVal = calculateATR(currentCandles, 14);
-        computeAdvanceSetups(currentAsset, currentCandles, smaData, emaData, rsiVal, atrVal);
-        runMultiAgentConsensus(currentCandles, smaData, emaData, rsiVal, atrVal);
-      }
-
-      showToast(`🧠 <b>AI Strategy Live Updated!</b><br>${runtimeDirective}<br>All sub-agents adapted to new directive.`);
     }
 
     // ========================================================
@@ -5737,11 +5636,13 @@
       }
       
       const stream = document.getElementById('debateStream');
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const msg = document.createElement('div');
-      msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[${time} MASTER]:</span> Switched market focus to ${asset}. Delta book synchronizing...`;
-      stream.insertBefore(msg, stream.firstChild);
+      if (stream) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const msg = document.createElement('div');
+        msg.className = 'debate-msg master';
+        msg.innerHTML = `<span class="speaker">[${time} MASTER]:</span> Switched market focus to ${asset}. Delta book synchronizing...`;
+        stream.insertBefore(msg, stream.firstChild);
+      }
 
       fetchDeltaCandles();
     }
