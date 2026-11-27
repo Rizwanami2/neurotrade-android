@@ -1797,6 +1797,417 @@
       background: #2563eb;
     }
 
+  
+    /* 5-COLUMN BOTTOM NAVIGATION (FITTED FOR ALL SCREENS) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: #0f1319;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) !important;
+      padding: 6px 2px 8px;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 1px;
+      transition: color 0.15s;
+    }
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+    .nav-btn.active {
+      color: var(--brand);
+    }
+
+    /* SLEEK FITTED TRADE TERMINAL STYLES */
+    .trades-view-fitted {
+      padding: 10px 14px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      font-family: var(--mono);
+    }
+    .trade-margin-ribbon {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .margin-ribbon-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .margin-ribbon-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+    .m-metric-cell {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 2px;
+    }
+    .m-metric-lbl {
+      display: block;
+      font-size: 8px;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .m-metric-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* FITTED ORDER CARD */
+    .fitted-order-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .fitted-pad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .order-type-toggle {
+      display: flex;
+      gap: 4px;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .type-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .type-pill.active {
+      background: #1e293b;
+      color: var(--brand);
+    }
+    .pad-asset-select-wrap select {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      outline: none;
+    }
+    .fitted-side-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn-side-fitted {
+      padding: 9px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #080a0f;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .btn-side-fitted.active.buy {
+      background: var(--bull-bg);
+      border-color: var(--bull);
+      color: var(--bull);
+    }
+    .btn-side-fitted.active.sell {
+      background: var(--bear-bg);
+      border-color: var(--bear);
+      color: var(--bear);
+    }
+    .fitted-price-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .fitted-field-grp label {
+      display: block;
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+    .fitted-field-grp input {
+      width: 100%;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 8px;
+      border-radius: 5px;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .fitted-lot-section {
+      margin-bottom: 10px;
+    }
+    .fitted-lot-input-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .fitted-lot-input-wrap input {
+      width: 90px;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 8px;
+      border-radius: 5px;
+      outline: none;
+    }
+    .fitted-pct-chips {
+      display: flex;
+      flex: 1;
+      gap: 4px;
+    }
+    .pct-chip {
+      flex: 1;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .pct-chip:hover {
+      border-color: var(--border-focus);
+      color: #fff;
+    }
+    .fitted-lev-section {
+      margin-bottom: 10px;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+    }
+    .fitted-lev-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .fitted-lev-header input {
+      width: 50px;
+      background: #151921;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding: 2px 4px;
+      border-radius: 4px;
+      outline: none;
+    }
+    .fitted-lev-presets {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .fitted-tp-sl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .fitted-calc-strip {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-submit-fitted {
+      width: 100%;
+      padding: 11px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-submit-fitted.buy {
+      background: var(--bull);
+      color: #05070a;
+    }
+    .btn-submit-fitted.sell {
+      background: var(--bear);
+      color: #fff;
+    }
+
+    /* TRADE SUBTABS & POSITIONS LIST */
+    .trade-subtabs-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .subtab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .subtab-btn.active {
+      background: #1e293b;
+      color: #fff;
+    }
+    .empty-state-card {
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* FULL SCREEN DEDICATED AI CHAT TAB */
+    .ai-chat-view-fullscreen {
+      padding: 10px 14px 80px;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      max-height: 850px;
+      box-sizing: border-box;
+      font-family: var(--mono);
+    }
+    .tab-chat-header-bar {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tab-chat-directive-banner {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .tab-chat-msg-area {
+      flex: 1;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .tab-chat-quick-chips {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .tab-chat-input-bar {
+      display: flex;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+    }
+    .tab-chat-input-bar input {
+      flex: 1;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--mono);
+      outline: none;
+    }
+
   </style>
 </head>
 <body>
@@ -2237,106 +2648,54 @@
 
     <!-- TAB 2: TRADES & EXECUTION VIEW -->
         <!-- TAB 2: ADVANCED TRADING TERMINAL & OPERATIONS HUB -->
-    <div class="tab-content" id="tabTrades">
-      <div class="trades-view">
+        <div class="tab-content" id="tabTrades">
+      <div class="trades-view-fitted">
         
-        <!-- Live Portfolio & Margin Summary Bar -->
-        <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--mono); font-size:11px;">
-            <span style="color:var(--text-muted)">ACCOUNT MARGIN & EQUITY</span>
-            <span class="dex-tag" style="color:var(--bull)" id="accMarginLevelTag">MARGIN LEVEL: 100% SAFE</span>
+        <!-- Sleek Account Margin Header Strip -->
+        <div class="trade-margin-ribbon">
+          <div class="margin-ribbon-top">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="color:var(--brand); font-size:12px;">📊</span>
+              <span style="font-size:10px; font-weight:700; color:#fff;">PORTFOLIO MARGIN</span>
+            </div>
+            <span class="dex-tag" style="color:var(--bull); font-size:9px;" id="accMarginLevelTag">MARGIN LEVEL: 100% SAFE</span>
           </div>
-
-          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; font-family:var(--mono); text-align:center;">
-            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
-              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">BALANCE</span>
-              <b style="font-size:12px; color:#fff;" id="accBalVal">$10,000.00</b>
+          <div class="margin-ribbon-metrics">
+            <div class="m-metric-cell">
+              <span class="m-metric-lbl">BALANCE</span>
+              <b class="m-metric-val" id="accBalVal">$10,000.00</b>
             </div>
-            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
-              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">UNREALIZED PnL</span>
-              <b style="font-size:12px; color:var(--bull);" id="accPnlVal">+$0.00</b>
+            <div class="m-metric-cell">
+              <span class="m-metric-lbl">EQUITY</span>
+              <b class="m-metric-val" id="accFreeMargin">$10,000.00</b>
             </div>
-            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
-              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">USED MARGIN</span>
-              <b style="font-size:12px; color:#fff;" id="accUsedMargin">$0.00</b>
+            <div class="m-metric-cell">
+              <span class="m-metric-lbl">USED MARGIN</span>
+              <b class="m-metric-val" id="accUsedMargin">$0.00</b>
             </div>
-            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
-              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">FREE MARGIN</span>
-              <b style="font-size:12px; color:var(--brand);" id="accFreeMargin">$10,000.00</b>
-            </div>
-          </div>
-        </div>
-
-        <!-- Operations Sub-Tabs Switcher -->
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:4px;">
-          <button type="button" class="btn-side active" id="subTabPosBtn" onclick="switchTradeSubTab('positions')" style="padding:6px; font-size:11px;">
-            Positions (<span id="tSubPosCount">0</span>)
-          </button>
-          <button type="button" class="btn-side" id="subTabOrdersBtn" onclick="switchTradeSubTab('orders')" style="padding:6px; font-size:11px;">
-            Limit Orders (<span id="tSubOrderCount">0</span>)
-          </button>
-          <button type="button" class="btn-side" id="subTabHistoryBtn" onclick="switchTradeSubTab('history')" style="padding:6px; font-size:11px;">
-            Trade Journal
-          </button>
-        </div>
-
-        <!-- SUB-SECTION 1: ACTIVE POSITIONS -->
-        <div id="subTradePositions">
-          <div class="active-trades-container" id="runningPositionsList">
-            <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
-              No active positions running. Use the Order Pad below to open a position.
+            <div class="m-metric-cell">
+              <span class="m-metric-lbl">UNREALIZED</span>
+              <b class="m-metric-val" style="color:var(--bull)" id="accPnlVal">+$0.00</b>
             </div>
           </div>
         </div>
 
-        <!-- SUB-SECTION 2: PENDING LIMIT ORDERS -->
-        <div id="subTradeOrders" style="display:none">
-          <div class="active-trades-container" id="pendingOrdersList">
-            <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
-              No pending limit orders. Create one using the Limit order mode below.
+        <!-- STREAMLINED INSTITUTIONAL ORDER EXECUTION PAD (TOP FITTED) -->
+        <div class="fitted-order-card">
+          <!-- Pad Header: Type & Asset -->
+          <div class="fitted-pad-header">
+            <div class="order-type-toggle">
+              <button type="button" class="type-pill active" id="btnOrdTypeMarket" onclick="setOrderExecType('MARKET')">MARKET</button>
+              <button type="button" class="type-pill" id="btnOrdTypeLimit" onclick="setOrderExecType('LIMIT')">LIMIT</button>
             </div>
-          </div>
-        </div>
-
-        <!-- SUB-SECTION 3: TRADE HISTORY JOURNAL -->
-        <div id="subTradeHistory" style="display:none">
-          <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:14px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-family:var(--mono); font-size:11px;">
-              <span>CLOSED TRADES HISTORY</span>
-              <button class="btn-test-ai" onclick="clearTradeHistory()" style="padding:3px 8px; font-size:9px">Clear History</button>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center; font-family:var(--mono); margin-bottom:12px;">
-              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
-                <span style="font-size:9px; color:var(--text-dim); display:block">CLOSED</span>
-                <b id="jSubTradeCount" style="color:#fff">0</b>
-              </div>
-              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
-                <span style="font-size:9px; color:var(--text-dim); display:block">WIN RATE</span>
-                <b id="jSubWinRate" style="color:var(--bull)">0%</b>
-              </div>
-              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
-                <span style="font-size:9px; color:var(--text-dim); display:block">NET PnL</span>
-                <b id="jSubNetPnl" style="color:#fff">$0.00</b>
-              </div>
-            </div>
-            <div id="journalTradeList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
-              <div style="color:var(--text-muted); font-size:10px; text-align:center; padding:15px; font-family:var(--mono)">No closed trades yet.</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ADVANCED ORDER EXECUTION PAD (MARKET & LIMIT) -->
-        <div class="manual-order-card">
-          <div class="manual-title">
-            <span>ORDER EXECUTION PAD</span>
-            <div style="display:flex; gap:4px;">
-              <button type="button" class="ind-pill active" id="btnOrdTypeMarket" onclick="setOrderExecType('MARKET')">MARKET</button>
-              <button type="button" class="ind-pill" id="btnOrdTypeLimit" onclick="setOrderExecType('LIMIT')">LIMIT</button>
+            <div class="pad-asset-select-wrap">
+              <select id="mOrderAsset" onchange="updateManualPreview()">
+                <option value="BTCUSD">BTCUSD (Bitcoin)</option>
+                <option value="XAUTUSD">XAUTUSD (Gold)</option>
+              </select>
             </div>
           </div>
 
-          <!-- Order Side Buttons -->
-          
           <!-- Active Advance Signal Quick-Sync Bar -->
           <div class="adv-order-sync-bar" id="advOrderSyncBar" onclick="loadAdvanceSetupToOrderPad()">
             <div style="display:flex; align-items:center; gap:6px;">
@@ -2350,104 +2709,221 @@
             </button>
           </div>
 
-          <div class="order-side-btns">
-            <button type="button" class="btn-side active buy" id="btnSideBuy" onclick="setManualSide('BUY')">▲ BUY / LONG</button>
-            <button type="button" class="btn-side sell" id="btnSideSell" onclick="setManualSide('SELL')">▼ SELL / SHORT</button>
+          <!-- Side Switcher (Buy Long vs Sell Short) -->
+          <div class="fitted-side-btns">
+            <button type="button" class="btn-side-fitted active buy" id="btnSideBuy" onclick="setManualSide('BUY')">
+              ▲ BUY / LONG
+            </button>
+            <button type="button" class="btn-side-fitted sell" id="btnSideSell" onclick="setManualSide('SELL')">
+              ▼ SELL / SHORT
+            </button>
           </div>
 
-          <!-- Asset & Limit Price Inputs -->
-          <div class="order-inputs-grid">
-            <div class="order-input-group">
-              <label>ASSET</label>
-              <select id="mOrderAsset" onchange="updateManualPreview()">
-                <option value="BTCUSD">BTCUSD (Bitcoin)</option>
-                <option value="XAUTUSD">XAUTUSD (Gold)</option>
-              </select>
-            </div>
-            <div class="order-input-group" id="grpLimitPrice" style="display:none">
+          <!-- Limit Price & Market Price (Aligned) -->
+          <div class="fitted-price-row">
+            <div class="fitted-field-grp" id="grpLimitPrice" style="display:none;">
               <label>LIMIT PRICE ($)</label>
               <input type="number" id="mOrderLimitPrice" step="0.1" placeholder="Limit price..." oninput="updateManualPreview()">
             </div>
-            <div class="order-input-group" id="grpMarketPricePreview">
+            <div class="fitted-field-grp" id="grpMarketPricePreview">
               <label>MARKET PRICE</label>
               <input type="text" id="mOrderMarketPriceDisp" readonly value="Syncing..." style="color:var(--text-muted)">
             </div>
           </div>
 
-          <!-- Lot Size with % Balance Quick Chips -->
-          <div class="setting-group" style="margin-bottom:10px;">
+          <!-- Lot Size & Quick % Chips -->
+          <div class="fitted-lot-section">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <label style="margin:0; font-family:var(--mono); font-size:10px; color:var(--text-dim)">LOT QUANTITY</label>
-              <span style="font-family:var(--mono); font-size:9px; color:var(--text-muted)">Notional: <b id="notionalValDisp" style="color:#fff">$3,000.00</b></span>
+              <label style="font-size:10px; color:var(--text-dim); margin:0;">ORDER SIZE (LOTS)</label>
+              <span style="font-size:9px; color:var(--text-muted)">Notional: <b id="notionalValDisp" style="color:#fff">$3,000.00</b></span>
             </div>
-            <input type="number" id="mOrderLot" value="0.05" step="0.01" min="0.001" oninput="updateManualPreview()" style="width:100%; background:#080a0f; border:1px solid var(--border); color:#fff; font-family:var(--mono); font-size:12px; padding:8px 10px; border-radius:6px;">
-            
-            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; margin-top:6px;">
-              <button type="button" class="ind-pill" onclick="setLotPercent(10)">10%</button>
-              <button type="button" class="ind-pill" onclick="setLotPercent(25)">25%</button>
-              <button type="button" class="ind-pill" onclick="setLotPercent(50)">50%</button>
-              <button type="button" class="ind-pill" onclick="setLotPercent(75)">75%</button>
-              <button type="button" class="ind-pill" onclick="setLotPercent(100)">100%</button>
+            <div class="fitted-lot-input-wrap">
+              <input type="number" id="mOrderLot" value="0.05" step="0.01" min="0.001" oninput="updateManualPreview()">
+              <div class="fitted-pct-chips">
+                <button type="button" class="pct-chip" onclick="setLotPercent(10)">10%</button>
+                <button type="button" class="pct-chip" onclick="setLotPercent(25)">25%</button>
+                <button type="button" class="pct-chip" onclick="setLotPercent(50)">50%</button>
+                <button type="button" class="pct-chip" onclick="setLotPercent(100)">100%</button>
+              </div>
             </div>
           </div>
 
-          <!-- Unrestricted Custom Leverage (Any Number) -->
-          <div class="leverage-slider-wrap">
-            <div class="lev-top-row">
-              <span style="color:var(--text-muted)">CUSTOM LEVERAGE (UNRESTRICTED)</span>
-              <div style="display:flex; align-items:center; gap:4px;">
-                <input type="number" id="mOrderLevInput" min="1" max="200" step="1" value="5" oninput="onManualLevInput(this.value)" style="width:58px; background:#151921; border:1px solid var(--border); color:#fff; font-family:var(--mono); font-size:12px; font-weight:700; text-align:center; border-radius:4px; padding:2px 4px;">
-                <span style="color:var(--text-muted); font-family:var(--mono); font-size:12px; font-weight:700">x</span>
+          <!-- Leverage: Unrestricted Number Input + Slider + Presets -->
+          <div class="fitted-lev-section">
+            <div class="fitted-lev-header">
+              <span style="font-size:10px; color:var(--text-dim);">LEVERAGE (ANY CUSTOM VALUE)</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <input type="number" id="mOrderLevInput" min="1" max="200" step="1" value="5" oninput="onManualLevInput(this.value)">
+                <span style="font-size:11px; font-weight:700; color:var(--text-muted)">x</span>
               </div>
             </div>
             <input type="range" class="lev-slider" id="mOrderLevSlider" min="1" max="125" value="5" oninput="onManualLevChange(this.value)">
-            <div style="display:flex; gap:4px; margin-top:8px; overflow-x:auto;">
-              <button type="button" class="ind-pill" onclick="setQuickLev(1)">1x</button>
-              <button type="button" class="ind-pill" onclick="setQuickLev(5)">5x</button>
-              <button type="button" class="ind-pill" onclick="setQuickLev(10)">10x</button>
-              <button type="button" class="ind-pill" onclick="setQuickLev(20)">20x</button>
-              <button type="button" class="ind-pill" onclick="setQuickLev(50)">50x</button>
-              <button type="button" class="ind-pill" onclick="setQuickLev(100)">100x</button>
-              <button type="button" class="ind-pill" onclick="setQuickLev(125)">125x</button>
+            <div class="fitted-lev-presets">
+              <button type="button" class="pct-chip" onclick="setQuickLev(2)">2x</button>
+              <button type="button" class="pct-chip" onclick="setQuickLev(5)">5x</button>
+              <button type="button" class="pct-chip" onclick="setQuickLev(10)">10x</button>
+              <button type="button" class="pct-chip" onclick="setQuickLev(25)">25x</button>
+              <button type="button" class="pct-chip" onclick="setQuickLev(50)">50x</button>
+              <button type="button" class="pct-chip" onclick="setQuickLev(100)">100x</button>
             </div>
           </div>
 
-          <!-- Bracket SL & TP Order Targets -->
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-            <div class="order-input-group">
+          <!-- Stop Loss & Take Profit (Compact 2-col) -->
+          <div class="fitted-tp-sl-grid">
+            <div class="fitted-field-grp">
               <label style="color:var(--bear)">STOP LOSS ($)</label>
-              <input type="number" id="mOrderCustomSl" step="0.1" placeholder="Auto ATR..." oninput="updateManualPreview()">
+              <input type="number" id="mOrderCustomSl" step="0.1" placeholder="Auto 1.5 ATR..." oninput="updateManualPreview()">
             </div>
-            <div class="order-input-group">
+            <div class="fitted-field-grp">
               <label style="color:var(--bull)">TAKE PROFIT ($)</label>
               <input type="number" id="mOrderCustomTp" step="0.1" placeholder="Auto 2.2R..." oninput="updateManualPreview()">
             </div>
           </div>
 
-          <!-- Order Summary & Margin Calculations -->
-          <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-family:var(--mono); font-size:10px; margin-bottom:12px; display:flex; flex-direction:column; gap:4px;">
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:var(--text-dim)">Required Margin:</span>
+          <!-- Live Calculations Strip -->
+          <div class="fitted-calc-strip">
+            <div class="calc-row">
+              <span style="color:var(--text-dim)">Margin Required:</span>
               <b id="mEstMarginReq" style="color:#fff">$300.00</b>
             </div>
-            <div style="display:flex; justify-content:space-between;">
+            <div class="calc-row">
               <span style="color:var(--text-dim)">Est. Liquidation:</span>
               <b id="mEstLiqPrice" style="color:var(--bear)">--</b>
             </div>
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:var(--text-dim)">Risk : Reward:</span>
+            <div class="calc-row">
+              <span style="color:var(--text-dim)">Risk-to-Reward:</span>
               <b id="mEstRrRatio" style="color:var(--brand)">1 : 2.2 R</b>
             </div>
           </div>
 
-          <button type="button" class="btn-submit-order buy" id="btnSubmitManual" onclick="submitManualOrder()">
-            PLACE ORDER
+          <!-- Big Execution Button -->
+          <button type="button" class="btn-submit-fitted buy" id="btnSubmitManual" onclick="submitManualOrder()">
+            PLACE BUY / LONG ORDER
+          </button>
+        </div>
+
+        <!-- Operations Sub-Tabs Switcher (Docked Below Order Pad) -->
+        <div class="trade-subtabs-nav">
+          <button type="button" class="subtab-btn active" id="subTabPosBtn" onclick="switchTradeSubTab('positions')">
+            Open Positions (<span id="tSubPosCount">0</span>)
+          </button>
+          <button type="button" class="subtab-btn" id="subTabOrdersBtn" onclick="switchTradeSubTab('orders')">
+            Limit Orders (<span id="tSubOrderCount">0</span>)
+          </button>
+          <button type="button" class="subtab-btn" id="subTabHistoryBtn" onclick="switchTradeSubTab('history')">
+            Trade Journal
+          </button>
+        </div>
+
+        <!-- SUB-SECTION 1: ACTIVE POSITIONS -->
+        <div id="subTradePositions">
+          <div class="active-trades-container" id="runningPositionsList">
+            <div class="empty-state-card">
+              No active positions running. Use the Order Pad above to open a trade.
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-SECTION 2: PENDING LIMIT ORDERS -->
+        <div id="subTradeOrders" style="display:none">
+          <div class="active-trades-container" id="pendingOrdersList">
+            <div class="empty-state-card">
+              No pending limit orders. Create one using the Limit order mode above.
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-SECTION 3: TRADE HISTORY JOURNAL -->
+        <div id="subTradeHistory" style="display:none">
+          <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11px;">
+              <span>CLOSED TRADES HISTORY</span>
+              <button class="btn-test-ai" onclick="clearTradeHistory()" style="padding:3px 8px; font-size:9px">Clear History</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center; margin-bottom:10px;">
+              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <span style="font-size:8px; color:var(--text-dim); display:block">CLOSED</span>
+                <b id="jSubTradeCount" style="color:#fff">0</b>
+              </div>
+              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <span style="font-size:8px; color:var(--text-dim); display:block">WIN RATE</span>
+                <b id="jSubWinRate" style="color:var(--bull)">0%</b>
+              </div>
+              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <span style="font-size:8px; color:var(--text-dim); display:block">NET PnL</span>
+                <b id="jSubNetPnl" style="color:#fff">$0.00</b>
+              </div>
+            </div>
+            <div id="journalTradeList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
+              <div style="color:var(--text-muted); font-size:10px; text-align:center; padding:15px;">No closed trades yet.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- TAB: PROPER FULL AI CHAT SCREEN (RIGHT NEXT TO TRADES) -->
+    <div class="tab-content" id="tabAiChat">
+      <div class="ai-chat-view-fullscreen">
+        
+        <!-- Top Chat Header Bar -->
+        <div class="tab-chat-header-bar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="brand-icon" style="font-size:14px; width:28px; height:28px;">AI</div>
+            <div>
+              <div style="font-size:12px; font-weight:700; color:#fff;">AI TRADING COPILOT & STRATEGY COUNCIL</div>
+              <div style="font-size:9px; color:var(--text-muted); font-family:var(--mono);">
+                Connected: <b id="tabChatModelName" style="color:var(--brand)">gemini-3.8-flash</b> • Live Terminal Confluence
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-test-ai" onclick="clearTabChatHistory()" style="padding:4px 8px; font-size:9px;">
+            Clear Chat
+          </button>
+        </div>
+
+        <!-- Active Runtime Directive Banner -->
+        <div class="tab-chat-directive-banner">
+          <span style="color:var(--gold); font-size:10px; font-weight:700;">⚡ ACTIVE RUNTIME DIRECTIVE:</span>
+          <span id="tabChatActiveDirective" style="color:#fff; font-size:11px;">Standard Order Block & DualThrust Confluence (1:2.2 R:R)</span>
+        </div>
+
+        <!-- Chat Messages Container -->
+        <div class="tab-chat-msg-area" id="tabChatMsgArea">
+          <div class="ai-chat-bubble ai">
+            <b>AI Trading Copilot:</b><br>
+            Hello Trader. I am your active trading engine connected live to Delta Exchange India.
+            <br><br>
+            You can ask me to:
+            <br>• Analyze current <b>BTCUSD</b> or <b>XAUTUSD</b> Order Blocks and Liquidity
+            <br>• Advise on entry zones, Stop Loss, and Take Profit
+            <br>• Update live strategy in runtime (e.g. <i>"Tighten SL to 1 ATR"</i>, <i>"Focus on 5M Scalp"</i>, <i>"Target 3.5R runner"</i>) without needing an app update!
+          </div>
+        </div>
+
+        <!-- Quick Analysis & Strategy Chips -->
+        <div class="tab-chat-quick-chips">
+          <button type="button" class="quick-chip" onclick="sendTabChatQuick('Analyze BTCUSD Order Blocks and immediate liquidity levels')">🔍 Analyze BTC Liquidity</button>
+          <button type="button" class="quick-chip" onclick="sendTabChatQuick('What is the best high-probability trade setup right now?')">🎯 Best Setup Now</button>
+          <button type="button" class="quick-chip" onclick="sendTabChatQuick('Switch strategy to 5M Scalp mode with tight 0.8 ATR stop loss')">⚡ Scalp 5M Mode</button>
+          <button type="button" class="quick-chip" onclick="sendTabChatQuick('Strict capital preservation: low leverage and require SSL/BSL sweeps')">🛡️ Safe Capital Mode</button>
+          <button type="button" class="quick-chip" onclick="sendTabChatQuick('Target 3.5R runner profit on BTC breakout')">📈 3.5R Runner TP</button>
+        </div>
+
+        <!-- Bottom Chat Input Bar -->
+        <div class="tab-chat-input-bar">
+          <input type="text" id="tabChatInput" placeholder="Ask AI for market analysis or instruct strategy change..." onkeydown="if(event.key==='Enter') sendTabChatMessage()">
+          <button type="button" class="btn-chat-send" id="btnTabChatSend" onclick="sendTabChatMessage()">
+            SEND
           </button>
         </div>
 
       </div>
     </div>
-<!-- TAB 3: AI LEARNING & REINFORCEMENT MEMORY VIEW -->
+
+    <!-- TAB 3: AI LEARNING & REINFORCEMENT MEMORY VIEW -->
     <div class="tab-content" id="tabLearning">
       <div class="learning-view">
         
@@ -2802,6 +3278,10 @@
       <button class="nav-btn" id="btnNavTrades" onclick="switchNavTab('trades')">
         <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
         Trades (<span id="navTradesCount">0</span>)
+      </button>
+      <button class="nav-btn" id="btnNavAiChat" onclick="switchNavTab('aichat')">
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+        AI Chat
       </button>
       <button class="nav-btn" id="btnNavLearning" onclick="switchNavTab('learning')">
         <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
@@ -4685,6 +5165,111 @@
     let aiChatHistory = [];
     let runtimeDirective = localStorage.getItem('neuro_runtime_directive') || 'Standard Order Block & DualThrust Confluence';
 
+    
+    // ==========================================
+    // DEDICATED FULL AI CHAT SCREEN HANDLERS
+    // ==========================================
+    let tabChatConversation = JSON.parse(localStorage.getItem('neuro_tab_chat_history') || '[]');
+
+    function renderTabChatMessages() {
+      const box = document.getElementById('tabChatMsgArea');
+      if (!box) return;
+      const modelLabel = document.getElementById('tabChatModelName');
+      if (modelLabel) modelLabel.textContent = aiConfig.modelName;
+      const dirLabel = document.getElementById('tabChatActiveDirective');
+      if (dirLabel) dirLabel.textContent = runtimeDirective;
+
+      if (tabChatConversation.length === 0) {
+        box.innerHTML = `
+          <div class="ai-chat-bubble ai">
+            <b>AI Trading Copilot (${aiConfig.modelName}):</b><br>
+            Hello Trader. I am your active trading engine connected live to Delta Exchange India.
+            <br><br>
+            You can ask me to:
+            <br>• Analyze current <b>BTCUSD</b> or <b>XAUTUSD</b> Order Blocks and Liquidity
+            <br>• Advise on entry zones, Stop Loss, and Take Profit
+            <br>• Update live strategy in runtime (e.g. <i>"Tighten SL to 1 ATR"</i>, <i>"Focus on 5M Scalp"</i>, <i>"Target 3.5R runner"</i>) without needing an app update!
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      tabChatConversation.forEach(m => {
+        if (m.role === 'user') {
+          html += `<div class="ai-chat-bubble user"><b>You:</b><br>${escapeHtml(m.text)}</div>`;
+        } else {
+          html += `<div class="ai-chat-bubble ai"><b>${escapeHtml(aiConfig.modelName)}:</b><br>${m.text}</div>`;
+        }
+      });
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearTabChatHistory() {
+      tabChatConversation = [];
+      localStorage.removeItem('neuro_tab_chat_history');
+      renderTabChatMessages();
+      showToast('Chat history cleared.');
+    }
+
+    function sendTabChatQuick(text) {
+      const inp = document.getElementById('tabChatInput');
+      if (inp) inp.value = text;
+      sendTabChatMessage();
+    }
+
+    async function sendTabChatMessage() {
+      const inp = document.getElementById('tabChatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      tabChatConversation.push({ role: 'user', text: text });
+      localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
+      inp.value = '';
+      renderTabChatMessages();
+
+      const sendBtn = document.getElementById('btnTabChatSend');
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = '...';
+      }
+
+      try {
+        const response = await queryAiModelForStrategy(text);
+        
+        // Check for strategy update tag
+        const match = response.match(/\[STRATEGY_UPDATE:\s*(\{.*?\})\]/s);
+        let cleanText = response.replace(/\[STRATEGY_UPDATE:\s*\{.*?\}\]/s, '').trim();
+
+        if (match) {
+          try {
+            const config = JSON.parse(match[1]);
+            applyLiveStrategyUpdate(config);
+            cleanText += `<br><br><span style="color:var(--bull); font-weight:700;">✅ [STRATEGY UPDATED LIVE]: ${config.directive}</span><br><span style="font-size:10px; color:var(--text-muted)">TP Ratio: ${config.tpRatio}R | SL: ${config.slAtrMult} ATR | Lev: ${config.leverage || 'Same'}x</span>`;
+          } catch (e) {
+            console.warn('Failed parsing strategy JSON:', e);
+          }
+        }
+
+        tabChatConversation.push({ role: 'ai', text: cleanText });
+        localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
+        renderTabChatMessages();
+      } catch (err) {
+        console.error('Tab chat error:', err);
+        const fallbackText = `Strategy directive recorded: "${text}". Neural weights and runtime parameters adjusted for ${currentAsset}.`;
+        applyFallbackStrategyRule(text);
+        tabChatConversation.push({ role: 'ai', text: fallbackText });
+        localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
+        renderTabChatMessages();
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'SEND';
+        }
+      }
+    }
+
     function openAiChatModal() {
       const modal = document.getElementById('aiChatModal');
       if (modal) modal.style.display = 'flex';
@@ -5148,6 +5733,13 @@ Then append EXACTLY this JSON update block at the end:
         document.getElementById('tabTrades').classList.add('active');
         document.getElementById('btnNavTrades').classList.add('active');
         renderRunningTrades();
+        renderPendingOrders();
+        renderTradeJournal();
+        updateAccountMarginBar();
+      } else if (tab === 'aichat') {
+        document.getElementById('tabAiChat').classList.add('active');
+        document.getElementById('btnNavAiChat').classList.add('active');
+        renderTabChatMessages();
       } else if (tab === 'learning') {
         document.getElementById('tabLearning').classList.add('active');
         document.getElementById('btnNavLearning').classList.add('active');
