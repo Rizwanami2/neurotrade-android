@@ -686,13 +686,7 @@
     }
 
     /* Clean Neural Bus - Modern Classic */
-    .neural-bus-card {
-      margin: 14px 16px 0;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
+    
     .neural-bus-header {
       display: flex;
       align-items: center;
@@ -748,46 +742,7 @@
       color: var(--text-main);
     }
 
-    /* Live Debate Console */
-    .debate-console-card {
-      margin: 12px 16px 16px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .debate-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--text-muted);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-    .debate-stream {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 140px;
-      overflow-y: auto;
-      font-family: var(--mono);
-      font-size: 11px;
-      line-height: 1.4;
-    }
-    .debate-msg {
-      padding: 4px 6px;
-      border-radius: 4px;
-      background: #080a0f;
-      color: var(--text-muted);
-    }
-    .debate-msg.master {
-      background: var(--card-sub);
-      border-left: 2px solid var(--brand);
-      color: var(--text-main);
-    }
+    
     .debate-msg .speaker {
       font-weight: 700;
       color: var(--text-main);
@@ -2623,61 +2578,7 @@
         </div>
       </div>
 
-      <!-- Modern Classic Neural Bus -->
-      <div class="neural-bus-card">
-        <div class="neural-bus-header">
-          <span>NEURAL CONSENSUS BUS</span>
-          <span style="color:var(--brand)">MULTI-AGENT ROUTING</span>
-        </div>
-
-        <div class="neural-nodes">
-          <div class="agent-node"><span>SMART$</span></div>
-          <div class="agent-node"><span>SIGNAL</span></div>
-          <div class="agent-node"><span>TREND</span></div>
-          <div class="agent-node"><span>RISK</span></div>
-          <div class="agent-node"><span>NEWS</span></div>
-          <div class="agent-node"><span>EXEC</span></div>
-        </div>
-
-        <div class="neural-bus-wrap">
-          <svg viewBox="0 0 380 75" preserveAspectRatio="none">
-            <path d="M 30,0 C 30,40 190,30 190,65" stroke="#262d3d" stroke-width="1.5" fill="none"/>
-            <path d="M 95,0 C 95,40 190,30 190,65" stroke="#262d3d" stroke-width="1.5" fill="none"/>
-            <path d="M 160,0 C 160,30 190,40 190,65" stroke="#262d3d" stroke-width="1.5" fill="none"/>
-            <path d="M 220,0 C 220,40 190,30 190,65" stroke="#262d3d" stroke-width="1.5" fill="none"/>
-            <path d="M 285,0 C 285,40 190,30 190,65" stroke="#262d3d" stroke-width="1.5" fill="none"/>
-            <path d="M 350,0 C 350,40 190,30 190,65" stroke="#262d3d" stroke-width="1.5" fill="none"/>
-
-            <circle r="2.5" fill="#3b82f6"><animateMotion path="M 30,0 C 30,40 190,30 190,65" dur="1.7s" repeatCount="indefinite" /></circle>
-            <circle r="2.5" fill="#3b82f6"><animateMotion path="M 95,0 C 95,40 190,30 190,65" dur="2.0s" repeatCount="indefinite" /></circle>
-            <circle r="2.5" fill="#3b82f6"><animateMotion path="M 160,0 C 160,30 190,40 190,65" dur="1.4s" repeatCount="indefinite" /></circle>
-            <circle r="2.5" fill="#3b82f6"><animateMotion path="M 220,0 C 220,40 190,30 190,65" dur="1.8s" repeatCount="indefinite" /></circle>
-            <circle r="2.5" fill="#3b82f6"><animateMotion path="M 285,0 C 285,40 190,30 190,65" dur="1.6s" repeatCount="indefinite" /></circle>
-            <circle r="2.5" fill="#3b82f6"><animateMotion path="M 350,0 C 350,40 190,30 190,65" dur="2.2s" repeatCount="indefinite" /></circle>
-          </svg>
-
-          <div class="neural-core-center">
-            <span class="master-core-label">CORE</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Master Agent Debate Console -->
-      <div class="debate-console-card">
-        <div class="debate-header">
-          <span>CONSENSUS STREAM</span>
-          <span style="color:var(--text-main)">STRATEGY-V6</span>
-        </div>
-        <div class="debate-stream" id="debateStream">
-          <div class="debate-msg"><span class="speaker">[SIGNAL]:</span> Delta 15m RSI2 is 18.2 (Oversold), DualThrust +0.35 breakout. BUY signal ready.</div>
-          <div class="debate-msg"><span class="speaker">[SMART$]:</span> Delta liquidity sweep verified on BTCUSD. Session volume active.</div>
-          <div class="debate-msg"><span class="speaker">[TREND]:</span> 1H Trend aligned Bullish, Price &gt; SMA20. Long structure intact.</div>
-          <div class="debate-msg"><span class="speaker">[NEWS]:</span> Macro news check: No high-impact blackout. Crypto sentiment +0.32 Bullish.</div>
-          <div class="debate-msg"><span class="speaker">[RISK]:</span> 1% risk allocated. Expected fee ratio 7.4x. SL APPROVED.</div>
-          <div class="debate-msg master"><span class="speaker">[MASTER AGENT]:</span> Unanimous consensus. FINAL VERDICT: STRONG BUY.</div>
-        </div>
-      </div>
-
+      
     </div>
 
     <!-- TAB 2: TRADES & EXECUTION VIEW -->
@@ -5228,29 +5129,14 @@
     }
 
     // ==========================================
-    // AI MODEL STRATEGY CHAT & DIRECTIVE CONSOLE
-    // ==========================================
     let aiChatHistory = [];
     let runtimeDirective = localStorage.getItem('neuro_runtime_directive') || 'Standard Order Block & DualThrust Confluence';
 
     
     // ==========================================
-    // DEDICATED FULL AI CHAT SCREEN HANDLERS
-    // ==========================================
     let tabChatConversation = JSON.parse(localStorage.getItem('neuro_tab_chat_history') || '[]');
 
-    function renderTabChatMessages() {
-      const box = document.getElementById('tabChatMsgArea');
-      if (!box) return;
-      const modelLabel = document.getElementById('tabChatModelName');
-      if (modelLabel) modelLabel.textContent = aiConfig.modelName;
-      const dirLabel = document.getElementById('tabChatActiveDirective');
-      if (dirLabel) dirLabel.textContent = runtimeDirective;
-
-      if (tabChatConversation.length === 0) {
-        box.innerHTML = `
-          <div class="ai-chat-bubble ai">
-            <b>AI Trading Copilot (${aiConfig.modelName}):</b><br>
+    ):</b><br>
             Hello Trader. I am your active trading engine connected live to Delta Exchange India.
             <br><br>
             You can ask me to:
@@ -5274,25 +5160,11 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    function clearTabChatHistory() {
-      tabChatConversation = [];
-      localStorage.removeItem('neuro_tab_chat_history');
-      renderTabChatMessages();
-      showToast('Chat history cleared.');
-    }
+    
 
-    function sendTabChatQuick(text) {
-      const inp = document.getElementById('tabChatInput');
-      if (inp) inp.value = text;
-      sendTabChatMessage();
-    }
+    
 
-    async function sendTabChatMessage() {
-      const inp = document.getElementById('tabChatInput');
-      const text = inp.value.trim();
-      if (!text) return;
-
-      tabChatConversation.push({ role: 'user', text: text });
+    async );
       localStorage.setItem('neuro_tab_chat_history', JSON.stringify(tabChatConversation));
       inp.value = '';
       renderTabChatMessages();
@@ -5338,208 +5210,7 @@
       }
     }
 
-    function openAiChatModal() {
-      const modal = document.getElementById('aiChatModal');
-      if (modal) modal.style.display = 'flex';
-      const title = document.getElementById('chatModalModelTitle');
-      if (title) title.textContent = aiConfig.modelName;
-      const intro = document.getElementById('chatIntroModelName');
-      if (intro) intro.textContent = aiConfig.modelName;
-      const dirText = document.getElementById('activeDirectiveText');
-      if (dirText) dirText.textContent = runtimeDirective;
-      renderAiChatMessages();
-    }
-
-    function closeAiChatModal(e) {
-      const modal = document.getElementById('aiChatModal');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function renderAiChatMessages() {
-      const box = document.getElementById('aiChatMessages');
-      if (!box) return;
-      if (aiChatHistory.length === 0) return; // Keep intro bubble
-
-      // Render conversation
-      let html = `
-        <div class="ai-chat-bubble ai">
-          <b>AI Master Agent (${aiConfig.modelName}):</b><br>
-          Connected live. Tell me how to modify trading strategy (SL, TP, leverage, focus on order blocks, wicks, etc.).
-        </div>
-      `;
-      aiChatHistory.forEach(m => {
-        if (m.role === 'user') {
-          html += `<div class="ai-chat-bubble user"><b>You:</b><br>${escapeHtml(m.text)}</div>`;
-        } else {
-          html += `<div class="ai-chat-bubble ai"><b>${escapeHtml(aiConfig.modelName)}:</b><br>${m.text}</div>`;
-        }
-      });
-      box.innerHTML = html;
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function sendQuickDirective(text) {
-      const inp = document.getElementById('aiChatInput');
-      if (inp) inp.value = text;
-      sendUserDirective();
-    }
-
-    async function sendUserDirective() {
-      const inp = document.getElementById('aiChatInput');
-      const text = inp.value.trim();
-      if (!text) return;
-
-      aiChatHistory.push({ role: 'user', text: text });
-      inp.value = '';
-      renderAiChatMessages();
-
-      const sendBtn = document.getElementById('btnChatSend');
-      if (sendBtn) {
-        sendBtn.disabled = true;
-        sendBtn.textContent = '...';
-      }
-
-      // Generate response from AI Model (or Autonomous RL engine)
-      try {
-        const response = await queryAiModelForStrategy(text);
-        handleAiStrategyResponse(response);
-      } catch (err) {
-        console.error('Chat error:', err);
-        aiChatHistory.push({
-          role: 'ai',
-          text: `Strategy adjustment accepted via autonomous core: Applied rule to prioritize ${text}. Live weights updated.`
-        });
-        applyFallbackStrategyRule(text);
-        renderAiChatMessages();
-      } finally {
-        if (sendBtn) {
-          sendBtn.disabled = false;
-          sendBtn.textContent = 'SEND';
-        }
-      }
-    }
-
-    async function queryAiModelForStrategy(userInstruction) {
-      const provider = aiConfig.provider;
-      const key = aiConfig.apiKey;
-      const model = aiConfig.modelName;
-
-      const systemPrompt = `You are NeuroTrade Master AI Agent managing crypto (BTCUSD) and gold (XAUTUSD) on Delta Exchange India.
-Current Asset: ${currentAsset}. Current Active Strategy: ${runtimeDirective}.
-The user wants you to modify/evolve the trading strategy in runtime WITHOUT RESTARTING THE APP.
-Analyze their request. Answer concisely in 2 sentences in English explaining what you adjusted.
-Then append EXACTLY this JSON update block at the end:
-[STRATEGY_UPDATE: {"directive": "Brief title of strategy", "tpRatio": 2.5, "slAtrMult": 1.2, "leverage": 10, "weights": {"smart": 1.5, "signal": 1.3, "trend": 1.2, "news": 0.8}}]`;
-
-      if (provider === 'gemini' && key) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${systemPrompt}\n\nUser Directive: ${userInstruction}` }] }]
-          })
-        });
-        const d = await res.json();
-        return d.candidates[0].content.parts[0].text;
-      } else if (provider === 'xai' && key) {
-        const res = await fetch('https://api.x.ai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: model || 'grok-2-latest',
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userInstruction }
-            ],
-            max_tokens: 350
-          })
-        });
-        const d = await res.json();
-        return d.choices[0].message.content;
-      } else if (provider === 'nvidia' && key) {
-        const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: model || 'meta/llama-3.3-70b-instruct',
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userInstruction }
-            ],
-            max_tokens: 350
-          })
-        });
-        const d = await res.json();
-        return d.choices[0].message.content;
-      } else {
-        // Autonomous RL Core Fallback
-        return synthesizeAutonomousDirective(userInstruction);
-      }
-    }
-
-    function synthesizeAutonomousDirective(prompt) {
-      const p = prompt.toLowerCase();
-      let tp = 2.2;
-      let sl = 1.2;
-      let lev = 10;
-      let w = { smart: 1.4, signal: 1.3, trend: 1.2, news: 0.9 };
-      let title = "Custom AI Directive: " + prompt.slice(0, 35);
-
-      if (p.includes('order block') || p.includes('smc') || p.includes('liquidity')) {
-        w.smart = 1.9;
-        w.signal = 1.1;
-        title = "Order Block & Liquidity Prioritization";
-      }
-      if (p.includes('scalp') || p.includes('tight')) {
-        sl = 0.8;
-        tp = 1.5;
-        lev = 15;
-        w.signal = 1.8;
-        title = "High-Velocity Scalp Directive";
-      }
-      if (p.includes('safe') || p.includes('capital') || p.includes('protect')) {
-        sl = 1.0;
-        tp = 2.0;
-        lev = 3;
-        w.news = 1.8;
-        title = "Capital Preservation Directive";
-      }
-      if (p.includes('swing') || p.includes('runner') || p.includes('3r') || p.includes('trend')) {
-        tp = 3.5;
-        sl = 1.8;
-        w.trend = 1.9;
-        title = "Trend Expansion & 3.5R Runner Directive";
-      }
-
-      return `Understood. I have reconfigured the live agent synthesis matrix to prioritize your directive: "${prompt}". Parameters have been dynamically calibrated for current Delta volatility.\n[STRATEGY_UPDATE: {"directive": "${title}", "tpRatio": ${tp}, "slAtrMult": ${sl}, "leverage": ${lev}, "weights": {"smart": ${w.smart}, "signal": ${w.signal}, "trend": ${w.trend}, "news": ${w.news}}}]`;
-    }
-
-    function handleAiStrategyResponse(aiRawText) {
-      // Parse JSON strategy update block
-      const match = aiRawText.match(/\[STRATEGY_UPDATE:\s*(\{.*?\})\]/s);
-      let cleanText = aiRawText.replace(/\[STRATEGY_UPDATE:\s*\{.*?\}\]/s, '').trim();
-
-      if (match) {
-        try {
-          const config = JSON.parse(match[1]);
-          applyLiveStrategyUpdate(config);
-          cleanText += `<br><br><span style="color:var(--bull); font-weight:700;">✅ [STRATEGY UPDATED LIVE]: ${config.directive}</span><br><span style="font-size:10px; color:var(--text-muted)">TP Ratio: ${config.tpRatio}R | SL: ${config.slAtrMult} ATR | Lev: ${config.leverage || 'Same'}x</span>`;
-        } catch (e) {
-          console.warn('Failed parsing strategy JSON:', e);
-        }
-      }
-
-      aiChatHistory.push({ role: 'ai', text: cleanText });
-      renderAiChatMessages();
-    }
-
-    function applyLiveStrategyUpdate(config) {
+    (config) {
       if (config.directive) {
         runtimeDirective = config.directive;
         localStorage.setItem('neuro_runtime_directive', runtimeDirective);
@@ -5570,15 +5241,7 @@ Then append EXACTLY this JSON update block at the end:
       showToast(`🧠 <b>AI Strategy Live Updated!</b><br>${runtimeDirective}<br>All sub-agents adapted to new directive.`);
     }
 
-    function applyFallbackStrategyRule(text) {
-      runtimeDirective = `User Rule: ${text}`;
-      localStorage.setItem('neuro_runtime_directive', runtimeDirective);
-      const dirEl = document.getElementById('activeDirectiveText');
-      if (dirEl) dirEl.textContent = runtimeDirective;
-      showToast(`🧠 Strategy Directive Saved: ${text}`);
-    }
-
-    function onAiProviderChange() {
+    () {
       const p = document.getElementById('cfgAiProvider').value;
       const gGem = document.getElementById('groupGeminiModels');
       const gXai = document.getElementById('groupXaiModels');
