@@ -1639,18 +1639,25 @@
             </div>
           </div>
 
-          <!-- Manual Leverage Slider & Input (1x to 50x) -->
+          <!-- Unrestricted Custom Leverage (Any Number) -->
           <div class="leverage-slider-wrap">
             <div class="lev-top-row">
-              <span style="color:var(--text-muted)">LEVERAGE MULTIPLIER</span>
-              <b style="color:#fff" id="mOrderLevDisplay">5x</b>
+              <span style="color:var(--text-muted)">CUSTOM LEVERAGE (UNRESTRICTED)</span>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="mOrderLevInput" min="1" max="200" step="1" value="5" oninput="onManualLevInput(this.value)" style="width:58px; background:#151921; border:1px solid var(--border); color:#fff; font-family:var(--mono); font-size:12px; font-weight:700; text-align:center; border-radius:4px; padding:2px 4px;">
+                <span style="color:var(--text-muted); font-family:var(--mono); font-size:12px; font-weight:700">x</span>
+              </div>
             </div>
-            <input type="range" class="lev-slider" id="mOrderLevSlider" min="1" max="50" value="5" oninput="onManualLevChange(this.value)">
-            <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:9px; color:var(--text-dim); margin-top:4px;">
-              <span>1x</span>
-              <span>10x</span>
-              <span>25x</span>
-              <span>50x Max</span>
+            <input type="range" class="lev-slider" id="mOrderLevSlider" min="1" max="125" value="5" oninput="onManualLevChange(this.value)">
+            <!-- Quick preset chips + type any number -->
+            <div style="display:flex; gap:4px; margin-top:8px; overflow-x:auto;">
+              <button type="button" class="ind-pill" onclick="setQuickLev(1)">1x</button>
+              <button type="button" class="ind-pill" onclick="setQuickLev(5)">5x</button>
+              <button type="button" class="ind-pill" onclick="setQuickLev(10)">10x</button>
+              <button type="button" class="ind-pill" onclick="setQuickLev(20)">20x</button>
+              <button type="button" class="ind-pill" onclick="setQuickLev(50)">50x</button>
+              <button type="button" class="ind-pill" onclick="setQuickLev(100)">100x</button>
+              <button type="button" class="ind-pill" onclick="setQuickLev(125)">125x</button>
             </div>
           </div>
 
@@ -1959,13 +1966,25 @@
             </div>
           </div>
 
-          <!-- Profile Leverage Slider (1x to 50x) -->
+          <!-- Unrestricted Profile Leverage (Any Number) -->
           <div class="leverage-slider-wrap">
             <div class="lev-top-row">
-              <span style="color:var(--text-muted)">PROFILE LEVERAGE</span>
-              <b style="color:#fff" id="profileLevDisplay">5x</b>
+              <span style="color:var(--text-muted)">PROFILE LEVERAGE (UNRESTRICTED)</span>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" id="cfgProfileLevInput" min="1" max="200" step="1" value="5" oninput="onProfileLevInput(this.value)" style="width:58px; background:#151921; border:1px solid var(--border); color:#fff; font-family:var(--mono); font-size:12px; font-weight:700; text-align:center; border-radius:4px; padding:2px 4px;">
+                <span style="color:var(--text-muted); font-family:var(--mono); font-size:12px; font-weight:700">x</span>
+              </div>
             </div>
-            <input type="range" class="lev-slider" id="cfgProfileLev" min="1" max="50" value="5" oninput="onProfileLevChange(this.value)">
+            <input type="range" class="lev-slider" id="cfgProfileLev" min="1" max="125" value="5" oninput="onProfileLevChange(this.value)">
+            <div style="display:flex; gap:4px; margin-top:8px; overflow-x:auto;">
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(1)">1x</button>
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(5)">5x</button>
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(10)">10x</button>
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(20)">20x</button>
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(50)">50x</button>
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(100)">100x</button>
+              <button type="button" class="ind-pill" onclick="setQuickProfileLev(125)">125x</button>
+            </div>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -2507,10 +2526,25 @@
       switchNavTab('trades');
     }
 
-    // Manual Leverage & Order Placement
+    // Manual Leverage & Order Placement (Completely Unrestricted)
+    function onManualLevInput(val) {
+      manualLev = parseFloat(val) || 1;
+      const slider = document.getElementById('mOrderLevSlider');
+      if (slider && manualLev <= 125) slider.value = manualLev;
+      updateManualPreview();
+    }
+
+    function setQuickLev(val) {
+      manualLev = parseFloat(val) || 1;
+      document.getElementById('mOrderLevInput').value = manualLev;
+      const slider = document.getElementById('mOrderLevSlider');
+      if (slider && manualLev <= 125) slider.value = manualLev;
+      updateManualPreview();
+    }
+
     function onManualLevChange(val) {
-      manualLev = parseInt(val) || 5;
-      document.getElementById('mOrderLevDisplay').textContent = `${manualLev}x`;
+      manualLev = parseFloat(val) || 1;
+      document.getElementById('mOrderLevInput').value = manualLev;
       updateManualPreview();
     }
 
@@ -2807,8 +2841,22 @@
       alert(`✓ Switched to ${savedProfiles[key].name}. Settings updated!`);
     }
 
+    function onProfileLevInput(val) {
+      const lev = parseFloat(val) || 1;
+      const slider = document.getElementById('cfgProfileLev');
+      if (slider && lev <= 125) slider.value = lev;
+    }
+
+    function setQuickProfileLev(val) {
+      const lev = parseFloat(val) || 1;
+      document.getElementById('cfgProfileLevInput').value = lev;
+      const slider = document.getElementById('cfgProfileLev');
+      if (slider && lev <= 125) slider.value = lev;
+    }
+
     function onProfileLevChange(val) {
-      document.getElementById('profileLevDisplay').textContent = `${val}x`;
+      const lev = parseFloat(val) || 1;
+      document.getElementById('cfgProfileLevInput').value = lev;
     }
 
     function loadProfileToUI() {
@@ -2822,8 +2870,10 @@
       document.getElementById('cfgAutoConviction').value = prof.conviction || 90;
       document.getElementById('cfgDefaultLot').value = prof.lot || 0.05;
       document.getElementById('cfgRiskPct').value = prof.riskPct || 1.0;
-      document.getElementById('cfgProfileLev').value = prof.leverage || 5;
-      document.getElementById('profileLevDisplay').textContent = `${prof.leverage || 5}x`;
+      const levVal = prof.leverage || 5;
+      document.getElementById('cfgProfileLevInput').value = levVal;
+      const pSlider = document.getElementById('cfgProfileLev');
+      if (pSlider && levVal <= 125) pSlider.value = levVal;
       document.getElementById('cfgTpRatio').value = prof.tpRatio || 2.2;
       document.getElementById('cfgDailyHalt').value = prof.dailyHalt || -3.0;
 
@@ -2836,7 +2886,7 @@
       prof.conviction = parseInt(document.getElementById('cfgAutoConviction').value) || 90;
       prof.lot = parseFloat(document.getElementById('cfgDefaultLot').value) || 0.05;
       prof.riskPct = parseFloat(document.getElementById('cfgRiskPct').value) || 1.0;
-      prof.leverage = parseInt(document.getElementById('cfgProfileLev').value) || 5;
+      prof.leverage = parseFloat(document.getElementById('cfgProfileLevInput').value) || 5;
       prof.tpRatio = parseFloat(document.getElementById('cfgTpRatio').value) || 2.2;
       prof.dailyHalt = parseFloat(document.getElementById('cfgDailyHalt').value) || -3.0;
 
