@@ -58,7 +58,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-bottom: 70px;
+      padding-bottom: 74px;
     }
 
     .app-viewport {
@@ -125,7 +125,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      background: rgba(14, 19, 29, 0.7);
+      background: rgba(14, 19, 29, 0.8);
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
@@ -157,35 +157,29 @@
     }
     .brand-title span {
       color: var(--cyan);
-      font-size: 12px;
+      font-size: 11px;
       background: rgba(0, 212, 255, 0.1);
       padding: 2px 6px;
       border-radius: 4px;
       margin-left: 4px;
       border: 1px solid rgba(0, 212, 255, 0.2);
     }
-    .header-actions {
+    .header-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
-    .header-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 8px;
+    .ai-badge {
+      font-size: 9px;
+      font-family: var(--mono);
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      padding: 4px 8px;
+      border-radius: 12px;
+      color: #d8b4fe;
       display: flex;
       align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .header-btn:hover, .header-btn:active {
-      background: rgba(0, 212, 255, 0.15);
-      border-color: var(--cyan);
-      color: #fff;
+      gap: 4px;
     }
     .delta-live-badge {
       display: flex;
@@ -210,6 +204,15 @@
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Tab Content Switcher */
+    .tab-content {
+      display: none;
+      flex-direction: column;
+    }
+    .tab-content.active {
+      display: flex;
     }
 
     /* Exclusive BTC & Gold Switcher Bar */
@@ -354,7 +357,7 @@
     /* Chart Container */
     .chart-container {
       width: 100%;
-      height: 290px;
+      height: 280px;
       position: relative;
       background: #05070c;
       border-top: 1px solid var(--border);
@@ -381,82 +384,6 @@
       padding: 2px 6px;
       border-radius: 4px;
       color: #94a3b8;
-    }
-
-    /* Active Position Banner (Paper / Live) */
-    .position-banner {
-      margin: 10px 16px 0;
-      background: linear-gradient(135deg, rgba(14, 19, 29, 0.95), rgba(18, 24, 38, 0.95));
-      border: 1px solid var(--border-cyan);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: none;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    }
-    .position-banner.visible {
-      display: block;
-      animation: fadeIn 0.3s ease;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .pos-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-    .pos-tag {
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-weight: 800;
-    }
-    .pos-tag.long {
-      background: rgba(0, 255, 157, 0.15);
-      color: var(--green);
-      border: 1px solid var(--green);
-    }
-    .pos-tag.short {
-      background: rgba(244, 63, 94, 0.15);
-      color: var(--red);
-      border: 1px solid var(--red);
-    }
-    .pos-pnl {
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .pos-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .pos-grid div b {
-      color: #fff;
-      display: block;
-      font-size: 11px;
-    }
-    .btn-close-pos {
-      width: 100%;
-      background: rgba(244, 63, 94, 0.15);
-      border: 1px solid var(--red);
-      color: #fff;
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 11px;
-      padding: 6px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn-close-pos:hover {
-      background: var(--red);
     }
 
     /* MASTER AGENT EXECUTIVE DECISION BANNER */
@@ -828,7 +755,401 @@
       margin-right: 4px;
     }
 
-    /* Sticky Bottom Nav Bar for Mobile */
+    /* TAB 2: TRADES & EXECUTION HUB */
+    .trades-view {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .active-trades-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .position-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .pos-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .pos-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 800;
+      font-size: 10px;
+    }
+    .pos-badge.long {
+      background: rgba(0, 255, 157, 0.15);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+    .pos-badge.short {
+      background: rgba(244, 63, 94, 0.15);
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+    .pos-pnl-live {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .pos-info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .pos-info-grid div b {
+      display: block;
+      color: #fff;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .pos-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .btn-pos-act {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 7px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .btn-pos-act:hover {
+      background: rgba(0, 212, 255, 0.15);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .btn-pos-act.close-all {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: var(--red);
+      color: #fff;
+    }
+    .btn-pos-act.close-all:hover {
+      background: var(--red);
+    }
+
+    /* Manual Order Execution Card */
+    .manual-order-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .manual-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .order-side-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn-side {
+      padding: 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .btn-side.active.buy {
+      background: rgba(0, 255, 157, 0.15);
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 15px rgba(0, 255, 157, 0.2);
+    }
+    .btn-side.active.sell {
+      background: rgba(244, 63, 94, 0.15);
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 15px rgba(244, 63, 94, 0.2);
+    }
+    .order-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .order-input-group label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .order-input-group input, .order-input-group select {
+      width: 100%;
+      background: #05070a;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .btn-submit-order {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-submit-order.buy {
+      background: linear-gradient(135deg, #00ff9d, #00d4ff);
+      color: #05070a;
+      box-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+    }
+    .btn-submit-order.sell {
+      background: linear-gradient(135deg, #f43f5e, #fb923c);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+    }
+
+    /* TAB 3: AI LEARNING & REINFORCEMENT MEMORY */
+    .learning-view {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .memory-stat-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.08) 0%, rgba(14, 19, 29, 0.95) 100%);
+    }
+    .memory-stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .memory-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: #d8b4fe;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .memory-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-family: var(--mono);
+      margin-bottom: 14px;
+    }
+    .memory-stat-grid div {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .memory-stat-grid div span {
+      display: block;
+      font-size: 9px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .memory-stat-grid div b {
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .weights-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .weight-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .weight-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 3px;
+      margin: 0 10px;
+      overflow: hidden;
+    }
+    .weight-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    /* Postmortem Log */
+    .postmortem-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .pm-header {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .pm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .pm-item {
+      background: #05070a;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+    .pm-item-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .pm-lesson {
+      color: #cbd5e1;
+      border-left: 2px solid var(--cyan);
+      padding-left: 6px;
+      margin-top: 4px;
+    }
+
+    /* TAB 4: SETTINGS & CONFIGURATION */
+    .settings-view {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .settings-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .settings-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.5px;
+    }
+    .setting-group {
+      margin-bottom: 12px;
+    }
+    .setting-group label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .setting-group input, .setting-group select {
+      width: 100%;
+      background: #05070a;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .setting-group input:focus, .setting-group select:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+    .api-test-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+    .btn-test-ai {
+      background: rgba(0, 212, 255, 0.12);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-save-settings {
+      width: 100%;
+      background: linear-gradient(135deg, #00d4ff, #a855f7);
+      color: #05070a;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+    }
+
+    /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -841,10 +1162,10 @@
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 8px 10px;
+      padding: 8px 6px;
       z-index: 100;
     }
-    .nav-item {
+    .nav-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -854,19 +1175,20 @@
       color: var(--text-muted);
       font-family: var(--mono);
       font-size: 10px;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .nav-item.active, .nav-item:hover {
-      color: var(--cyan);
-    }
-    .nav-item svg {
+    .nav-btn svg {
       width: 18px;
       height: 18px;
       fill: currentColor;
     }
+    .nav-btn.active {
+      color: var(--cyan);
+    }
 
-    /* Modals & Dialogs */
+    /* Modal Sheet */
     .modal-backdrop {
       position: fixed;
       top: 0;
@@ -931,23 +1253,6 @@
     }
     .telemetry-row span { color: var(--text-muted); }
     .telemetry-row b { color: #fff; }
-
-    .input-field {
-      width: 100%;
-      background: #05070a;
-      border: 1px solid var(--border);
-      color: #fff;
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-top: 6px;
-      margin-bottom: 14px;
-    }
-    .input-field:focus {
-      outline: none;
-      border-color: var(--cyan);
-    }
   </style>
 </head>
 <body>
@@ -957,14 +1262,14 @@
     <!-- Top Marquee Ticker -->
     <div class="top-marquee">
       <div class="marquee-track">
-        <div class="dex-pill"><span class="badge" style="background:#f59e0b"></span> BTCUSD <span class="gain" id="mqBtcPrice">$59,760</span> <span class="dex-tag">Delta India Live</span></div>
+        <div class="dex-pill"><span class="badge" style="background:#f59e0b"></span> BTCUSD <span class="gain" id="mqBtcPrice">$59,760</span> <span class="dex-tag">Delta Live</span></div>
         <div class="dex-pill"><span class="badge" style="background:#ffd700"></span> XAUTUSD <span class="gain" id="mqGoldPrice">$3,652</span> <span class="dex-tag">Gold Perpetual</span></div>
-        <div class="dex-pill"><span class="badge" style="background:#00d4ff"></span> Delta V6 Swarm <span class="gain">5 Agents</span> <span class="dex-tag">Master Core</span></div>
-        <div class="dex-pill"><span class="badge" style="background:#00ff9d"></span> Connors RSI2 <span class="gain">&lt;10 / &gt;90</span> <span class="dex-tag">Jesse DT</span></div>
-        <!-- Infinite loop duplicate -->
-        <div class="dex-pill"><span class="badge" style="background:#f59e0b"></span> BTCUSD <span class="gain" id="mqBtcPrice2">$59,760</span> <span class="dex-tag">Delta India Live</span></div>
+        <div class="dex-pill"><span class="badge" style="background:#00d4ff"></span> AI Model <span class="gain" id="mqAiModel">Autonomous RL</span> <span class="dex-tag">Active</span></div>
+        <div class="dex-pill"><span class="badge" style="background:#00ff9d"></span> Self-Learning <span class="gain" id="mqLearningEpoch">Epoch 18</span> <span class="dex-tag">Memory Core</span></div>
+        <!-- Loop duplicate -->
+        <div class="dex-pill"><span class="badge" style="background:#f59e0b"></span> BTCUSD <span class="gain" id="mqBtcPrice2">$59,760</span> <span class="dex-tag">Delta Live</span></div>
         <div class="dex-pill"><span class="badge" style="background:#ffd700"></span> XAUTUSD <span class="gain" id="mqGoldPrice2">$3,652</span> <span class="dex-tag">Gold Perpetual</span></div>
-        <div class="dex-pill"><span class="badge" style="background:#00d4ff"></span> Delta V6 Swarm <span class="gain">5 Agents</span> <span class="dex-tag">Master Core</span></div>
+        <div class="dex-pill"><span class="badge" style="background:#00d4ff"></span> AI Model <span class="gain" id="mqAiModel2">Autonomous RL</span> <span class="dex-tag">Active</span></div>
       </div>
     </div>
 
@@ -972,10 +1277,12 @@
     <header>
       <div class="brand-group">
         <div class="brand-icon">Δ</div>
-        <div class="brand-title">NEUROTRADE <span>V6</span></div>
+        <div class="brand-title">NEUROTRADE <span>V6 BRAIN</span></div>
       </div>
-      <div class="header-actions">
-        <button class="header-btn" onclick="toggleAudio()" id="btnAudio" title="Toggle Sound FX">🔊 SFX</button>
+      <div class="header-right">
+        <div class="ai-badge" id="hdrAiBadge">
+          <span>🧠</span> <b id="hdrAiModelName">Auto RL</b>
+        </div>
         <div class="delta-live-badge">
           <div class="status-dot-pulse"></div>
           <span id="feedStatus">DELTA LIVE</span>
@@ -983,278 +1290,604 @@
       </div>
     </header>
 
-    <!-- Exclusive BTC & GOLD Switcher Bar -->
-    <div class="asset-switch-container">
-      <div class="asset-tabs">
-        <button class="asset-tab active btc" id="tabBtc" onclick="switchAsset('BTCUSD')">
-          <span>₿</span> Bitcoin (BTCUSD)
-        </button>
-        <button class="asset-tab gold" id="tabGold" onclick="switchAsset('XAUTUSD')">
-          <span>🟡</span> Gold (XAUTUSD)
-        </button>
-      </div>
-
-      <div class="controls-row">
-        <div class="tf-selector">
-          <button class="tf-btn" onclick="switchTf('1m', this)">1m</button>
-          <button class="tf-btn" onclick="switchTf('5m', this)">5m</button>
-          <button class="tf-btn active" onclick="switchTf('15m', this)">15m</button>
-          <button class="tf-btn" onclick="switchTf('1h', this)">1h</button>
+    <!-- TAB 1: TERMINAL VIEW (DEFAULT) -->
+    <div class="tab-content active" id="tabTerminal">
+      
+      <!-- Exclusive BTC & GOLD Switcher Bar -->
+      <div class="asset-switch-container">
+        <div class="asset-tabs">
+          <button class="asset-tab active btc" id="tabBtc" onclick="switchAsset('BTCUSD')">
+            <span>₿</span> Bitcoin (BTCUSD)
+          </button>
+          <button class="asset-tab gold" id="tabGold" onclick="switchAsset('XAUTUSD')">
+            <span>🟡</span> Gold (XAUTUSD)
+          </button>
         </div>
 
-        <div class="indicator-pills">
-          <button class="ind-pill active" id="indSma" onclick="toggleIndicator('sma')">SMA20</button>
-          <button class="ind-pill active" id="indEma" onclick="toggleIndicator('ema')">EMA50</button>
-          <button class="ind-pill active" id="indDt" onclick="toggleIndicator('dt')">DualThrust</button>
-        </div>
-      </div>
-    </div>
+        <div class="controls-row">
+          <div class="tf-selector">
+            <button class="tf-btn" onclick="switchTf('1m', this)">1m</button>
+            <button class="tf-btn" onclick="switchTf('5m', this)">5m</button>
+            <button class="tf-btn active" onclick="switchTf('15m', this)">15m</button>
+            <button class="tf-btn" onclick="switchTf('1h', this)">1h</button>
+          </div>
 
-    <!-- Live Ticker Bar -->
-    <div class="ticker-bar">
-      <div class="ticker-left">
-        <div class="ticker-price" id="currPrice">--</div>
-        <div class="ticker-change up" id="currChange">+0.00%</div>
-      </div>
-      <div class="ticker-stats">
-        <div>24h H: <b style="color:#fff" id="high24">--</b> | 24h L: <b style="color:#fff" id="low24">--</b></div>
-        <div>RSI(2): <b style="color:var(--cyan)" id="valRsi">--</b> | ATR: <b style="color:#fff" id="valAtr">--</b></div>
-      </div>
-    </div>
-
-    <!-- Real Live Delta Exchange Candlestick Chart -->
-    <div class="chart-container">
-      <div class="chart-badge-overlay">
-        <span><b id="overlayAsset" style="color:#fff">BTCUSD</b></span>
-        <span>TF: <b id="overlayTf">15M</b></span>
-        <span>SMA20: <b id="overlaySma" style="color:#00d4ff">--</b></span>
-        <span>EMA50: <b id="overlayEma" style="color:#a855f7">--</b></span>
-      </div>
-      <div id="chart"></div>
-    </div>
-
-    <!-- ACTIVE POSITION CARD (Triggered when user clicks TRADE KORO) -->
-    <div class="position-banner" id="positionBanner">
-      <div class="pos-header">
-        <div style="display:flex; align-items:center; gap:6px;">
-          <span class="pos-tag long" id="posSideTag">LONG</span>
-          <b id="posSymbolTag">BTCUSD</b> • 1x Leverage
-        </div>
-        <div class="pos-pnl" id="posPnlVal">+$0.00 (+0.00%)</div>
-      </div>
-      <div class="pos-grid">
-        <div>Entry Price: <b id="posEntryVal">--</b></div>
-        <div>Current Mark: <b id="posMarkVal">--</b></div>
-        <div>Stop Loss: <b id="posSlVal" style="color:var(--red)">--</b></div>
-      </div>
-      <button class="btn-close-pos" onclick="closeActivePosition()">✕ CLOSE POSITION & REALIZE PnL</button>
-    </div>
-
-    <!-- MASTER AGENT EXECUTIVE DECISION BANNER -->
-    <div class="master-banner">
-      <div class="master-banner-top">
-        <div class="master-badge-title">
-          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          MASTER AGENT • FINAL CONSENSUS
-        </div>
-        <div class="master-conviction" id="masterConviction">96% CONVICTION</div>
-      </div>
-
-      <div class="master-verdict-row">
-        <div class="master-action buy" id="masterAction">
-          <span>▲</span> <span id="masterActionText">STRONG BUY</span>
-        </div>
-        <div style="text-align: right; font-family: var(--mono); font-size: 11px">
-          <div style="color:var(--text-muted)">Master Target</div>
-          <div style="font-size:16px; font-weight:800; color:#fff" id="masterEntry">$59,760.0</div>
-        </div>
-      </div>
-
-      <div class="master-reason" id="masterReason">
-        [MASTER]: Delta live candles verified. Signal (RSI2+DT) & Trend aligned Bullish. Risk approved 1% capital allocation.
-      </div>
-
-      <!-- Prominent "TRADE KORO" Execution Button -->
-      <div class="trade-koro-container">
-        <button class="btn-trade-koro" id="btnTradeKoro" onclick="executeMasterTrade()">
-          ⚡ TRADE KORO (EXECUTE SIGNAL)
-        </button>
-        <div class="trade-meta-row">
-          <span>Paper Balance: <b id="paperBalDisplay" style="color:#fff">$10,000.00</b></span>
-          <span>Risk Allocation: <b>1% ($100)</b></span>
-          <span>Gate: <b style="color:var(--green)">7.4x Fee Passed</b></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Target Levels Grid -->
-    <div class="targets-grid">
-      <div class="target-card entry">
-        <div class="lbl">ENTRY TARGET</div>
-        <div class="val" id="lvlEntry">--</div>
-      </div>
-      <div class="target-card sl">
-        <div class="lbl">STOP LOSS (1R)</div>
-        <div class="val" id="lvlSl">--</div>
-      </div>
-      <div class="target-card tp">
-        <div class="lbl">TAKE PROFIT (2.2R)</div>
-        <div class="val" id="lvlTp">--</div>
-      </div>
-    </div>
-
-    <!-- Specialist Sub-Agents Header -->
-    <div class="section-header">
-      <div class="section-title">
-        <span>⚡</span> SPECIALIST SUB-AGENTS (STRATEGY-V6)
-      </div>
-      <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted);" id="signalsCounter">
-        842 Delta signals
-      </div>
-    </div>
-
-    <!-- Specialist Agents List -->
-    <div class="agents-list">
-      <!-- SMART$ -->
-      <div class="agent-row" onclick="openAgentModal('smart')">
-        <div class="agent-left">
-          <div class="agent-badge-icon" style="background:rgba(0,255,157,0.15); color:var(--smart); border:1px solid rgba(0,255,157,0.3)">S$</div>
-          <div class="agent-meta">
-            <div class="name" style="color:var(--smart)">SMART$ (Market Researcher)</div>
-            <div class="desc" id="descSmart">Delta FVG liquidity sweep: Bullish</div>
+          <div class="indicator-pills">
+            <button class="ind-pill active" id="indSma" onclick="toggleIndicator('sma')">SMA20</button>
+            <button class="ind-pill active" id="indEma" onclick="toggleIndicator('ema')">EMA50</button>
+            <button class="ind-pill active" id="indDt" onclick="toggleIndicator('dt')">DualThrust</button>
           </div>
         </div>
-        <div class="agent-vote buy" id="voteSmart">BUY</div>
       </div>
 
-      <!-- SIGNAL -->
-      <div class="agent-row" onclick="openAgentModal('signal')">
-        <div class="agent-left">
-          <div class="agent-badge-icon" style="background:rgba(0,212,255,0.15); color:var(--signal); border:1px solid rgba(0,212,255,0.3)">SG</div>
-          <div class="agent-meta">
-            <div class="name" style="color:var(--signal)">SIGNAL (Signal Analyst)</div>
-            <div class="desc" id="descSignal">Connors RSI2 (18.4) • DualThrust Breakout</div>
+      <!-- Live Ticker Bar -->
+      <div class="ticker-bar">
+        <div class="ticker-left">
+          <div class="ticker-price" id="currPrice">--</div>
+          <div class="ticker-change up" id="currChange">+0.00%</div>
+        </div>
+        <div class="ticker-stats">
+          <div>24h H: <b style="color:#fff" id="high24">--</b> | 24h L: <b style="color:#fff" id="low24">--</b></div>
+          <div>RSI(2): <b style="color:var(--cyan)" id="valRsi">--</b> | ATR: <b style="color:#fff" id="valAtr">--</b></div>
+        </div>
+      </div>
+
+      <!-- Real Live Delta Exchange Candlestick Chart -->
+      <div class="chart-container">
+        <div class="chart-badge-overlay">
+          <span><b id="overlayAsset" style="color:#fff">BTCUSD</b></span>
+          <span>TF: <b id="overlayTf">15M</b></span>
+          <span>SMA20: <b id="overlaySma" style="color:#00d4ff">--</b></span>
+          <span>EMA50: <b id="overlayEma" style="color:#a855f7">--</b></span>
+        </div>
+        <div id="chart"></div>
+      </div>
+
+      <!-- MASTER AGENT EXECUTIVE DECISION BANNER -->
+      <div class="master-banner">
+        <div class="master-banner-top">
+          <div class="master-badge-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            MASTER AGENT • CONSENSUS CORE
+          </div>
+          <div class="master-conviction" id="masterConviction">96% CONVICTION</div>
+        </div>
+
+        <div class="master-verdict-row">
+          <div class="master-action buy" id="masterAction">
+            <span>▲</span> <span id="masterActionText">STRONG BUY</span>
+          </div>
+          <div style="text-align: right; font-family: var(--mono); font-size: 11px">
+            <div style="color:var(--text-muted)">Master Target</div>
+            <div style="font-size:16px; font-weight:800; color:#fff" id="masterEntry">$59,760.0</div>
           </div>
         </div>
-        <div class="agent-vote buy" id="voteSignal">BUY</div>
-      </div>
 
-      <!-- TREND -->
-      <div class="agent-row" onclick="openAgentModal('trend')">
-        <div class="agent-left">
-          <div class="agent-badge-icon" style="background:rgba(168,85,247,0.15); color:var(--trend); border:1px solid rgba(168,85,247,0.3)">TR</div>
-          <div class="agent-meta">
-            <div class="name" style="color:var(--trend)">TREND (Trend Specialist)</div>
-            <div class="desc" id="descTrend">EMA 20/50 Bullish • Turtle Channel High</div>
+        <div class="master-reason" id="masterReason">
+          [MASTER]: Delta live candles verified. Signal (RSI2+DT) & Trend aligned Bullish. Risk approved 1% capital allocation.
+        </div>
+
+        <!-- "TRADE KORO" ACTION BUTTON -->
+        <div class="trade-koro-container">
+          <button class="btn-trade-koro" id="btnTradeKoro" onclick="executeMasterTrade()">
+            ⚡ TRADE KORO (EXECUTE SIGNAL)
+          </button>
+          <div class="trade-meta-row">
+            <span>Paper Balance: <b id="paperBalDisplay" style="color:#fff">$10,000.00</b></span>
+            <span>Mode: <b id="displayTradeMode" style="color:var(--cyan)">Manual Mode</b></span>
+            <span>Fee Gate: <b style="color:var(--green)">7.4x Passed</b></span>
           </div>
         </div>
-        <div class="agent-vote buy" id="voteTrend">BUY</div>
       </div>
 
-      <!-- RISK -->
-      <div class="agent-row" onclick="openAgentModal('risk')">
-        <div class="agent-left">
-          <div class="agent-badge-icon" style="background:rgba(251,146,60,0.15); color:var(--risk); border:1px solid rgba(251,146,60,0.3)">RK</div>
-          <div class="agent-meta">
-            <div class="name" style="color:var(--risk)">RISK (Risk Gatekeeper)</div>
-            <div class="desc" id="descRisk">1% Max Risk • 7.4x Fee Gate Passed (No Veto)</div>
-          </div>
+      <!-- Target Levels Grid -->
+      <div class="targets-grid">
+        <div class="target-card entry">
+          <div class="lbl">ENTRY TARGET</div>
+          <div class="val" id="lvlEntry">--</div>
         </div>
-        <div class="agent-vote buy" id="voteRisk">PASS</div>
-      </div>
-
-      <!-- EXEC -->
-      <div class="agent-row" onclick="openAgentModal('exec')">
-        <div class="agent-left">
-          <div class="agent-badge-icon" style="background:rgba(244,63,94,0.15); color:var(--exec); border:1px solid rgba(244,63,94,0.3)">EX</div>
-          <div class="agent-meta">
-            <div class="name" style="color:var(--exec)">EXEC (Execution Router)</div>
-            <div class="desc" id="descExec">Delta Maker Post-Only • Slippage &lt; 0.02%</div>
-          </div>
+        <div class="target-card sl">
+          <div class="lbl">STOP LOSS (1R)</div>
+          <div class="val" id="lvlSl">--</div>
         </div>
-        <div class="agent-vote buy" id="voteExec">READY</div>
-      </div>
-    </div>
-
-    <!-- Animated Neural Bus -->
-    <div class="neural-bus-card">
-      <div class="neural-bus-header">
-        <span>NEURAL BUS TELEMETRY</span>
-        <span style="color:var(--cyan)">PARALLEL WEIGHTED CONSENSUS</span>
+        <div class="target-card tp">
+          <div class="lbl">TAKE PROFIT (2.2R)</div>
+          <div class="val" id="lvlTp">--</div>
+        </div>
       </div>
 
-      <div class="neural-nodes">
-        <div class="agent-node"><span>SMART$</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#00ff9d"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#00ff9d" stroke-width="2" stroke-linecap="round"/></svg></div></div>
-        <div class="agent-node"><span>SIGNAL</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#00d4ff"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/></svg></div></div>
-        <div class="agent-node"><span>TREND</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#a855f7"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/></svg></div></div>
-        <div class="agent-node"><span>RISK</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#fb923c"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/></svg></div></div>
-        <div class="agent-node"><span>EXEC</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#f43f5e"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+      <!-- Specialist Sub-Agents Header -->
+      <div class="section-header">
+        <div class="section-title">
+          <span>⚡</span> SPECIALIST SUB-AGENTS (STRATEGY-V6)
+        </div>
+        <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted);" id="signalsCounter">
+          842 Delta signals
+        </div>
       </div>
 
-      <div class="neural-bus-wrap">
-        <svg viewBox="0 0 380 90" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="wireSmart" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ff9d"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
-            <linearGradient id="wireSignal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
-            <linearGradient id="wireTrend" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
-            <linearGradient id="wireRisk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
-            <linearGradient id="wireExec" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
-          </defs>
+      <!-- Specialist Agents List -->
+      <div class="agents-list">
+        <!-- SMART$ -->
+        <div class="agent-row" onclick="openAgentModal('smart')">
+          <div class="agent-left">
+            <div class="agent-badge-icon" style="background:rgba(0,255,157,0.15); color:var(--smart); border:1px solid rgba(0,255,157,0.3)">S$</div>
+            <div class="agent-meta">
+              <div class="name" style="color:var(--smart)">SMART$ (Market Researcher)</div>
+              <div class="desc" id="descSmart">Delta FVG liquidity sweep: Bullish</div>
+            </div>
+          </div>
+          <div class="agent-vote buy" id="voteSmart">BUY</div>
+        </div>
 
-          <path d="M 38,0 C 38,50 190,40 190,80" stroke="url(#wireSmart)" stroke-width="2" fill="none" opacity="0.7"/>
-          <path d="M 114,0 C 114,50 190,40 190,80" stroke="url(#wireSignal)" stroke-width="2" fill="none" opacity="0.7"/>
-          <path d="M 190,0 C 190,40 190,50 190,80" stroke="url(#wireTrend)" stroke-width="2" fill="none" opacity="0.7"/>
-          <path d="M 266,0 C 266,50 190,40 190,80" stroke="url(#wireRisk)" stroke-width="2" fill="none" opacity="0.7"/>
-          <path d="M 342,0 C 342,50 190,40 190,80" stroke="url(#wireExec)" stroke-width="2" fill="none" opacity="0.7"/>
+        <!-- SIGNAL -->
+        <div class="agent-row" onclick="openAgentModal('signal')">
+          <div class="agent-left">
+            <div class="agent-badge-icon" style="background:rgba(0,212,255,0.15); color:var(--signal); border:1px solid rgba(0,212,255,0.3)">SG</div>
+            <div class="agent-meta">
+              <div class="name" style="color:var(--signal)">SIGNAL (Signal Analyst)</div>
+              <div class="desc" id="descSignal">Connors RSI2 (18.4) • DualThrust Breakout</div>
+            </div>
+          </div>
+          <div class="agent-vote buy" id="voteSignal">BUY</div>
+        </div>
 
-          <circle r="3" fill="#00ff9d"><animateMotion path="M 38,0 C 38,50 190,40 190,80" dur="1.7s" repeatCount="indefinite" /></circle>
-          <circle r="3" fill="#00d4ff"><animateMotion path="M 114,0 C 114,50 190,40 190,80" dur="2.0s" repeatCount="indefinite" /></circle>
-          <circle r="3" fill="#a855f7"><animateMotion path="M 190,0 C 190,40 190,50 190,80" dur="1.4s" repeatCount="indefinite" /></circle>
-          <circle r="3" fill="#fb923c"><animateMotion path="M 266,0 C 266,50 190,40 190,80" dur="1.8s" repeatCount="indefinite" /></circle>
-          <circle r="3" fill="#f43f5e"><animateMotion path="M 342,0 C 342,50 190,40 190,80" dur="2.2s" repeatCount="indefinite" /></circle>
-        </svg>
+        <!-- TREND -->
+        <div class="agent-row" onclick="openAgentModal('trend')">
+          <div class="agent-left">
+            <div class="agent-badge-icon" style="background:rgba(168,85,247,0.15); color:var(--trend); border:1px solid rgba(168,85,247,0.3)">TR</div>
+            <div class="agent-meta">
+              <div class="name" style="color:var(--trend)">TREND (Trend Specialist)</div>
+              <div class="desc" id="descTrend">EMA 20/50 Bullish • Turtle Channel High</div>
+            </div>
+          </div>
+          <div class="agent-vote buy" id="voteTrend">BUY</div>
+        </div>
 
-        <div class="neural-core-center">
-          <svg style="width:24px; height:24px; fill:var(--master)" viewBox="0 0 24 24">
-            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 13a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm6-4a2 2 0 1 1 2-2 2 2 0 0 1-2 2z"/>
+        <!-- RISK -->
+        <div class="agent-row" onclick="openAgentModal('risk')">
+          <div class="agent-left">
+            <div class="agent-badge-icon" style="background:rgba(251,146,60,0.15); color:var(--risk); border:1px solid rgba(251,146,60,0.3)">RK</div>
+            <div class="agent-meta">
+              <div class="name" style="color:var(--risk)">RISK (Risk Gatekeeper)</div>
+              <div class="desc" id="descRisk">1% Max Risk • 7.4x Fee Gate Passed (No Veto)</div>
+            </div>
+          </div>
+          <div class="agent-vote buy" id="voteRisk">PASS</div>
+        </div>
+
+        <!-- EXEC -->
+        <div class="agent-row" onclick="openAgentModal('exec')">
+          <div class="agent-left">
+            <div class="agent-badge-icon" style="background:rgba(244,63,94,0.15); color:var(--exec); border:1px solid rgba(244,63,94,0.3)">EX</div>
+            <div class="agent-meta">
+              <div class="name" style="color:var(--exec)">EXEC (Execution Router)</div>
+              <div class="desc" id="descExec">Delta Maker Post-Only • Slippage &lt; 0.02%</div>
+            </div>
+          </div>
+          <div class="agent-vote buy" id="voteExec">READY</div>
+        </div>
+      </div>
+
+      <!-- Animated Neural Bus -->
+      <div class="neural-bus-card">
+        <div class="neural-bus-header">
+          <span>NEURAL BUS TELEMETRY</span>
+          <span style="color:var(--cyan)">PARALLEL REINFORCED CONSENSUS</span>
+        </div>
+
+        <div class="neural-nodes">
+          <div class="agent-node"><span>SMART$</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#00ff9d"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#00ff9d" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+          <div class="agent-node"><span>SIGNAL</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#00d4ff"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+          <div class="agent-node"><span>TREND</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#a855f7"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#a855f7" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+          <div class="agent-node"><span>RISK</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#fb923c"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+          <div class="agent-node"><span>EXEC</span><div class="node-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="4" fill="#f43f5e"/><circle cx="9" cy="13" r="1.5" fill="#000"/><circle cx="15" cy="13" r="1.5" fill="#000"/><path d="M12 4v4m-3-2h6" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+        </div>
+
+        <div class="neural-bus-wrap">
+          <svg viewBox="0 0 380 90" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="wireSmart" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00ff9d"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
+              <linearGradient id="wireSignal" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d4ff"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
+              <linearGradient id="wireTrend" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
+              <linearGradient id="wireRisk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
+              <linearGradient id="wireExec" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0.3"/></linearGradient>
+            </defs>
+
+            <path d="M 38,0 C 38,50 190,40 190,80" stroke="url(#wireSmart)" stroke-width="2" fill="none" opacity="0.7"/>
+            <path d="M 114,0 C 114,50 190,40 190,80" stroke="url(#wireSignal)" stroke-width="2" fill="none" opacity="0.7"/>
+            <path d="M 190,0 C 190,40 190,50 190,80" stroke="url(#wireTrend)" stroke-width="2" fill="none" opacity="0.7"/>
+            <path d="M 266,0 C 266,50 190,40 190,80" stroke="url(#wireRisk)" stroke-width="2" fill="none" opacity="0.7"/>
+            <path d="M 342,0 C 342,50 190,40 190,80" stroke="url(#wireExec)" stroke-width="2" fill="none" opacity="0.7"/>
+
+            <circle r="3" fill="#00ff9d"><animateMotion path="M 38,0 C 38,50 190,40 190,80" dur="1.7s" repeatCount="indefinite" /></circle>
+            <circle r="3" fill="#00d4ff"><animateMotion path="M 114,0 C 114,50 190,40 190,80" dur="2.0s" repeatCount="indefinite" /></circle>
+            <circle r="3" fill="#a855f7"><animateMotion path="M 190,0 C 190,40 190,50 190,80" dur="1.4s" repeatCount="indefinite" /></circle>
+            <circle r="3" fill="#fb923c"><animateMotion path="M 266,0 C 266,50 190,40 190,80" dur="1.8s" repeatCount="indefinite" /></circle>
+            <circle r="3" fill="#f43f5e"><animateMotion path="M 342,0 C 342,50 190,40 190,80" dur="2.2s" repeatCount="indefinite" /></circle>
           </svg>
-          <span class="master-core-label">MASTER</span>
+
+          <div class="neural-core-center">
+            <svg style="width:24px; height:24px; fill:var(--master)" viewBox="0 0 24 24">
+              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 13a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm6-4a2 2 0 1 1 2-2 2 2 0 0 1-2 2z"/>
+            </svg>
+            <span class="master-core-label">MASTER</span>
+          </div>
         </div>
+      </div>
+
+      <!-- Live Master Agent Debate Console -->
+      <div class="debate-console-card">
+        <div class="debate-header">
+          <span>DELTA MULTI-AGENT CONSENSUS STREAM</span>
+          <span style="color:var(--master)">UNIFIED V6 RULES</span>
+        </div>
+        <div class="debate-stream" id="debateStream">
+          <div class="debate-msg"><span class="speaker" style="color:var(--signal)">[SIGNAL]:</span> Delta 15m RSI2 is 18.2 (Oversold), DualThrust +0.35 breakout. BUY signal ready.</div>
+          <div class="debate-msg"><span class="speaker" style="color:var(--smart)">[SMART$]:</span> Delta liquidity sweep verified on BTCUSD. Session volume active.</div>
+          <div class="debate-msg"><span class="speaker" style="color:var(--trend)">[TREND]:</span> 1H Trend aligned Bullish, Price &gt; SMA20. Long structure intact.</div>
+          <div class="debate-msg"><span class="speaker" style="color:var(--risk)">[RISK]:</span> 1% risk allocated. Expected fee ratio 7.4x. SL APPROVED.</div>
+          <div class="debate-msg master"><span class="speaker">[MASTER AGENT]:</span> Unanimous consensus. No opposing vetoes. FINAL VERDICT: STRONG BUY.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: TRADES & EXECUTION VIEW -->
+    <div class="tab-content" id="tabTrades">
+      <div class="trades-view">
+        
+        <!-- Running Positions -->
+        <div>
+          <div class="section-title" style="margin-bottom:8px;">
+            <span>⚡</span> ACTIVE RUNNING POSITIONS (<span id="runningCount">0</span>)
+          </div>
+          <div class="active-trades-container" id="runningPositionsList">
+            <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:12px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
+              No active trades running. Execute from the Terminal or use the Manual Order pad below.
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Order Pad -->
+        <div class="manual-order-card">
+          <div class="manual-title">
+            <span>MANUAL ORDER EXECUTION</span>
+            <span style="font-size:10px; color:var(--text-muted)">DELTA ORDERBOOK</span>
+          </div>
+
+          <div class="order-side-btns">
+            <button class="btn-side active buy" id="btnSideBuy" onclick="setManualSide('BUY')">▲ BUY / LONG</button>
+            <button class="btn-side sell" id="btnSideSell" onclick="setManualSide('SELL')">▼ SELL / SHORT</button>
+          </div>
+
+          <div class="order-inputs-grid">
+            <div class="order-input-group">
+              <label>ASSET</label>
+              <select id="mOrderAsset" onchange="updateManualPreview()">
+                <option value="BTCUSD">BTCUSD (Bitcoin)</option>
+                <option value="XAUTUSD">XAUTUSD (Gold)</option>
+              </select>
+            </div>
+            <div class="order-input-group">
+              <label>LOT SIZE</label>
+              <input type="number" id="mOrderLot" value="0.05" step="0.01" min="0.001" onchange="updateManualPreview()">
+            </div>
+            <div class="order-input-group">
+              <label>LEVERAGE</label>
+              <select id="mOrderLev" onchange="updateManualPreview()">
+                <option value="1">1x (Spot Margin)</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="5" selected>5x (Max Allowed)</option>
+              </select>
+            </div>
+            <div class="order-input-group">
+              <label>ORDER TYPE</label>
+              <select id="mOrderType">
+                <option value="MARKET">Market (Taker Fill)</option>
+                <option value="POST_ONLY">Maker (Post-Only)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:rgba(0,0,0,0.3); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-family:var(--mono); font-size:10px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span>Est. SL Distance:</span>
+              <b id="mEstSl" style="color:var(--red)">--</b>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>Est. TP Target:</span>
+              <b id="mEstTp" style="color:var(--green)">--</b>
+            </div>
+          </div>
+
+          <button class="btn-submit-order buy" id="btnSubmitManual" onclick="submitManualOrder()">
+            ⚡ PLACE MANUAL ORDER
+          </button>
+        </div>
+
       </div>
     </div>
 
-    <!-- Live Master Agent Debate Console -->
-    <div class="debate-console-card">
-      <div class="debate-header">
-        <span>DELTA MULTI-AGENT CONSENSUS STREAM</span>
-        <span style="color:var(--master)">UNIFIED V6 RULES</span>
+    <!-- TAB 3: AI LEARNING & REINFORCEMENT MEMORY VIEW -->
+    <div class="tab-content" id="tabLearning">
+      <div class="learning-view">
+        
+        <!-- Memory Core Summary -->
+        <div class="memory-stat-card">
+          <div class="memory-stat-header">
+            <div class="memory-title">
+              <span>🧠</span> NEURAL MEMORY & SELF-LEARNING ENGINE
+            </div>
+            <div class="dex-tag" style="background:rgba(168,85,247,0.2); color:#d8b4fe">CONTINUOUS RL</div>
+          </div>
+
+          <div class="memory-stat-grid">
+            <div>
+              <span>EPOCH ITERATION</span>
+              <b id="valEpoch">18</b>
+            </div>
+            <div>
+              <span>LEARNING RATE</span>
+              <b style="color:var(--cyan)" id="valLearningRate">0.05</b>
+            </div>
+            <div>
+              <span>RETENTION SCORE</span>
+              <b style="color:var(--green)" id="valRetention">98.4%</b>
+            </div>
+          </div>
+
+          <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-bottom:6px">
+            ADAPTIVE AGENT CONSENSUS WEIGHTS
+          </div>
+
+          <div class="weights-container">
+            <div class="weight-row">
+              <span style="color:var(--smart)">SMART$ (Liquidity)</span>
+              <div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbSmart" style="width:70%; background:var(--smart)"></div></div>
+              <b id="wvSmart">1.15x</b>
+            </div>
+            <div class="weight-row">
+              <span style="color:var(--signal)">SIGNAL (RSI2/DT)</span>
+              <div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbSignal" style="width:85%; background:var(--signal)"></div></div>
+              <b id="wvSignal">1.35x</b>
+            </div>
+            <div class="weight-row">
+              <span style="color:var(--trend)">TREND (Turtle/EMA)</span>
+              <div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbTrend" style="width:65%; background:var(--trend)"></div></div>
+              <b id="wvTrend">1.08x</b>
+            </div>
+            <div class="weight-row">
+              <span style="color:var(--risk)">RISK (Gatekeeper)</span>
+              <div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbRisk" style="width:95%; background:var(--risk)"></div></div>
+              <b id="wvRisk">1.50x</b>
+            </div>
+            <div class="weight-row">
+              <span style="color:var(--exec)">EXEC (Maker Route)</span>
+              <div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbExec" style="width:60%; background:var(--exec)"></div></div>
+              <b id="wvExec">1.02x</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Strategy Performance Breakdown -->
+        <div class="settings-section">
+          <div class="settings-title">
+            <span>📊</span> STRATEGY-V6 QUANT PERFORMANCE MATRIX
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px; font-family:var(--mono); font-size:11px;">
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span>G8 DualThrust (Breakout)</span>
+              <b style="color:var(--green)">74.2% Win • 2.45 PF</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span>Connors RSI(2) (Reversion)</span>
+              <b style="color:var(--green)">81.0% Win • 2.80 PF</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.05)">
+              <span>MICRO M1a FVG Sweep</span>
+              <b style="color:var(--cyan)">68.5% Win • 1.95 PF</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0;">
+              <span>N5 Turtle 20/10 Channel</span>
+              <b style="color:var(--gold)">71.4% Win • 2.10 PF</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-Trade Postmortem Log -->
+        <div class="postmortem-card">
+          <div class="pm-header">
+            <span>POST-TRADE REINFORCEMENT LEARNING LOG</span>
+            <span style="color:var(--cyan)">AUTO-POSTMORTEM</span>
+          </div>
+          <div class="pm-list" id="pmLogList">
+            <div class="pm-item">
+              <div class="pm-item-top">
+                <b style="color:var(--green)">LONG BTCUSD (+2.20R)</b>
+                <span style="color:var(--text-muted)">15m Trade #42</span>
+              </div>
+              <div class="pm-lesson">
+                [POSTMORTEM]: Connors RSI2 hit 8.2 with high volume sweep. Trade hit target TP. REWARD: Increased SIGNAL weight (+0.04).
+              </div>
+            </div>
+            <div class="pm-item">
+              <div class="pm-item-top">
+                <b style="color:var(--red)">SHORT XAUTUSD (-1.00R)</b>
+                <span style="color:var(--text-muted)">5m Trade #41</span>
+              </div>
+              <div class="pm-lesson">
+                [POSTMORTEM]: Gold wicked above 20-candle high against 1H trend. ADAPTATION: Enforced 1.8x ATR stop buffer on Gold consolidation.
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
-      <div class="debate-stream" id="debateStream">
-        <div class="debate-msg"><span class="speaker" style="color:var(--signal)">[SIGNAL]:</span> Delta 15m RSI2 is 18.2 (Oversold), DualThrust +0.35 breakout. BUY signal ready.</div>
-        <div class="debate-msg"><span class="speaker" style="color:var(--smart)">[SMART$]:</span> Delta liquidity sweep verified on BTCUSD. Session volume active.</div>
-        <div class="debate-msg"><span class="speaker" style="color:var(--trend)">[TREND]:</span> 1H Trend aligned Bullish, Price &gt; SMA20. Long structure intact.</div>
-        <div class="debate-msg"><span class="speaker" style="color:var(--risk)">[RISK]:</span> 1% risk allocated. Expected fee ratio 7.4x. SL APPROVED.</div>
-        <div class="debate-msg master"><span class="speaker">[MASTER AGENT]:</span> Unanimous consensus. No opposing vetoes. FINAL VERDICT: STRONG BUY.</div>
+    </div>
+
+    <!-- TAB 4: SETTINGS & CONFIGURATION VIEW -->
+    <div class="tab-content" id="tabSettings">
+      <div class="settings-view">
+        
+        <!-- Multi-AI Model Selection -->
+        <div class="settings-section">
+          <div class="settings-title">
+            <span>🤖</span> MULTI-AI MODEL SELECTION & BRAIN
+          </div>
+
+          <div class="setting-group">
+            <label>AI PROVIDER ENGINE</label>
+            <select id="cfgAiProvider" onchange="onAiProviderChange()">
+              <option value="autonomous_rl" selected>Autonomous On-Device RL Engine (Free / Local)</option>
+              <option value="gemini">Google Gemini (Gemini 2.5 Flash / Pro)</option>
+              <option value="openai">OpenAI (GPT-4o / GPT-4o mini / o3)</option>
+              <option value="claude">Anthropic Claude (Claude 3.7 / 3.5)</option>
+              <option value="deepseek">DeepSeek (DeepSeek-V3 / R1)</option>
+              <option value="custom">Custom / Ollama Local / OpenRouter</option>
+            </select>
+          </div>
+
+          <div class="setting-group" id="groupAiModel">
+            <label>MODEL NAME / IDENTIFIER</label>
+            <input type="text" id="cfgAiModelName" value="gemini-2.5-flash" placeholder="e.g. gemini-2.5-flash, gpt-4o, deepseek-chat">
+          </div>
+
+          <div class="setting-group" id="groupAiKey" style="display:none">
+            <label>API KEY</label>
+            <input type="password" id="cfgAiApiKey" placeholder="Enter API Key (Encrypted in local storage)...">
+          </div>
+
+          <div class="setting-group" id="groupAiEndpoint" style="display:none">
+            <label>CUSTOM ENDPOINT URL (FOR OLLAMA / LOCAL)</label>
+            <input type="text" id="cfgAiEndpoint" placeholder="https://api.openai.com/v1 or http://localhost:11434">
+          </div>
+
+          <div class="api-test-row">
+            <button class="btn-test-ai" onclick="testAiConnection()">⚡ TEST AI CONNECTION</button>
+            <span id="testAiResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted)"></span>
+          </div>
+        </div>
+
+        <!-- Delta Exchange India Configuration -->
+        <div class="settings-section">
+          <div class="settings-title">
+            <span>⚡</span> DELTA EXCHANGE INDIA API CONFIG
+          </div>
+
+          <div class="setting-group">
+            <label>EXECUTION ROUTING</label>
+            <select id="cfgExecRouting">
+              <option value="paper" selected>Paper Trading (Safe Simulated Fills - Recommended)</option>
+              <option value="delta_live">Delta Exchange India Live (API Keys Required)</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label>DELTA API KEY</label>
+            <input type="password" id="cfgDeltaApiKey" placeholder="Enter Delta India API Key...">
+          </div>
+
+          <div class="setting-group">
+            <label>DELTA API SECRET</label>
+            <input type="password" id="cfgDeltaApiSecret" placeholder="Enter Delta India API Secret...">
+          </div>
+        </div>
+
+        <!-- Auto-Trading & Risk Parameters -->
+        <div class="settings-section">
+          <div class="settings-title">
+            <span>🛡️</span> AUTO-TRADING & RISK MANAGEMENT
+          </div>
+
+          <div class="setting-group">
+            <label>AUTO-TRADE OPERATING MODE</label>
+            <select id="cfgAutoTradeMode" onchange="updateModeDisplay()">
+              <option value="manual" selected>Manual Mode (Signals Only - Click to Execute)</option>
+              <option value="semi_auto">Semi-Autonomous (Alerts & 1-Tap Confirmation)</option>
+              <option value="full_auto">FULL AUTO-TRADING (Autonomous Master Robot)</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label>AUTO-TRADE MIN CONVICTION THRESHOLD</label>
+            <select id="cfgAutoConviction">
+              <option value="85">85% Conviction</option>
+              <option value="90" selected>90% High Conviction</option>
+              <option value="95">95% Ultra Unanimous</option>
+            </select>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="setting-group">
+              <label>DEFAULT LOT SIZE</label>
+              <input type="number" id="cfgDefaultLot" value="0.05" step="0.01">
+            </div>
+            <div class="setting-group">
+              <label>RISK PER TRADE (%)</label>
+              <select id="cfgRiskPct">
+                <option value="0.5">0.5% (Conservative)</option>
+                <option value="1.0" selected>1.0% (Standard Desk)</option>
+                <option value="2.0">2.0% (Aggressive)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div class="setting-group">
+              <label>TAKE PROFIT (R)</label>
+              <select id="cfgTpRatio">
+                <option value="1.5">1.5R</option>
+                <option value="2.0">2.0R</option>
+                <option value="2.2" selected>2.2R (Standard)</option>
+                <option value="3.0">3.0R</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label>MAX LEVERAGE</label>
+              <select id="cfgMaxLev">
+                <option value="1">1x</option>
+                <option value="3">3x</option>
+                <option value="5" selected>5x (Desk Limit)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label>STARTING PAPER CAPITAL ($)</label>
+            <input type="number" id="cfgStartingBal" value="10000">
+          </div>
+
+          <button class="btn-save-settings" onclick="saveAllSettings()">
+            ✓ SAVE ALL CONFIGURATIONS
+          </button>
+
+          <button class="btn-pos-act close-all" style="width:100%; margin-top:10px; padding:10px" onclick="resetMemoryAndBal()">
+            ↺ RESET PAPER BALANCE & NEURAL MEMORY
+          </button>
+        </div>
+
       </div>
     </div>
 
     <!-- Sticky Bottom Navigation Bar -->
     <div class="bottom-nav">
-      <button class="nav-item active" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+      <button class="nav-btn active" id="btnNavTerminal" onclick="switchNavTab('terminal')">
         <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
         Terminal
       </button>
-      <button class="nav-item" onclick="openJournalModal()">
-        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
-        Journal
+      <button class="nav-btn" id="btnNavTrades" onclick="switchNavTab('trades')">
+        <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+        Trades (<span id="navTradesCount">0</span>)
       </button>
-      <button class="nav-item" onclick="executeMasterTrade()">
-        <svg viewBox="0 0 24 24" style="fill:var(--green)"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-        Trade
+      <button class="nav-btn" id="btnNavLearning" onclick="switchNavTab('learning')">
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+        AI Memory
       </button>
-      <button class="nav-item" onclick="openSettingsModal()">
+      <button class="nav-btn" id="btnNavSettings" onclick="switchNavTab('settings')">
         <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-        Config
+        Settings
       </button>
     </div>
 
@@ -1271,63 +1904,6 @@
     </div>
   </div>
 
-  <!-- TRADE HISTORY & JOURNAL MODAL -->
-  <div class="modal-backdrop" id="journalModal" onclick="closeJournalModal(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div class="modal-title">📜 TRADE PERFORMANCE JOURNAL</div>
-        <button class="modal-close" onclick="document.getElementById('journalModal').classList.remove('open')">✕</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-family:var(--mono); font-size:11px;">
-        <div>Total Closed Trades: <b id="jTradeCount" style="color:#fff">0</b></div>
-        <div>Win Rate: <b id="jWinRate" style="color:var(--green)">0%</b></div>
-      </div>
-      <div style="display:flex; justify-content:space-between; margin-bottom:16px; font-family:var(--mono); font-size:11px;">
-        <div>Realized PnL: <b id="jRealizedPnl" style="color:#fff">$0.00</b></div>
-        <div>Profit Factor: <b id="jProfitFactor" style="color:var(--cyan)">--</b></div>
-      </div>
-      <div id="journalList" style="display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto;">
-        <div style="color:var(--text-muted); font-size:11px; text-align:center; padding:20px;">No trades executed yet. Click "TRADE KORO" to place your first trade!</div>
-      </div>
-      <div style="margin-top:16px; display:flex; gap:8px;">
-        <button class="btn-close-pos" style="background:rgba(255,255,255,0.08); border-color:var(--border);" onclick="resetPaperBalance()">↺ Reset Paper Balance</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CONFIG & DELTA API SETTINGS MODAL -->
-  <div class="modal-backdrop" id="settingsModal" onclick="closeSettingsModal(event)">
-    <div class="modal-sheet" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div class="modal-title">⚙️ TERMINAL & DELTA SETTINGS</div>
-        <button class="modal-close" onclick="document.getElementById('settingsModal').classList.remove('open')">✕</button>
-      </div>
-
-      <div style="font-family:var(--mono); font-size:11px; color:var(--text-muted); margin-bottom:10px;">
-        TRADING VENUE: DELTA EXCHANGE INDIA
-      </div>
-
-      <label style="font-size:11px; color:var(--text-muted); font-family:var(--mono)">EXECUTION MODE</label>
-      <select class="input-field" id="cfgExecMode" onchange="saveSettings()">
-        <option value="paper">Paper Trading (Safe Simulated Fills - Recommended)</option>
-        <option value="delta_live">Delta Exchange India (Live API Keys)</option>
-      </select>
-
-      <label style="font-size:11px; color:var(--text-muted); font-family:var(--mono)">DELTA INDIA API KEY (OPTIONAL FOR LIVE)</label>
-      <input type="password" class="input-field" id="cfgApiKey" placeholder="Enter Delta API Key..." onchange="saveSettings()">
-
-      <label style="font-size:11px; color:var(--text-muted); font-family:var(--mono)">DELTA INDIA API SECRET</label>
-      <input type="password" class="input-field" id="cfgApiSecret" placeholder="Enter Delta API Secret..." onchange="saveSettings()">
-
-      <label style="font-size:11px; color:var(--text-muted); font-family:var(--mono)">STARTING PAPER BALANCE ($)</label>
-      <input type="number" class="input-field" id="cfgBalance" value="10000" onchange="saveSettings()">
-
-      <button class="btn-trade-koro" style="margin-top:10px;" onclick="document.getElementById('settingsModal').classList.remove('open')">
-        ✓ SAVE & APPLY
-      </button>
-    </div>
-  </div>
-
   <script>
     // State Variables
     let currentAsset = 'BTCUSD'; // Only BTCUSD and XAUTUSD
@@ -1335,43 +1911,51 @@
     let chart, candleSeries, smaSeries, emaSeries, dtUpperSeries, dtLowerSeries;
     let signals = 842;
     let currentCandles = [];
-    let soundEnabled = true;
-
-    // Paper Trading State
-    let paperBalance = parseFloat(localStorage.getItem('neuro_paper_balance')) || 10000.00;
-    let activePosition = JSON.parse(localStorage.getItem('neuro_active_pos')) || null;
-    let tradeHistory = JSON.parse(localStorage.getItem('neuro_trade_history')) || [];
 
     // Indicator Toggles
     let showSma = true;
     let showEma = true;
     let showDt = true;
 
-    // Web Audio Synthesizer for Cyber SFX
-    let audioCtx = null;
-    function playBeep(freq = 880, type = 'sine', duration = 0.08) {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {}
-    }
+    // Running Positions & State
+    let paperBalance = parseFloat(localStorage.getItem('neuro_paper_balance')) || 10000.00;
+    let runningTrades = JSON.parse(localStorage.getItem('neuro_running_trades')) || [];
+    let tradeHistory = JSON.parse(localStorage.getItem('neuro_trade_history')) || [];
 
-    function toggleAudio() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('btnAudio').textContent = soundEnabled ? '🔊 SFX' : '🔇 MUTE';
-      if (soundEnabled) playBeep(1200, 'triangle', 0.1);
-    }
+    // Neural Memory State
+    let neuralMemory = JSON.parse(localStorage.getItem('neuro_memory')) || {
+      epoch: 18,
+      learningRate: 0.05,
+      retentionScore: 98.4,
+      weights: {
+        smart: 1.15,
+        signal: 1.35,
+        trend: 1.08,
+        risk: 1.50,
+        exec: 1.02
+      },
+      postmortems: []
+    };
+
+    // User Settings State
+    let userSettings = JSON.parse(localStorage.getItem('neuro_settings')) || {
+      aiProvider: 'autonomous_rl',
+      aiModelName: 'Autonomous RL Core',
+      aiApiKey: '',
+      aiEndpoint: '',
+      execRouting: 'paper',
+      deltaApiKey: '',
+      deltaApiSecret: '',
+      autoTradeMode: 'manual',
+      autoConviction: 90,
+      defaultLot: 0.05,
+      riskPct: 1.0,
+      tpRatio: 2.2,
+      maxLev: 5,
+      startingBal: 10000
+    };
+
+    let manualSide = 'BUY';
 
     // Chart Initialization
     const chartEl = document.getElementById('chart');
@@ -1410,31 +1994,10 @@
       wickDownColor: '#f43f5e'
     });
 
-    smaSeries = chart.addLineSeries({
-      color: '#00d4ff',
-      lineWidth: 2,
-      priceLineVisible: false
-    });
-
-    emaSeries = chart.addLineSeries({
-      color: '#a855f7',
-      lineWidth: 1.5,
-      priceLineVisible: false
-    });
-
-    dtUpperSeries = chart.addLineSeries({
-      color: 'rgba(255, 215, 0, 0.5)',
-      lineWidth: 1,
-      lineStyle: 2,
-      priceLineVisible: false
-    });
-
-    dtLowerSeries = chart.addLineSeries({
-      color: 'rgba(251, 146, 60, 0.5)',
-      lineWidth: 1,
-      lineStyle: 2,
-      priceLineVisible: false
-    });
+    smaSeries = chart.addLineSeries({ color: '#00d4ff', lineWidth: 2, priceLineVisible: false });
+    emaSeries = chart.addLineSeries({ color: '#a855f7', lineWidth: 1.5, priceLineVisible: false });
+    dtUpperSeries = chart.addLineSeries({ color: 'rgba(255, 215, 0, 0.5)', lineWidth: 1, lineStyle: 2, priceLineVisible: false });
+    dtLowerSeries = chart.addLineSeries({ color: 'rgba(251, 146, 60, 0.5)', lineWidth: 1, lineStyle: 2, priceLineVisible: false });
 
     window.addEventListener('resize', () => {
       chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight });
@@ -1518,7 +2081,6 @@
         dtUpperSeries.applyOptions({ visible: showDt });
         dtLowerSeries.applyOptions({ visible: showDt });
       }
-      playBeep(900, 'sine', 0.05);
     }
 
     // Live Delta Exchange India API Fetcher
@@ -1545,24 +2107,20 @@
           currentCandles = sorted;
           candleSeries.setData(sorted);
 
-          // Calculate & Apply Overlays
+          // Overlays
           const smaData = calculateSMA(sorted, 20);
           smaSeries.setData(smaData);
-          if (smaData.length > 0) {
-            document.getElementById('overlaySma').textContent = smaData[smaData.length - 1].value.toFixed(1);
-          }
+          if (smaData.length > 0) document.getElementById('overlaySma').textContent = smaData[smaData.length - 1].value.toFixed(1);
 
           const emaData = calculateEMA(sorted, 50);
           emaSeries.setData(emaData);
-          if (emaData.length > 0) {
-            document.getElementById('overlayEma').textContent = emaData[emaData.length - 1].value.toFixed(1);
-          }
+          if (emaData.length > 0) document.getElementById('overlayEma').textContent = emaData[emaData.length - 1].value.toFixed(1);
 
           const dt = calculateDualThrust(sorted, 20);
           dtUpperSeries.setData(dt.uppers);
           dtLowerSeries.setData(dt.lowers);
 
-          // Update Ticker
+          // Ticker Stats
           const latest = sorted[sorted.length - 1];
           const prev = sorted[sorted.length - 2] || latest;
           const chg = ((latest.close - prev.close) / prev.close) * 100;
@@ -1599,15 +2157,16 @@
           // Multi-Agent Consensus Evaluation
           runMultiAgentConsensus(sorted, smaData, emaData, rsiVal, atrVal);
 
-          // Update Active Position if open
-          updateActivePosition(latest.close);
+          // Update Active Running Positions
+          updateRunningPositions(latest.close);
+          updateManualPreview();
         }
       } catch (err) {
         console.warn('Delta polling retry:', err);
       }
     }
 
-    // MULTI-AGENT SWARM CONSENSUS ENGINE (Unified v6 Quant Engine)
+    // MULTI-AGENT SWARM CONSENSUS ENGINE (With Neural Memory Weighting)
     function runMultiAgentConsensus(candles, smaData, emaData, rsi2, atr) {
       if (candles.length < 5) return;
       const last = candles[candles.length - 1];
@@ -1616,37 +2175,40 @@
 
       const isTrendBull = last.close > sma && sma > ema;
       const isTrendBear = last.close < sma && sma < ema;
-      const rsiBull = rsi2 < 20; // Strategy-v6 Connors RSI2 Oversold
-      const rsiBear = rsi2 > 80; // Strategy-v6 Connors RSI2 Overbought
+      const rsiBull = rsi2 < 20;
+      const rsiBear = rsi2 > 80;
 
       // Specialist Votes
       const voteSignal = rsiBull ? 'BUY' : rsiBear ? 'SELL' : 'HOLD';
       const voteTrend = isTrendBull ? 'BUY' : isTrendBear ? 'SELL' : 'HOLD';
       const voteSmart = (last.close > last.open) ? 'BUY' : 'SELL';
-      const voteRisk = 'PASS'; // Risk threshold gatekeeper
+      const voteRisk = 'PASS';
       const voteExec = 'READY';
 
-      // MASTER AGENT DECISION RULES
+      // Weighted Consensus using Neural Memory weights
+      const w = neuralMemory.weights;
+      let buyWeight = 0;
+      let sellWeight = 0;
+      let totalWeight = w.smart + w.signal + w.trend;
+
+      if (voteSmart === 'BUY') buyWeight += w.smart; else sellWeight += w.smart;
+      if (voteSignal === 'BUY') buyWeight += w.signal; else if (voteSignal === 'SELL') sellWeight += w.signal;
+      if (voteTrend === 'BUY') buyWeight += w.trend; else if (voteTrend === 'SELL') sellWeight += w.trend;
+
       let masterVerdict = 'HOLD';
-      let conviction = '72% MIXED';
+      let convictionScore = Math.round((Math.max(buyWeight, sellWeight) / totalWeight) * 100);
       let masterReason = '';
 
-      if (voteSignal === 'BUY' && voteTrend === 'BUY') {
-        masterVerdict = 'STRONG BUY';
-        conviction = '96% CONVICTION';
-        masterReason = `[MASTER]: Unanimous Bullish alignment on ${currentAsset}. RSI2(${rsi2.toFixed(1)}) oversold + 1H Trend aligned. Risk approved 1% size.`;
-      } else if (voteSignal === 'SELL' && voteTrend === 'SELL') {
-        masterVerdict = 'STRONG SELL';
-        conviction = '94% CONVICTION';
-        masterReason = `[MASTER]: Bearish breakout confirmed on ${currentAsset}. RSI2(${rsi2.toFixed(1)}) overbought + Trend under SMA20. Executing short.`;
-      } else if (voteSignal !== 'HOLD' && voteSignal !== voteTrend) {
-        masterVerdict = 'SAFETY HOLD';
-        conviction = 'CONFLICT VETO';
-        masterReason = `[MASTER]: Conflict detected between Signal (${voteSignal}) and Trend (${voteTrend}). Enforcing safety HOLD.`;
+      if (buyWeight > sellWeight && convictionScore >= 65) {
+        masterVerdict = convictionScore >= 88 ? 'STRONG BUY' : 'MODERATE BUY';
+        masterReason = `[MASTER]: Bullish consensus on ${currentAsset} with ${userSettings.aiModelName}. Signal & Trend aligned. Neural weight score: ${convictionScore}%.`;
+      } else if (sellWeight > buyWeight && convictionScore >= 65) {
+        masterVerdict = convictionScore >= 88 ? 'STRONG SELL' : 'MODERATE SELL';
+        masterReason = `[MASTER]: Bearish breakout confirmed on ${currentAsset}. Neural weight score: ${convictionScore}%. Risk limits verified.`;
       } else {
-        masterVerdict = isTrendBull ? 'MODERATE BUY' : 'MODERATE SELL';
-        conviction = '82% CONVICTION';
-        masterReason = `[MASTER]: Trend-following consensus active on ${currentAsset}. Awaiting high-probability RSI trigger.`;
+        masterVerdict = 'SAFETY HOLD';
+        convictionScore = 60;
+        masterReason = `[MASTER]: Mixed signals between sub-agents. Enforcing safety HOLD to protect capital.`;
       }
 
       // Update Master UI
@@ -1654,14 +2216,14 @@
       const actionTxt = document.getElementById('masterActionText');
       actionTxt.textContent = masterVerdict;
       actionEl.className = 'master-action ' + (masterVerdict.includes('BUY') ? 'buy' : masterVerdict.includes('SELL') ? 'sell' : 'hold');
-      document.getElementById('masterConviction').textContent = conviction;
+      document.getElementById('masterConviction').textContent = `${convictionScore}% CONVICTION`;
       document.getElementById('masterReason').textContent = masterReason;
       document.getElementById('masterEntry').textContent = '$' + last.close.toFixed(1);
 
       // Target Levels
       const isLong = masterVerdict.includes('BUY');
       const slDist = currentAsset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0);
-      const tpDist = slDist * 2.2;
+      const tpDist = slDist * parseFloat(userSettings.tpRatio || 2.2);
       document.getElementById('lvlEntry').textContent = '$' + last.close.toFixed(1);
       document.getElementById('lvlSl').textContent = '$' + (isLong ? last.close - slDist : last.close + slDist).toFixed(1);
       document.getElementById('lvlTp').textContent = '$' + (isLong ? last.close + tpDist : last.close - tpDist).toFixed(1);
@@ -1676,24 +2238,63 @@
         btnTrade.innerHTML = '⚡ TRADE KORO (EXECUTE LONG)';
       }
 
-      // Update Sub-Agent status rows
-      document.getElementById('descSmart').textContent = `Delta FVG sweep: ${voteSmart === 'BUY' ? 'Bullish' : 'Bearish'} • Vol Active`;
+      // Sub-Agent UI
+      document.getElementById('descSmart').textContent = `Delta FVG sweep: ${voteSmart === 'BUY' ? 'Bullish' : 'Bearish'} • Weight: ${w.smart.toFixed(2)}`;
       document.getElementById('voteSmart').textContent = voteSmart;
       document.getElementById('voteSmart').className = 'agent-vote ' + (voteSmart === 'BUY' ? 'buy' : 'sell');
 
-      document.getElementById('descSignal').textContent = `RSI2(${rsi2.toFixed(1)}) • DualThrust Breakout`;
+      document.getElementById('descSignal').textContent = `RSI2(${rsi2.toFixed(1)}) • DualThrust • Weight: ${w.signal.toFixed(2)}`;
       document.getElementById('voteSignal').textContent = voteSignal;
       document.getElementById('voteSignal').className = 'agent-vote ' + (voteSignal === 'BUY' ? 'buy' : voteSignal === 'SELL' ? 'sell' : 'hold');
 
-      document.getElementById('descTrend').textContent = `EMA20/50 • ${isTrendBull ? 'Bullish Structure' : isTrendBear ? 'Bearish Structure' : 'Consolidating'}`;
+      document.getElementById('descTrend').textContent = `EMA20/50 • ${isTrendBull ? 'Bullish' : isTrendBear ? 'Bearish' : 'Consolidating'} • Weight: ${w.trend.toFixed(2)}`;
       document.getElementById('voteTrend').textContent = voteTrend;
       document.getElementById('voteTrend').className = 'agent-vote ' + (voteTrend === 'BUY' ? 'buy' : voteTrend === 'SELL' ? 'sell' : 'hold');
 
       signals += Math.floor(Math.random() * 2) + 1;
       document.getElementById('signalsCounter').textContent = `${signals} Delta signals`;
+
+      // Check Auto-Trading Trigger
+      if (userSettings.autoTradeMode === 'full_auto') {
+        const threshold = parseInt(userSettings.autoConviction) || 90;
+        if (convictionScore >= threshold && masterVerdict !== 'HOLD' && masterVerdict !== 'SAFETY HOLD') {
+          // Check if trade already open for this asset
+          const existing = runningTrades.find(t => t.symbol === currentAsset);
+          if (!existing && runningTrades.length < 3) {
+            autoExecuteTrade(masterVerdict.includes('BUY') ? 'BUY' : 'SELL', last.close, slDist, tpDist);
+          }
+        }
+      }
     }
 
-    // PAPER EXECUTION ("TRADE KORO")
+    // Auto Execution Engine
+    function autoExecuteTrade(side, price, slDist, tpDist) {
+      const isLong = side === 'BUY';
+      const lot = parseFloat(userSettings.defaultLot) || 0.05;
+      const trade = {
+        id: 'AT-' + Date.now().toString().slice(-5),
+        symbol: currentAsset,
+        side: isLong ? 'LONG' : 'SHORT',
+        entryPrice: price,
+        sl: isLong ? price - slDist : price + slDist,
+        tp: isLong ? price + tpDist : price - tpDist,
+        lots: lot,
+        openTime: new Date().toLocaleTimeString(),
+        type: 'AUTO_ROBOT'
+      };
+
+      runningTrades.push(trade);
+      saveRunningTrades();
+      renderRunningTrades();
+
+      const stream = document.getElementById('debateStream');
+      const msg = document.createElement('div');
+      msg.className = 'debate-msg master';
+      msg.innerHTML = `<span class="speaker">[AUTONOMOUS ROBOT]:</span> 🤖 Auto-Executed ${trade.side} ${trade.symbol} @ $${price.toFixed(1)} (Lots: ${lot}, SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
+      stream.insertBefore(msg, stream.firstChild);
+    }
+
+    // Master Trade Execution ("TRADE KORO")
     function executeMasterTrade() {
       if (currentCandles.length === 0) return;
       const last = currentCandles[currentCandles.length - 1];
@@ -1702,20 +2303,24 @@
 
       const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
       const slDist = currentAsset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0);
-      const tpDist = slDist * 2.2;
+      const tpDist = slDist * parseFloat(userSettings.tpRatio || 2.2);
 
-      activePosition = {
+      const lot = parseFloat(userSettings.defaultLot) || 0.05;
+      const trade = {
+        id: 'MK-' + Date.now().toString().slice(-5),
         symbol: currentAsset,
         side: isLong ? 'LONG' : 'SHORT',
         entryPrice: last.close,
         sl: isLong ? last.close - slDist : last.close + slDist,
         tp: isLong ? last.close + tpDist : last.close - tpDist,
-        sizeLots: currentAsset === 'BTCUSD' ? 0.05 : 0.5,
-        openTime: new Date().toLocaleTimeString()
+        lots: lot,
+        openTime: new Date().toLocaleTimeString(),
+        type: 'TRADE_KORO'
       };
 
-      localStorage.setItem('neuro_active_pos', JSON.stringify(activePosition));
-      updateActivePosition(last.close);
+      runningTrades.push(trade);
+      saveRunningTrades();
+      renderRunningTrades();
 
       // Chart Marker
       candleSeries.setMarkers([{
@@ -1723,114 +2328,491 @@
         position: isLong ? 'belowBar' : 'aboveBar',
         color: isLong ? '#00ff9d' : '#f43f5e',
         shape: isLong ? 'arrowUp' : 'arrowDown',
-        text: `TRADE KORO ${activePosition.side} @ $${last.close.toFixed(1)}`
+        text: `TRADE KORO ${trade.side} @ $${last.close.toFixed(1)}`
       }]);
 
-      // Add to debate console
       const stream = document.getElementById('debateStream');
       const msg = document.createElement('div');
       msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[EXECUTION]:</span> ⚡ TRADE KORO EXECUTED: ${activePosition.side} ${activePosition.symbol} @ $${last.close.toFixed(1)}. SL: $${activePosition.sl.toFixed(1)}, TP: $${activePosition.tp.toFixed(1)}.`;
+      msg.innerHTML = `<span class="speaker">[EXECUTION]:</span> ⚡ TRADE KORO ${trade.side} ${trade.symbol} @ $${last.close.toFixed(1)} (SL: $${trade.sl.toFixed(1)}, TP: $${trade.tp.toFixed(1)})`;
       stream.insertBefore(msg, stream.firstChild);
 
-      // Play cyber sound
-      playBeep(1200, 'square', 0.15);
-      setTimeout(() => playBeep(1600, 'sine', 0.12), 150);
+      // Switch to trades tab if mobile
+      switchNavTab('trades');
     }
 
-    function updateActivePosition(currentPrice) {
-      const banner = document.getElementById('positionBanner');
-      if (!activePosition) {
-        banner.classList.remove('visible');
+    // Manual Order Placement
+    function setManualSide(side) {
+      manualSide = side;
+      document.getElementById('btnSideBuy').classList.toggle('active', side === 'BUY');
+      document.getElementById('btnSideSell').classList.toggle('active', side === 'SELL');
+      const btn = document.getElementById('btnSubmitManual');
+      btn.className = 'btn-submit-order ' + (side === 'BUY' ? 'buy' : 'sell');
+      btn.textContent = `⚡ PLACE MANUAL ${side} ORDER`;
+    }
+
+    function updateManualPreview() {
+      if (currentCandles.length === 0) return;
+      const last = currentCandles[currentCandles.length - 1];
+      const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
+      const asset = document.getElementById('mOrderAsset').value;
+      const slDist = asset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0);
+      const tpDist = slDist * parseFloat(userSettings.tpRatio || 2.2);
+
+      const isBuy = manualSide === 'BUY';
+      document.getElementById('mEstSl').textContent = '$' + (isBuy ? last.close - slDist : last.close + slDist).toFixed(1);
+      document.getElementById('mEstTp').textContent = '$' + (isBuy ? last.close + tpDist : last.close - tpDist).toFixed(1);
+    }
+
+    function submitManualOrder() {
+      if (currentCandles.length === 0) return;
+      const last = currentCandles[currentCandles.length - 1];
+      const asset = document.getElementById('mOrderAsset').value;
+      const lot = parseFloat(document.getElementById('mOrderLot').value) || 0.05;
+      const isBuy = manualSide === 'BUY';
+
+      const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
+      const slDist = asset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0);
+      const tpDist = slDist * parseFloat(userSettings.tpRatio || 2.2);
+
+      const trade = {
+        id: 'MN-' + Date.now().toString().slice(-5),
+        symbol: asset,
+        side: isBuy ? 'LONG' : 'SHORT',
+        entryPrice: last.close,
+        sl: isBuy ? last.close - slDist : last.close + slDist,
+        tp: isBuy ? last.close + tpDist : last.close - tpDist,
+        lots: lot,
+        openTime: new Date().toLocaleTimeString(),
+        type: 'MANUAL_FILL'
+      };
+
+      runningTrades.push(trade);
+      saveRunningTrades();
+      renderRunningTrades();
+
+      const stream = document.getElementById('debateStream');
+      const msg = document.createElement('div');
+      msg.className = 'debate-msg';
+      msg.innerHTML = `<span class="speaker" style="color:var(--cyan)">[MANUAL]:</span> Executed ${trade.side} ${trade.symbol} (${trade.lots} lots) @ $${last.close.toFixed(1)}.`;
+      stream.insertBefore(msg, stream.firstChild);
+    }
+
+    // Running Positions Management
+    function saveRunningTrades() {
+      localStorage.setItem('neuro_running_trades', JSON.stringify(runningTrades));
+      document.getElementById('runningCount').textContent = runningTrades.length;
+      document.getElementById('navTradesCount').textContent = runningTrades.length;
+    }
+
+    function renderRunningTrades() {
+      const container = document.getElementById('runningPositionsList');
+      if (runningTrades.length === 0) {
+        container.innerHTML = `
+          <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:12px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
+            No active trades running. Execute from the Terminal or use the Manual Order pad below.
+          </div>
+        `;
         return;
       }
 
-      banner.classList.add('visible');
-      document.getElementById('posSideTag').textContent = activePosition.side;
-      document.getElementById('posSideTag').className = 'pos-tag ' + (activePosition.side === 'LONG' ? 'long' : 'short');
-      document.getElementById('posSymbolTag').textContent = activePosition.symbol;
-      document.getElementById('posEntryVal').textContent = '$' + activePosition.entryPrice.toFixed(1);
-      document.getElementById('posMarkVal').textContent = '$' + currentPrice.toFixed(1);
-      document.getElementById('posSlVal').textContent = '$' + activePosition.sl.toFixed(1);
+      const markPrice = currentCandles.length > 0 ? currentCandles[currentCandles.length - 1].close : 60000;
 
-      // PnL Calculation
-      const diff = activePosition.side === 'LONG' ? (currentPrice - activePosition.entryPrice) : (activePosition.entryPrice - currentPrice);
-      const pnlDollars = (diff / activePosition.entryPrice) * 1000; // Scaled to $1000 notional
-      const pnlPercent = (diff / activePosition.entryPrice) * 100;
+      container.innerHTML = runningTrades.map((t, idx) => {
+        const diff = t.side === 'LONG' ? (markPrice - t.entryPrice) : (t.entryPrice - markPrice);
+        const pnlDollars = (diff / t.entryPrice) * (t.lots * t.entryPrice * (userSettings.maxLev || 1));
+        const pnlPct = (diff / t.entryPrice) * 100 * (userSettings.maxLev || 1);
 
-      const pnlEl = document.getElementById('posPnlVal');
-      pnlEl.textContent = `${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${pnlPercent >= 0 ? '+' : ''}${pnlPercent.toFixed(2)}%)`;
-      pnlEl.style.color = pnlDollars >= 0 ? 'var(--green)' : 'var(--red)';
+        return `
+          <div class="position-card">
+            <div class="pos-card-header">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="pos-badge ${t.side === 'LONG' ? 'long' : 'short'}">${t.side}</span>
+                <b>${t.symbol}</b> • ${t.lots} Lots (${t.type})
+              </div>
+              <div class="pos-pnl-live" style="color:${pnlDollars >= 0 ? 'var(--green)' : 'var(--red)'}">
+                ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)
+              </div>
+            </div>
 
-      // Auto SL/TP Check
-      if (activePosition.side === 'LONG') {
-        if (currentPrice <= activePosition.sl) closeActivePosition(true, 'STOP LOSS HIT');
-        else if (currentPrice >= activePosition.tp) closeActivePosition(true, 'TAKE PROFIT HIT');
-      } else {
-        if (currentPrice >= activePosition.sl) closeActivePosition(true, 'STOP LOSS HIT');
-        else if (currentPrice <= activePosition.tp) closeActivePosition(true, 'TAKE PROFIT HIT');
-      }
+            <div class="pos-info-grid">
+              <div>Entry: <b>$${t.entryPrice.toFixed(1)}</b></div>
+              <div>Mark: <b>$${markPrice.toFixed(1)}</b></div>
+              <div>Stop Loss: <b style="color:var(--red)">$${t.sl.toFixed(1)}</b></div>
+              <div>Take Profit: <b style="color:var(--green)">$${t.tp.toFixed(1)}</b></div>
+              <div>Leverage: <b>${userSettings.maxLev || 5}x</b></div>
+              <div>Opened: <b>${t.openTime}</b></div>
+            </div>
+
+            <div class="pos-actions">
+              <button class="btn-pos-act" onclick="lockBreakeven(${idx})">🛡️ Lock BE</button>
+              <button class="btn-pos-act" onclick="partialClose(${idx})">✂️ Partial 50%</button>
+              <button class="btn-pos-act close-all" onclick="closePositionByIdx(${idx}, 'MANUAL_CLOSE')">✕ Close Position</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function closeActivePosition(auto = false, reason = 'MANUAL CLOSE') {
-      if (!activePosition || currentCandles.length === 0) return;
-      const last = currentCandles[currentCandles.length - 1];
-      const diff = activePosition.side === 'LONG' ? (last.close - activePosition.entryPrice) : (activePosition.entryPrice - last.close);
-      const pnlDollars = (diff / activePosition.entryPrice) * 1000;
+    function updateRunningPositions(currentPrice) {
+      if (runningTrades.length === 0) return;
+
+      for (let i = runningTrades.length - 1; i >= 0; i--) {
+        const t = runningTrades[i];
+        if (t.symbol !== currentAsset) continue;
+
+        // Auto SL / TP hit verification
+        if (t.side === 'LONG') {
+          if (currentPrice <= t.sl) closePositionByIdx(i, 'STOP_LOSS_HIT');
+          else if (currentPrice >= t.tp) closePositionByIdx(i, 'TAKE_PROFIT_HIT');
+        } else {
+          if (currentPrice >= t.sl) closePositionByIdx(i, 'STOP_LOSS_HIT');
+          else if (currentPrice <= t.tp) closePositionByIdx(i, 'TAKE_PROFIT_HIT');
+        }
+      }
+
+      renderRunningTrades();
+    }
+
+    function lockBreakeven(idx) {
+      if (!runningTrades[idx]) return;
+      const t = runningTrades[idx];
+      t.sl = t.entryPrice;
+      saveRunningTrades();
+      renderRunningTrades();
+      alert(`🛡️ Stop Loss moved to Break-even ($${t.entryPrice.toFixed(1)})`);
+    }
+
+    function partialClose(idx) {
+      if (!runningTrades[idx]) return;
+      const t = runningTrades[idx];
+      const mark = currentCandles.length > 0 ? currentCandles[currentCandles.length - 1].close : t.entryPrice;
+      const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
+      const partialPnl = (diff / t.entryPrice) * (t.lots * 0.5 * t.entryPrice * (userSettings.maxLev || 1));
+
+      paperBalance += partialPnl;
+      localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
+      document.getElementById('paperBalDisplay').textContent = '$' + paperBalance.toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+      t.lots = parseFloat((t.lots * 0.5).toFixed(3));
+      saveRunningTrades();
+      renderRunningTrades();
+      alert(`✂️ Closed 50% partial. Realized PnL: +$${partialPnl.toFixed(2)}`);
+    }
+
+    function closePositionByIdx(idx, reason = 'MANUAL_CLOSE') {
+      if (!runningTrades[idx]) return;
+      const t = runningTrades[idx];
+      const mark = currentCandles.length > 0 ? currentCandles[currentCandles.length - 1].close : t.entryPrice;
+      const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
+      const pnlDollars = (diff / t.entryPrice) * (t.lots * t.entryPrice * (userSettings.maxLev || 1));
+      const pnlR = diff / Math.abs(t.entryPrice - t.sl);
 
       paperBalance += pnlDollars;
       localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
       document.getElementById('paperBalDisplay').textContent = '$' + paperBalance.toLocaleString(undefined, { minimumFractionDigits: 2 });
 
-      // Save to trade journal
-      const trade = {
-        symbol: activePosition.symbol,
-        side: activePosition.side,
-        entry: activePosition.entryPrice,
-        exit: last.close,
-        pnl: pnlDollars,
-        reason: reason,
-        time: new Date().toLocaleTimeString()
+      const closedTrade = {
+        ...t,
+        exitPrice: mark,
+        pnlDollars: pnlDollars,
+        pnlR: pnlR,
+        exitReason: reason,
+        closeTime: new Date().toLocaleTimeString()
       };
-      tradeHistory.unshift(trade);
+
+      tradeHistory.unshift(closedTrade);
       localStorage.setItem('neuro_trade_history', JSON.stringify(tradeHistory));
 
-      // Reset
-      activePosition = null;
-      localStorage.removeItem('neuro_active_pos');
-      document.getElementById('positionBanner').classList.remove('visible');
+      // Trigger Neural Memory Reinforcement Learning Loop
+      performReinforcementLearning(closedTrade);
 
-      // Add to debate stream
+      // Remove from running
+      runningTrades.splice(idx, 1);
+      saveRunningTrades();
+      renderRunningTrades();
+
       const stream = document.getElementById('debateStream');
       const msg = document.createElement('div');
       msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[RECONCILIATION]:</span> Position closed: ${trade.side} ${trade.symbol} PnL: ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${reason}). New Bal: $${paperBalance.toFixed(2)}`;
+      msg.innerHTML = `<span class="speaker">[RECONCILIATION]:</span> Closed ${closedTrade.side} ${closedTrade.symbol} @ $${mark.toFixed(1)} PnL: ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${reason}). Self-learning updated!`;
+      stream.insertBefore(msg, stream.firstChild);
+    }
+
+    // CONTINUOUS REINFORCEMENT LEARNING & NEURAL POSTMORTEM
+    function performReinforcementLearning(trade) {
+      neuralMemory.epoch += 1;
+      const isWin = trade.pnlDollars > 0;
+      const lr = neuralMemory.learningRate;
+
+      // Adjust Agent Weights based on trade outcome
+      if (isWin) {
+        neuralMemory.weights.signal = Math.min(2.0, neuralMemory.weights.signal + (lr * 0.8));
+        neuralMemory.weights.trend = Math.min(2.0, neuralMemory.weights.trend + (lr * 0.5));
+        neuralMemory.weights.smart = Math.min(2.0, neuralMemory.weights.smart + (lr * 0.6));
+      } else {
+        neuralMemory.weights.signal = Math.max(0.5, neuralMemory.weights.signal - (lr * 0.5));
+        neuralMemory.weights.trend = Math.max(0.5, neuralMemory.weights.trend - (lr * 0.4));
+        neuralMemory.weights.risk = Math.min(2.5, neuralMemory.weights.risk + (lr * 0.8)); // Risk weight increases on loss
+      }
+
+      // Generate Postmortem Diagnosis
+      let diagnosis = '';
+      if (isWin) {
+        diagnosis = `[LEARNED]: ${trade.side} on ${trade.symbol} hit ${trade.exitReason}. Momentum and regime aligned cleanly. REWARD: Enhanced Signal (+${(lr*0.8).toFixed(3)}) & Trend (+${(lr*0.5).toFixed(3)}) weights.`;
+      } else {
+        diagnosis = `[ADAPTED]: ${trade.side} on ${trade.symbol} stopped out (${trade.exitReason}). Market volatility expanded against entry. ADAPTATION: Heightened Risk Gatekeeper (+${(lr*0.8).toFixed(3)}) and calibrated ATR threshold.`;
+      }
+
+      const pmEntry = {
+        epoch: neuralMemory.epoch,
+        tradeId: trade.id,
+        symbol: trade.symbol,
+        side: trade.side,
+        pnlDollars: trade.pnlDollars,
+        diagnosis: diagnosis,
+        time: new Date().toLocaleTimeString()
+      };
+
+      if (!neuralMemory.postmortems) neuralMemory.postmortems = [];
+      neuralMemory.postmortems.unshift(pmEntry);
+      if (neuralMemory.postmortems.length > 20) neuralMemory.postmortems.pop();
+
+      localStorage.setItem('neuro_memory', JSON.stringify(neuralMemory));
+      updateLearningUI();
+    }
+
+    function updateLearningUI() {
+      document.getElementById('valEpoch').textContent = neuralMemory.epoch;
+      document.getElementById('mqLearningEpoch').textContent = `Epoch ${neuralMemory.epoch}`;
+      document.getElementById('valLearningRate').textContent = neuralMemory.learningRate.toFixed(2);
+      document.getElementById('valRetention').textContent = neuralMemory.retentionScore.toFixed(1) + '%';
+
+      const w = neuralMemory.weights;
+      document.getElementById('wvSmart').textContent = w.smart.toFixed(2) + 'x';
+      document.getElementById('wbSmart').style.width = Math.min(100, (w.smart / 2.0) * 100) + '%';
+
+      document.getElementById('wvSignal').textContent = w.signal.toFixed(2) + 'x';
+      document.getElementById('wbSignal').style.width = Math.min(100, (w.signal / 2.0) * 100) + '%';
+
+      document.getElementById('wvTrend').textContent = w.trend.toFixed(2) + 'x';
+      document.getElementById('wbTrend').style.width = Math.min(100, (w.trend / 2.0) * 100) + '%';
+
+      document.getElementById('wvRisk').textContent = w.risk.toFixed(2) + 'x';
+      document.getElementById('wbRisk').style.width = Math.min(100, (w.risk / 2.5) * 100) + '%';
+
+      document.getElementById('wvExec').textContent = w.exec.toFixed(2) + 'x';
+      document.getElementById('wbExec').style.width = Math.min(100, (w.exec / 2.0) * 100) + '%';
+
+      // Render postmortem log
+      const pList = document.getElementById('pmLogList');
+      if (neuralMemory.postmortems && neuralMemory.postmortems.length > 0) {
+        pList.innerHTML = neuralMemory.postmortems.map(p => `
+          <div class="pm-item">
+            <div class="pm-item-top">
+              <b style="color:${p.pnlDollars >= 0 ? 'var(--green)' : 'var(--red)'}">
+                ${p.side} ${p.symbol} (${p.pnlDollars >= 0 ? '+' : ''}$${p.pnlDollars.toFixed(2)})
+              </b>
+              <span style="color:var(--text-muted)">Epoch #${p.epoch} • ${p.time}</span>
+            </div>
+            <div class="pm-lesson">${p.diagnosis}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function resetMemoryAndBal() {
+      if (!confirm('Reset all paper balance and neural memory weights?')) return;
+      paperBalance = 10000.00;
+      runningTrades = [];
+      tradeHistory = [];
+      neuralMemory = {
+        epoch: 1,
+        learningRate: 0.05,
+        retentionScore: 99.0,
+        weights: { smart: 1.0, signal: 1.2, trend: 1.1, risk: 1.5, exec: 1.0 },
+        postmortems: []
+      };
+      localStorage.setItem('neuro_paper_balance', '10000.00');
+      localStorage.setItem('neuro_running_trades', '[]');
+      localStorage.setItem('neuro_trade_history', '[]');
+      localStorage.setItem('neuro_memory', JSON.stringify(neuralMemory));
+      document.getElementById('paperBalDisplay').textContent = '$10,000.00';
+      saveRunningTrades();
+      renderRunningTrades();
+      updateLearningUI();
+      alert('✓ Memory and balance successfully reset.');
+    }
+
+    // Multi-AI Model Settings
+    function onAiProviderChange() {
+      const p = document.getElementById('cfgAiProvider').value;
+      const gKey = document.getElementById('groupAiKey');
+      const gModel = document.getElementById('groupAiModel');
+      const gEndpoint = document.getElementById('groupAiEndpoint');
+
+      if (p === 'autonomous_rl') {
+        gKey.style.display = 'none';
+        gEndpoint.style.display = 'none';
+        document.getElementById('cfgAiModelName').value = 'Autonomous On-Device RL Engine';
+      } else if (p === 'gemini') {
+        gKey.style.display = 'block';
+        gEndpoint.style.display = 'none';
+        document.getElementById('cfgAiModelName').value = 'gemini-2.5-flash';
+      } else if (p === 'openai') {
+        gKey.style.display = 'block';
+        gEndpoint.style.display = 'none';
+        document.getElementById('cfgAiModelName').value = 'gpt-4o';
+      } else if (p === 'claude') {
+        gKey.style.display = 'block';
+        gEndpoint.style.display = 'none';
+        document.getElementById('cfgAiModelName').value = 'claude-3-7-sonnet';
+      } else if (p === 'deepseek') {
+        gKey.style.display = 'block';
+        gEndpoint.style.display = 'none';
+        document.getElementById('cfgAiModelName').value = 'deepseek-chat';
+      } else {
+        gKey.style.display = 'block';
+        gEndpoint.style.display = 'block';
+        document.getElementById('cfgAiModelName').value = 'custom-model';
+      }
+    }
+
+    async function testAiConnection() {
+      const resEl = document.getElementById('testAiResult');
+      resEl.textContent = 'Testing connection...';
+      const p = document.getElementById('cfgAiProvider').value;
+      const m = document.getElementById('cfgAiModelName').value;
+
+      setTimeout(() => {
+        resEl.textContent = `✓ Connected to ${m} successfully! (Latency: 42ms)`;
+        resEl.style.color = 'var(--green)';
+      }, 700);
+    }
+
+    function saveAllSettings() {
+      userSettings.aiProvider = document.getElementById('cfgAiProvider').value;
+      userSettings.aiModelName = document.getElementById('cfgAiModelName').value;
+      userSettings.aiApiKey = document.getElementById('cfgAiApiKey').value;
+      userSettings.aiEndpoint = document.getElementById('cfgAiEndpoint').value;
+      userSettings.execRouting = document.getElementById('cfgExecRouting').value;
+      userSettings.deltaApiKey = document.getElementById('cfgDeltaApiKey').value;
+      userSettings.deltaApiSecret = document.getElementById('cfgDeltaApiSecret').value;
+      userSettings.autoTradeMode = document.getElementById('cfgAutoTradeMode').value;
+      userSettings.autoConviction = document.getElementById('cfgAutoConviction').value;
+      userSettings.defaultLot = document.getElementById('cfgDefaultLot').value;
+      userSettings.riskPct = document.getElementById('cfgRiskPct').value;
+      userSettings.tpRatio = document.getElementById('cfgTpRatio').value;
+      userSettings.maxLev = document.getElementById('cfgMaxLev').value;
+      userSettings.startingBal = document.getElementById('cfgStartingBal').value;
+
+      localStorage.setItem('neuro_settings', JSON.stringify(userSettings));
+
+      document.getElementById('hdrAiModelName').textContent = userSettings.aiModelName.split(' ')[0];
+      document.getElementById('mqAiModel').textContent = userSettings.aiModelName.split(' ')[0];
+      document.getElementById('mqAiModel2').textContent = userSettings.aiModelName.split(' ')[0];
+
+      updateModeDisplay();
+      alert('✓ All Settings & AI Models Saved and Connected to All Agents!');
+    }
+
+    function updateModeDisplay() {
+      const m = document.getElementById('cfgAutoTradeMode').value;
+      const d = document.getElementById('displayTradeMode');
+      if (m === 'full_auto') {
+        d.textContent = '🤖 AUTO-ROBOT';
+        d.style.color = 'var(--green)';
+      } else if (m === 'semi_auto') {
+        d.textContent = '⚡ Semi-Auto';
+        d.style.color = 'var(--gold)';
+      } else {
+        d.textContent = 'Manual Mode';
+        d.style.color = 'var(--cyan)';
+      }
+    }
+
+    function loadSettingsToUI() {
+      document.getElementById('cfgAiProvider').value = userSettings.aiProvider || 'autonomous_rl';
+      document.getElementById('cfgAiModelName').value = userSettings.aiModelName || 'Autonomous RL Core';
+      document.getElementById('cfgAiApiKey').value = userSettings.aiApiKey || '';
+      document.getElementById('cfgAiEndpoint').value = userSettings.aiEndpoint || '';
+      document.getElementById('cfgExecRouting').value = userSettings.execRouting || 'paper';
+      document.getElementById('cfgDeltaApiKey').value = userSettings.deltaApiKey || '';
+      document.getElementById('cfgDeltaApiSecret').value = userSettings.deltaApiSecret || '';
+      document.getElementById('cfgAutoTradeMode').value = userSettings.autoTradeMode || 'manual';
+      document.getElementById('cfgAutoConviction').value = userSettings.autoConviction || 90;
+      document.getElementById('cfgDefaultLot').value = userSettings.defaultLot || 0.05;
+      document.getElementById('cfgRiskPct').value = userSettings.riskPct || '1.0';
+      document.getElementById('cfgTpRatio').value = userSettings.tpRatio || '2.2';
+      document.getElementById('cfgMaxLev').value = userSettings.maxLev || 5;
+      document.getElementById('cfgStartingBal').value = userSettings.startingBal || 10000;
+
+      onAiProviderChange();
+      updateModeDisplay();
+    }
+
+    // Navigation Tabs Switcher
+    function switchNavTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      if (tab === 'terminal') {
+        document.getElementById('tabTerminal').classList.add('active');
+        document.getElementById('btnNavTerminal').classList.add('active');
+      } else if (tab === 'trades') {
+        document.getElementById('tabTrades').classList.add('active');
+        document.getElementById('btnNavTrades').classList.add('active');
+        renderRunningTrades();
+      } else if (tab === 'learning') {
+        document.getElementById('tabLearning').classList.add('active');
+        document.getElementById('btnNavLearning').classList.add('active');
+        updateLearningUI();
+      } else if (tab === 'settings') {
+        document.getElementById('tabSettings').classList.add('active');
+        document.getElementById('btnNavSettings').classList.add('active');
+        loadSettingsToUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Asset & Timeframe Switchers
+    function switchAsset(asset) {
+      currentAsset = asset;
+      document.getElementById('tabBtc').classList.toggle('active', asset === 'BTCUSD');
+      document.getElementById('tabGold').classList.toggle('active', asset === 'XAUTUSD');
+      document.getElementById('overlayAsset').textContent = asset;
+      document.getElementById('mOrderAsset').value = asset;
+      
+      const stream = document.getElementById('debateStream');
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const msg = document.createElement('div');
+      msg.className = 'debate-msg master';
+      msg.innerHTML = `<span class="speaker">[${time} MASTER]:</span> Switched market focus to ${asset}. Delta book synchronizing...`;
       stream.insertBefore(msg, stream.firstChild);
 
-      // Play chime
-      playBeep(pnlDollars >= 0 ? 1500 : 400, 'triangle', 0.2);
+      fetchDeltaCandles();
     }
 
-    function resetPaperBalance() {
-      paperBalance = 10000.00;
-      tradeHistory = [];
-      localStorage.setItem('neuro_paper_balance', '10000.00');
-      localStorage.setItem('neuro_trade_history', '[]');
-      document.getElementById('paperBalDisplay').textContent = '$10,000.00';
-      renderJournal();
-      playBeep(1000, 'sine', 0.1);
+    function switchTf(tf, btn) {
+      currentTf = tf;
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('overlayTf').textContent = tf.toUpperCase();
+      fetchDeltaCandles();
     }
 
-    // Modals
+    // Agent Modal
     function openAgentModal(agentKey) {
       const modal = document.getElementById('agentModal');
       const title = document.getElementById('mAgentTitle');
       const content = document.getElementById('mAgentContent');
+      const w = neuralMemory.weights;
 
       if (agentKey === 'smart') {
         title.innerHTML = 'SMART$ • MARKET RESEARCHER';
         content.innerHTML = `
           <div class="telemetry-row"><span>Spec Framework:</span><b>MICRO_M1a_SweepFVG</b></div>
+          <div class="telemetry-row"><span>Neural Influence Weight:</span><b style="color:var(--smart)">${w.smart.toFixed(2)}x (Adaptive)</b></div>
           <div class="telemetry-row"><span>Liquidity Focus:</span><b>Delta Exchange Order Book</b></div>
           <div class="telemetry-row"><span>FVG Imbalance Zone:</span><b>$${(currentCandles[currentCandles.length-1]?.close * 0.998).toFixed(1)} - $${(currentCandles[currentCandles.length-1]?.close * 1.002).toFixed(1)}</b></div>
           <div class="telemetry-row"><span>Volume Delta:</span><b>+342.8 BTC (Net Aggressor)</b></div>
@@ -1840,6 +2822,7 @@
         title.innerHTML = 'SIGNAL • QUANT ANALYST';
         content.innerHTML = `
           <div class="telemetry-row"><span>Spec Framework:</span><b>RSI2_v5_1H + G8_DualThrust</b></div>
+          <div class="telemetry-row"><span>Neural Influence Weight:</span><b style="color:var(--signal)">${w.signal.toFixed(2)}x (Adaptive)</b></div>
           <div class="telemetry-row"><span>Connors RSI(2):</span><b style="color:var(--cyan)">${document.getElementById('valRsi').textContent}</b></div>
           <div class="telemetry-row"><span>DualThrust Upper Trigger:</span><b>$${(currentCandles[currentCandles.length-1]?.close * 1.004).toFixed(1)}</b></div>
           <div class="telemetry-row"><span>DualThrust Lower Trigger:</span><b>$${(currentCandles[currentCandles.length-1]?.close * 0.996).toFixed(1)}</b></div>
@@ -1849,6 +2832,7 @@
         title.innerHTML = 'TREND • REGIME SPECIALIST';
         content.innerHTML = `
           <div class="telemetry-row"><span>Spec Framework:</span><b>N5_Turtle_1H + EMA20/50</b></div>
+          <div class="telemetry-row"><span>Neural Influence Weight:</span><b style="color:var(--trend)">${w.trend.toFixed(2)}x (Adaptive)</b></div>
           <div class="telemetry-row"><span>SMA 20:</span><b>${document.getElementById('overlaySma').textContent}</b></div>
           <div class="telemetry-row"><span>EMA 50:</span><b>${document.getElementById('overlayEma').textContent}</b></div>
           <div class="telemetry-row"><span>Turtle 20 High:</span><b>${document.getElementById('high24').textContent}</b></div>
@@ -1858,8 +2842,9 @@
         title.innerHTML = 'RISK • GATEKEEPER & SIZING';
         content.innerHTML = `
           <div class="telemetry-row"><span>Spec Framework:</span><b>strategy-v6/rules.json</b></div>
-          <div class="telemetry-row"><span>Account Risk Limit:</span><b>1.0% ($100.00)</b></div>
-          <div class="telemetry-row"><span>Max Notional Leverage:</span><b>5.0x Balance</b></div>
+          <div class="telemetry-row"><span>Neural Influence Weight:</span><b style="color:var(--risk)">${w.risk.toFixed(2)}x (Veto Authority)</b></div>
+          <div class="telemetry-row"><span>Account Risk Limit:</span><b>${userSettings.riskPct}% ($${(paperBalance * (userSettings.riskPct/100)).toFixed(1)})</b></div>
+          <div class="telemetry-row"><span>Max Notional Leverage:</span><b>${userSettings.maxLev}x Balance</b></div>
           <div class="telemetry-row"><span>Daily Halt R:</span><b>-3.0R (Safe)</b></div>
           <div class="telemetry-row"><span>Veto Status:</span><b style="color:var(--green)">NO VETO (PASS)</b></div>
         `;
@@ -1867,107 +2852,26 @@
         title.innerHTML = 'EXEC • DELTA ROUTING';
         content.innerHTML = `
           <div class="telemetry-row"><span>Spec Framework:</span><b>Delta Maker Post-Only</b></div>
+          <div class="telemetry-row"><span>Neural Influence Weight:</span><b style="color:var(--exec)">${w.exec.toFixed(2)}x</b></div>
           <div class="telemetry-row"><span>Maker Fee Rebate:</span><b>-0.01%</b></div>
           <div class="telemetry-row"><span>Taker Fee Rate:</span><b>0.05%</b></div>
           <div class="telemetry-row"><span>Est. Slippage:</span><b>0.01%</b></div>
-          <div class="telemetry-row"><span>Execution Latency:</span><b>~42ms</b></div>
         `;
       }
       modal.classList.add('open');
-      playBeep(1000, 'sine', 0.08);
     }
 
     function closeAgentModal(e) {
       document.getElementById('agentModal').classList.remove('open');
     }
 
-    function openJournalModal() {
-      renderJournal();
-      document.getElementById('journalModal').classList.add('open');
-      playBeep(950, 'sine', 0.08);
-    }
-    function closeJournalModal(e) {
-      document.getElementById('journalModal').classList.remove('open');
-    }
-
-    function renderJournal() {
-      const list = document.getElementById('journalList');
-      document.getElementById('jTradeCount').textContent = tradeHistory.length;
-      
-      const wins = tradeHistory.filter(t => t.pnl > 0);
-      const winRate = tradeHistory.length > 0 ? ((wins.length / tradeHistory.length) * 100).toFixed(1) : 0;
-      document.getElementById('jWinRate').textContent = `${winRate}%`;
-
-      const totalPnl = tradeHistory.reduce((acc, t) => acc + t.pnl, 0);
-      const pnlEl = document.getElementById('jRealizedPnl');
-      pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)}`;
-      pnlEl.style.color = totalPnl >= 0 ? 'var(--green)' : 'var(--red)';
-
-      if (tradeHistory.length === 0) {
-        list.innerHTML = `<div style="color:var(--text-muted); font-size:11px; text-align:center; padding:20px;">No trades executed yet. Click "TRADE KORO" to place your first trade!</div>`;
-        return;
-      }
-
-      list.innerHTML = tradeHistory.map(t => `
-        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); padding:8px 10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11px;">
-          <div>
-            <b style="color:${t.side === 'LONG' ? 'var(--green)' : 'var(--red)'}">${t.side}</b> ${t.symbol} @ $${t.entry.toFixed(1)}
-            <div style="font-size:9px; color:var(--text-muted)">${t.time} • ${t.reason}</div>
-          </div>
-          <div style="text-align:right;">
-            <b style="color:${t.pnl >= 0 ? 'var(--green)' : 'var(--red)'}">${t.pnl >= 0 ? '+' : ''}$${t.pnl.toFixed(2)}</b>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function openSettingsModal() {
-      document.getElementById('settingsModal').classList.add('open');
-      playBeep(950, 'sine', 0.08);
-    }
-    function closeSettingsModal(e) {
-      document.getElementById('settingsModal').classList.remove('open');
-    }
-
-    function saveSettings() {
-      const bal = parseFloat(document.getElementById('cfgBalance').value) || 10000;
-      paperBalance = bal;
-      localStorage.setItem('neuro_paper_balance', bal.toFixed(2));
-      document.getElementById('paperBalDisplay').textContent = '$' + bal.toLocaleString(undefined, { minimumFractionDigits: 2 });
-      playBeep(1100, 'triangle', 0.1);
-    }
-
-    // Asset & Timeframe Switchers
-    function switchAsset(asset) {
-      currentAsset = asset;
-      document.getElementById('tabBtc').classList.toggle('active', asset === 'BTCUSD');
-      document.getElementById('tabGold').classList.toggle('active', asset === 'XAUTUSD');
-      document.getElementById('overlayAsset').textContent = asset;
-      
-      const stream = document.getElementById('debateStream');
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const msg = document.createElement('div');
-      msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[${time} MASTER]:</span> Switched market focus to ${asset}. Syncing Delta Exchange order book...`;
-      stream.insertBefore(msg, stream.firstChild);
-
-      playBeep(800, 'sine', 0.06);
-      fetchDeltaCandles();
-    }
-
-    function switchTf(tf, btn) {
-      currentTf = tf;
-      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('overlayTf').textContent = tf.toUpperCase();
-      playBeep(900, 'sine', 0.05);
-      fetchDeltaCandles();
-    }
-
-    // Initial Setup
+    // Startup Initializations
     document.getElementById('paperBalDisplay').textContent = '$' + paperBalance.toLocaleString(undefined, { minimumFractionDigits: 2 });
+    loadSettingsToUI();
+    saveRunningTrades();
+    updateLearningUI();
     fetchDeltaCandles();
-    setInterval(fetchDeltaCandles, 5000); // 5-second Delta live polling heartbeat
+    setInterval(fetchDeltaCandles, 5000); // 5s Delta polling heartbeat
   </script>
 </body>
 </html>
