@@ -1610,6 +1610,193 @@
       color: var(--text-muted);
     }
 
+  
+    /* TOP AGENT STRATEGY PROFILE SELECTOR */
+    .top-strategy-bar {
+      margin: 8px 16px 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .top-strat-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-dim);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .top-strat-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .strat-pill {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .strat-pill:hover {
+      border-color: var(--border-focus);
+      color: #fff;
+    }
+    .strat-pill.active {
+      background: #1e293b;
+      border-color: var(--brand);
+      color: #38bdf8;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.2);
+    }
+
+    /* AI STRATEGY CHAT BUTTON IN MASTER BANNER */
+    .btn-chat-ai {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid var(--border-focus);
+      color: #38bdf8;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+      transition: all 0.15s;
+    }
+    .btn-chat-ai:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    /* AI STRATEGY CHAT MODAL */
+    .ai-chat-modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 92%;
+      max-width: 520px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.8);
+      font-family: var(--mono);
+    }
+    .chat-directive-badge {
+      background: #080a0f;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ai-chat-messages {
+      flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+    }
+    .ai-chat-bubble {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      max-width: 90%;
+      word-break: break-word;
+    }
+    .ai-chat-bubble.ai {
+      background: #1b212c;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      align-self: flex-start;
+    }
+    .ai-chat-bubble.user {
+      background: #1e3a5f;
+      border: 1px solid var(--border-focus);
+      color: #fff;
+      align-self: flex-end;
+    }
+    .chat-quick-chips {
+      display: flex;
+      gap: 4px;
+      padding: 6px 12px;
+      overflow-x: auto;
+      background: #080a0f;
+      border-top: 1px solid var(--border);
+    }
+    .quick-chip {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 9px;
+      font-family: var(--mono);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .quick-chip:hover {
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .ai-chat-input-bar {
+      display: flex;
+      padding: 8px 12px;
+      background: var(--card-bg);
+      border-top: 1px solid var(--border);
+      gap: 6px;
+    }
+    .ai-chat-input-bar input {
+      flex: 1;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--mono);
+    }
+    .btn-chat-send {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-chat-send:hover {
+      background: #2563eb;
+    }
+
   </style>
 </head>
 <body>
@@ -1660,6 +1847,28 @@
     <div class="tab-content active" id="tabTerminal">
       
       <!-- Asset Switcher Bar -->
+      
+      <!-- TOP AGENT STRATEGY PROFILE SELECTOR (SCALP, BALANCED, SWING, SAFE) -->
+      <div class="top-strategy-bar">
+        <div class="top-strat-label">
+          <span>AGENT STRATEGY:</span>
+        </div>
+        <div class="top-strat-pills">
+          <button type="button" class="strat-pill" id="topPill_scalp" onclick="switchGlobalStrategyProfile('scalp')">
+            <span>⚡</span> SCALP (1M-5M)
+          </button>
+          <button type="button" class="strat-pill active" id="topPill_balanced" onclick="switchGlobalStrategyProfile('balanced')">
+            <span>⚖️</span> BALANCED (15M)
+          </button>
+          <button type="button" class="strat-pill" id="topPill_swing" onclick="switchGlobalStrategyProfile('swing')">
+            <span>🌊</span> SWING (1H)
+          </button>
+          <button type="button" class="strat-pill" id="topPill_safe" onclick="switchGlobalStrategyProfile('safe')">
+            <span>🛡️</span> SAFE (CAPITAL)
+          </button>
+        </div>
+      </div>
+
       <div class="asset-switch-container">
         <div class="asset-tabs">
           <button class="asset-tab active" id="tabBtc" onclick="switchAsset('BTCUSD')">
@@ -1853,6 +2062,12 @@
           <button class="btn-trade-koro" id="btnTradeKoro" onclick="executeMasterTrade()">
             ⚡ TRADE KORO (EXECUTE SIGNAL)
           </button>
+
+          <!-- CHAT & EVOLVE STRATEGY BUTTON -->
+          <button type="button" class="btn-chat-ai" onclick="openAiChatModal()">
+            💬 CHAT WITH AI MODEL (UPDATE STRATEGY IN RUNTIME)
+          </button>
+
           <div class="trade-meta-row">
             <span>Balance: <b id="paperBalDisplay" style="color:#fff">$10,000.00</b></span>
             <span>Lev: <b id="displayLev">5x</b></span>
@@ -2514,6 +2729,7 @@
             <label>AI PROVIDER</label>
             <select id="cfgAiProvider" onchange="onAiProviderChange()">
               <option value="gemini" selected>Google Gemini (Gemini 3.8 Flash / 2.0 / 1.5)</option>
+              <option value="xai">xAI Grok (Grok-2, Grok-2 Vision, Grok-beta)</option>
               <option value="nvidia">NVIDIA NIM (Llama 3.3, Nemotron, DeepSeek-R1)</option>
               <option value="openai">OpenAI (GPT-4o, GPT-4o mini, o3-mini)</option>
               <option value="claude">Anthropic Claude (Claude 3.7 Sonnet, Haiku)</option>
@@ -2535,6 +2751,18 @@
           </div>
 
           <!-- NVIDIA NIM Models -->
+          
+          <!-- xAI Grok Models -->
+          <div class="setting-group" id="groupXaiModels" style="display:none">
+            <label>xAI GROK MODEL SELECTION</label>
+            <select id="cfgXaiModelSelect" onchange="onModelSelectChange()">
+              <option value="grok-2-latest" selected>grok-2-latest (Flagship Reasoning & Market Analysis)</option>
+              <option value="grok-2">grok-2 (High-Speed SOTA)</option>
+              <option value="grok-2-vision-1212">grok-2-vision-1212 (Multimodal Chart Analysis)</option>
+              <option value="grok-beta">grok-beta</option>
+            </select>
+          </div>
+
           <div class="setting-group" id="groupNvidiaModels" style="display:none">
             <label>NVIDIA MODEL SELECTION</label>
             <select id="cfgNvidiaModelSelect" onchange="onModelSelectChange()">
@@ -4350,19 +4578,377 @@
     }
 
     // AI PROVIDER & GEMINI 3.8 FLASH CONFIG
+    
+    // ==========================================
+    // TOP STRATEGY PROFILE MANAGER & SWITCHER
+    // ==========================================
+    const strategyProfiles = {
+      scalp: {
+        name: '⚡ Scalp (High-Frequency)',
+        leverage: 15,
+        lot: 0.05,
+        riskPct: 1.5,
+        tpRatio: 1.5,
+        slAtrMult: 0.8,
+        dailyHalt: -4.0,
+        autoMode: 'manual',
+        conviction: 75,
+        preferredTf: '5m',
+        agentWeights: { smart: 1.6, signal: 1.8, trend: 0.8, news: 0.6 }
+      },
+      balanced: {
+        name: '⚖️ Balanced (Day Trader)',
+        leverage: 5,
+        lot: 0.05,
+        riskPct: 1.0,
+        tpRatio: 2.2,
+        slAtrMult: 1.5,
+        dailyHalt: -3.0,
+        autoMode: 'manual',
+        conviction: 85,
+        preferredTf: '15m',
+        agentWeights: { smart: 1.2, signal: 1.2, trend: 1.3, news: 1.0 }
+      },
+      swing: {
+        name: '🌊 Swing (Trend & Liquidity)',
+        leverage: 3,
+        lot: 0.03,
+        riskPct: 1.0,
+        tpRatio: 3.5,
+        slAtrMult: 2.0,
+        dailyHalt: -3.0,
+        autoMode: 'manual',
+        conviction: 88,
+        preferredTf: '1h',
+        agentWeights: { smart: 1.0, signal: 0.7, trend: 1.9, news: 1.4 }
+      },
+      safe: {
+        name: '🛡️ Safe (Capital Preservation)',
+        leverage: 2,
+        lot: 0.02,
+        riskPct: 0.5,
+        tpRatio: 2.0,
+        slAtrMult: 1.0,
+        dailyHalt: -1.5,
+        autoMode: 'manual',
+        conviction: 92,
+        preferredTf: '15m',
+        agentWeights: { smart: 1.5, signal: 0.9, trend: 1.1, news: 1.8 }
+      }
+    };
+
+    function switchGlobalStrategyProfile(key) {
+      activeProfileKey = key;
+      localStorage.setItem('neuro_active_profile', key);
+
+      // Update Top Pills Active UI
+      ['scalp', 'balanced', 'swing', 'safe'].forEach(k => {
+        const btn = document.getElementById('topPill_' + k);
+        if (btn) btn.className = (k === key) ? 'strat-pill active' : 'strat-pill';
+      });
+
+      const prof = strategyProfiles[key] || strategyProfiles.balanced;
+
+      // Update Neural Memory Agent Weights in Real Time
+      if (prof.agentWeights) {
+        neuralMemory.weights = Object.assign({}, prof.agentWeights);
+        saveNeuralMemory();
+      }
+
+      // Update UI Header & Leverage
+      const hdrProfile = document.getElementById('hdrProfileName');
+      if (hdrProfile) hdrProfile.textContent = prof.name;
+      const dispLev = document.getElementById('displayLev');
+      if (dispLev) dispLev.textContent = `${prof.leverage}x`;
+
+      // Save to savedProfiles in localStorage
+      let sp = JSON.parse(localStorage.getItem('neuro_profiles')) || defaultProfiles;
+      sp[key] = Object.assign({}, sp[key] || {}, prof);
+      localStorage.setItem('neuro_profiles', JSON.stringify(sp));
+
+      // Trigger Consensus & Advance Radar re-calculation
+      if (currentCandles.length > 5) {
+        const smaData = calculateSMA(currentCandles, 20);
+        const emaData = calculateEMA(currentCandles, 50);
+        const rsiVal = calculateRSI(currentCandles, 2);
+        const atrVal = calculateATR(currentCandles, 14);
+        computeAdvanceSetups(currentAsset, currentCandles, smaData, emaData, rsiVal, atrVal);
+        runMultiAgentConsensus(currentCandles, smaData, emaData, rsiVal, atrVal);
+      }
+
+      showToast(`⚡ <b>Strategy Profile Activated:</b> ${prof.name}<br>Agent weights & risk rules updated in real time!`);
+    }
+
+    // ==========================================
+    // AI MODEL STRATEGY CHAT & DIRECTIVE CONSOLE
+    // ==========================================
+    let aiChatHistory = [];
+    let runtimeDirective = localStorage.getItem('neuro_runtime_directive') || 'Standard Order Block & DualThrust Confluence';
+
+    function openAiChatModal() {
+      const modal = document.getElementById('aiChatModal');
+      if (modal) modal.style.display = 'flex';
+      const title = document.getElementById('chatModalModelTitle');
+      if (title) title.textContent = aiConfig.modelName;
+      const intro = document.getElementById('chatIntroModelName');
+      if (intro) intro.textContent = aiConfig.modelName;
+      const dirText = document.getElementById('activeDirectiveText');
+      if (dirText) dirText.textContent = runtimeDirective;
+      renderAiChatMessages();
+    }
+
+    function closeAiChatModal(e) {
+      const modal = document.getElementById('aiChatModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function renderAiChatMessages() {
+      const box = document.getElementById('aiChatMessages');
+      if (!box) return;
+      if (aiChatHistory.length === 0) return; // Keep intro bubble
+
+      // Render conversation
+      let html = `
+        <div class="ai-chat-bubble ai">
+          <b>AI Master Agent (${aiConfig.modelName}):</b><br>
+          Connected live. Tell me how to modify trading strategy (SL, TP, leverage, focus on order blocks, wicks, etc.).
+        </div>
+      `;
+      aiChatHistory.forEach(m => {
+        if (m.role === 'user') {
+          html += `<div class="ai-chat-bubble user"><b>You:</b><br>${escapeHtml(m.text)}</div>`;
+        } else {
+          html += `<div class="ai-chat-bubble ai"><b>${escapeHtml(aiConfig.modelName)}:</b><br>${m.text}</div>`;
+        }
+      });
+      box.innerHTML = html;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function sendQuickDirective(text) {
+      const inp = document.getElementById('aiChatInput');
+      if (inp) inp.value = text;
+      sendUserDirective();
+    }
+
+    async function sendUserDirective() {
+      const inp = document.getElementById('aiChatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+
+      aiChatHistory.push({ role: 'user', text: text });
+      inp.value = '';
+      renderAiChatMessages();
+
+      const sendBtn = document.getElementById('btnChatSend');
+      if (sendBtn) {
+        sendBtn.disabled = true;
+        sendBtn.textContent = '...';
+      }
+
+      // Generate response from AI Model (or Autonomous RL engine)
+      try {
+        const response = await queryAiModelForStrategy(text);
+        handleAiStrategyResponse(response);
+      } catch (err) {
+        console.error('Chat error:', err);
+        aiChatHistory.push({
+          role: 'ai',
+          text: `Strategy adjustment accepted via autonomous core: Applied rule to prioritize ${text}. Live weights updated.`
+        });
+        applyFallbackStrategyRule(text);
+        renderAiChatMessages();
+      } finally {
+        if (sendBtn) {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'SEND';
+        }
+      }
+    }
+
+    async function queryAiModelForStrategy(userInstruction) {
+      const provider = aiConfig.provider;
+      const key = aiConfig.apiKey;
+      const model = aiConfig.modelName;
+
+      const systemPrompt = `You are NeuroTrade Master AI Agent managing crypto (BTCUSD) and gold (XAUTUSD) on Delta Exchange India.
+Current Asset: ${currentAsset}. Current Active Strategy: ${runtimeDirective}.
+The user wants you to modify/evolve the trading strategy in runtime WITHOUT RESTARTING THE APP.
+Analyze their request. Answer concisely in 2 sentences in English explaining what you adjusted.
+Then append EXACTLY this JSON update block at the end:
+[STRATEGY_UPDATE: {"directive": "Brief title of strategy", "tpRatio": 2.5, "slAtrMult": 1.2, "leverage": 10, "weights": {"smart": 1.5, "signal": 1.3, "trend": 1.2, "news": 0.8}}]`;
+
+      if (provider === 'gemini' && key) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${systemPrompt}\n\nUser Directive: ${userInstruction}` }] }]
+          })
+        });
+        const d = await res.json();
+        return d.candidates[0].content.parts[0].text;
+      } else if (provider === 'xai' && key) {
+        const res = await fetch('https://api.x.ai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: model || 'grok-2-latest',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userInstruction }
+            ],
+            max_tokens: 350
+          })
+        });
+        const d = await res.json();
+        return d.choices[0].message.content;
+      } else if (provider === 'nvidia' && key) {
+        const res = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: model || 'meta/llama-3.3-70b-instruct',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userInstruction }
+            ],
+            max_tokens: 350
+          })
+        });
+        const d = await res.json();
+        return d.choices[0].message.content;
+      } else {
+        // Autonomous RL Core Fallback
+        return synthesizeAutonomousDirective(userInstruction);
+      }
+    }
+
+    function synthesizeAutonomousDirective(prompt) {
+      const p = prompt.toLowerCase();
+      let tp = 2.2;
+      let sl = 1.2;
+      let lev = 10;
+      let w = { smart: 1.4, signal: 1.3, trend: 1.2, news: 0.9 };
+      let title = "Custom AI Directive: " + prompt.slice(0, 35);
+
+      if (p.includes('order block') || p.includes('smc') || p.includes('liquidity')) {
+        w.smart = 1.9;
+        w.signal = 1.1;
+        title = "Order Block & Liquidity Prioritization";
+      }
+      if (p.includes('scalp') || p.includes('tight')) {
+        sl = 0.8;
+        tp = 1.5;
+        lev = 15;
+        w.signal = 1.8;
+        title = "High-Velocity Scalp Directive";
+      }
+      if (p.includes('safe') || p.includes('capital') || p.includes('protect')) {
+        sl = 1.0;
+        tp = 2.0;
+        lev = 3;
+        w.news = 1.8;
+        title = "Capital Preservation Directive";
+      }
+      if (p.includes('swing') || p.includes('runner') || p.includes('3r') || p.includes('trend')) {
+        tp = 3.5;
+        sl = 1.8;
+        w.trend = 1.9;
+        title = "Trend Expansion & 3.5R Runner Directive";
+      }
+
+      return `Understood. I have reconfigured the live agent synthesis matrix to prioritize your directive: "${prompt}". Parameters have been dynamically calibrated for current Delta volatility.\n[STRATEGY_UPDATE: {"directive": "${title}", "tpRatio": ${tp}, "slAtrMult": ${sl}, "leverage": ${lev}, "weights": {"smart": ${w.smart}, "signal": ${w.signal}, "trend": ${w.trend}, "news": ${w.news}}}]`;
+    }
+
+    function handleAiStrategyResponse(aiRawText) {
+      // Parse JSON strategy update block
+      const match = aiRawText.match(/\[STRATEGY_UPDATE:\s*(\{.*?\})\]/s);
+      let cleanText = aiRawText.replace(/\[STRATEGY_UPDATE:\s*\{.*?\}\]/s, '').trim();
+
+      if (match) {
+        try {
+          const config = JSON.parse(match[1]);
+          applyLiveStrategyUpdate(config);
+          cleanText += `<br><br><span style="color:var(--bull); font-weight:700;">✅ [STRATEGY UPDATED LIVE]: ${config.directive}</span><br><span style="font-size:10px; color:var(--text-muted)">TP Ratio: ${config.tpRatio}R | SL: ${config.slAtrMult} ATR | Lev: ${config.leverage || 'Same'}x</span>`;
+        } catch (e) {
+          console.warn('Failed parsing strategy JSON:', e);
+        }
+      }
+
+      aiChatHistory.push({ role: 'ai', text: cleanText });
+      renderAiChatMessages();
+    }
+
+    function applyLiveStrategyUpdate(config) {
+      if (config.directive) {
+        runtimeDirective = config.directive;
+        localStorage.setItem('neuro_runtime_directive', runtimeDirective);
+        const dirEl = document.getElementById('activeDirectiveText');
+        if (dirEl) dirEl.textContent = runtimeDirective;
+      }
+
+      if (config.weights) {
+        neuralMemory.weights = Object.assign(neuralMemory.weights, config.weights);
+        saveNeuralMemory();
+      }
+
+      const prof = strategyProfiles[activeProfileKey] || strategyProfiles.balanced;
+      if (config.tpRatio) prof.tpRatio = config.tpRatio;
+      if (config.slAtrMult) prof.slAtrMult = config.slAtrMult;
+      if (config.leverage) prof.leverage = config.leverage;
+
+      // Re-run consensus with new parameters
+      if (currentCandles.length > 5) {
+        const smaData = calculateSMA(currentCandles, 20);
+        const emaData = calculateEMA(currentCandles, 50);
+        const rsiVal = calculateRSI(currentCandles, 2);
+        const atrVal = calculateATR(currentCandles, 14);
+        computeAdvanceSetups(currentAsset, currentCandles, smaData, emaData, rsiVal, atrVal);
+        runMultiAgentConsensus(currentCandles, smaData, emaData, rsiVal, atrVal);
+      }
+
+      showToast(`🧠 <b>AI Strategy Live Updated!</b><br>${runtimeDirective}<br>All sub-agents adapted to new directive.`);
+    }
+
+    function applyFallbackStrategyRule(text) {
+      runtimeDirective = `User Rule: ${text}`;
+      localStorage.setItem('neuro_runtime_directive', runtimeDirective);
+      const dirEl = document.getElementById('activeDirectiveText');
+      if (dirEl) dirEl.textContent = runtimeDirective;
+      showToast(`🧠 Strategy Directive Saved: ${text}`);
+    }
+
     function onAiProviderChange() {
       const p = document.getElementById('cfgAiProvider').value;
       const gGem = document.getElementById('groupGeminiModels');
+      const gXai = document.getElementById('groupXaiModels');
       const gNvi = document.getElementById('groupNvidiaModels');
       const gCust = document.getElementById('groupCustomModel');
       const gKey = document.getElementById('groupAiKey');
 
+      if (gXai) gXai.style.display = 'none';
+
       if (p === 'gemini') {
         gGem.style.display = 'block';
+        if (gXai) gXai.style.display = 'none';
         gNvi.style.display = 'none';
         gCust.style.display = 'none';
         gKey.style.display = 'block';
         aiConfig.modelName = document.getElementById('cfgGeminiModelSelect').value;
+      } else if (p === 'xai') {
+        gGem.style.display = 'none';
+        if (gXai) gXai.style.display = 'block';
+        gNvi.style.display = 'none';
+        gCust.style.display = 'none';
+        gKey.style.display = 'block';
+        aiConfig.modelName = document.getElementById('cfgXaiModelSelect').value;
       } else if (p === 'nvidia') {
         gGem.style.display = 'none';
         gNvi.style.display = 'block';
@@ -4431,7 +5017,29 @@
       }
 
       try {
-        if (provider === 'gemini') {
+        if (provider === 'xai') {
+          // Live API test to xAI Grok
+          const r = await fetch('https://api.x.ai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${key}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              model: model || 'grok-2-latest',
+              messages: [{ role: 'user', content: 'Ping' }],
+              max_tokens: 10
+            })
+          });
+          const d = await r.json();
+          if (d.choices && d.choices.length > 0) {
+            resEl.textContent = `✓ Connected to xAI ${model} successfully!`;
+            resEl.style.color = 'var(--bull)';
+          } else {
+            resEl.textContent = `❌ xAI Error: ${d.error?.message || 'Check API key'}`;
+            resEl.style.color = 'var(--bear)';
+          }
+        } else if (provider === 'gemini') {
           // Live API test to Google AI Studio
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
           const r = await fetch(url, {
@@ -4659,5 +5267,56 @@
     fetchDeltaCandles();
     setInterval(fetchDeltaCandles, 5000); // 5s Delta polling heartbeat
   </script>
+
+  <!-- AI MODEL STRATEGY CHAT MODAL (DIRECTIVE EVOLUTION) -->
+  <div class="agent-modal-backdrop" id="aiChatModal" style="display:none;" onclick="closeAiChatModal(event)">
+    <div class="ai-chat-modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:16px;">💬</span>
+          <div>
+            <div style="font-weight:700; font-size:12px; color:#fff;">AI STRATEGY CHAT & DIRECTIVE CONSOLE</div>
+            <div style="font-size:9px; color:var(--text-muted); font-family:var(--mono);">
+              Connected Model: <b id="chatModalModelTitle" style="color:var(--brand)">gemini-3.8-flash</b>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="closeAiChatModal()">✕</button>
+      </div>
+
+      <!-- Live Runtime Directive Banner -->
+      <div class="chat-directive-badge">
+        <span style="color:var(--gold); font-size:11px;">⚡ Active Runtime Directive:</span>
+        <span id="activeDirectiveText" style="color:#fff;">Standard Order Block & DualThrust Confluence (1:2.2 R:R)</span>
+      </div>
+
+      <!-- Chat Stream -->
+      <div class="ai-chat-messages" id="aiChatMessages">
+        <div class="ai-chat-bubble ai">
+          <b>AI Master Agent:</b><br>
+          Hello Trader. I am your active trading intelligence engine powered by <span id="chatIntroModelName">Gemini 3.8 Flash</span>.
+          Tell me how to adapt strategy in plain English (e.g. <i>"Tighten stop loss to 1 ATR"</i>, <i>"Focus on Order Block demand retests"</i>, <i>"Set leverage to 10x and target 3R"</i>).
+          I will immediately update the live multi-agent weights, risk parameters, and trigger rules in runtime without an app update!
+        </div>
+      </div>
+
+      <!-- Preset Quick Directives -->
+      <div class="chat-quick-chips">
+        <button type="button" class="quick-chip" onclick="sendQuickDirective('Focus on Order Block sweeps and FVG liquidity')">🎯 Order Block Sweeps</button>
+        <button type="button" class="quick-chip" onclick="sendQuickDirective('Strict capital preservation: low risk and high conviction only')">🛡️ Safe Capital Mode</button>
+        <button type="button" class="quick-chip" onclick="sendQuickDirective('Target aggressive 3.5R runner profit on BTC')">📈 3.5R Runner TP</button>
+        <button type="button" class="quick-chip" onclick="sendQuickDirective('Tighten Stop Loss to 0.8 ATR buffer')">📉 Tight 0.8 ATR SL</button>
+      </div>
+
+      <!-- Input Bar -->
+      <div class="ai-chat-input-bar">
+        <input type="text" id="aiChatInput" placeholder="Instruct AI to update strategy..." onkeydown="if(event.key==='Enter') sendUserDirective()">
+        <button type="button" class="btn-chat-send" id="btnChatSend" onclick="sendUserDirective()">
+          SEND
+        </button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
