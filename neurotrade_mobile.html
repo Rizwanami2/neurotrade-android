@@ -1598,33 +1598,112 @@
     </div>
 
     <!-- TAB 2: TRADES & EXECUTION VIEW -->
+        <!-- TAB 2: ADVANCED TRADING TERMINAL & OPERATIONS HUB -->
     <div class="tab-content" id="tabTrades">
       <div class="trades-view">
         
-        <!-- Running Positions -->
-        <div>
-          <div class="section-title" style="margin-bottom:8px;">
-            <span>⚡</span> ACTIVE RUNNING POSITIONS (<span id="runningCount">0</span>)
+        <!-- Live Portfolio & Margin Summary Bar -->
+        <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--mono); font-size:11px;">
+            <span style="color:var(--text-muted)">ACCOUNT MARGIN & EQUITY</span>
+            <span class="dex-tag" style="color:var(--bull)" id="accMarginLevelTag">MARGIN LEVEL: 100% SAFE</span>
           </div>
-          <div class="active-trades-container" id="runningPositionsList">
-            <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
-              No active trades running. Execute from the Terminal or use the Manual Order pad below.
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; font-family:var(--mono); text-align:center;">
+            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
+              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">BALANCE</span>
+              <b style="font-size:12px; color:#fff;" id="accBalVal">$10,000.00</b>
+            </div>
+            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
+              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">UNREALIZED PnL</span>
+              <b style="font-size:12px; color:var(--bull);" id="accPnlVal">+$0.00</b>
+            </div>
+            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
+              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">USED MARGIN</span>
+              <b style="font-size:12px; color:#fff;" id="accUsedMargin">$0.00</b>
+            </div>
+            <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 4px;">
+              <span style="display:block; font-size:9px; color:var(--text-dim); margin-bottom:2px;">FREE MARGIN</span>
+              <b style="font-size:12px; color:var(--brand);" id="accFreeMargin">$10,000.00</b>
             </div>
           </div>
         </div>
 
-        <!-- Manual Order Pad with Custom Leverage Slider -->
+        <!-- Operations Sub-Tabs Switcher -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:4px;">
+          <button type="button" class="btn-side active" id="subTabPosBtn" onclick="switchTradeSubTab('positions')" style="padding:6px; font-size:11px;">
+            Positions (<span id="tSubPosCount">0</span>)
+          </button>
+          <button type="button" class="btn-side" id="subTabOrdersBtn" onclick="switchTradeSubTab('orders')" style="padding:6px; font-size:11px;">
+            Limit Orders (<span id="tSubOrderCount">0</span>)
+          </button>
+          <button type="button" class="btn-side" id="subTabHistoryBtn" onclick="switchTradeSubTab('history')" style="padding:6px; font-size:11px;">
+            Trade Journal
+          </button>
+        </div>
+
+        <!-- SUB-SECTION 1: ACTIVE POSITIONS -->
+        <div id="subTradePositions">
+          <div class="active-trades-container" id="runningPositionsList">
+            <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
+              No active positions running. Use the Order Pad below to open a position.
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-SECTION 2: PENDING LIMIT ORDERS -->
+        <div id="subTradeOrders" style="display:none">
+          <div class="active-trades-container" id="pendingOrdersList">
+            <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
+              No pending limit orders. Create one using the Limit order mode below.
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-SECTION 3: TRADE HISTORY JOURNAL -->
+        <div id="subTradeHistory" style="display:none">
+          <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:10px; padding:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-family:var(--mono); font-size:11px;">
+              <span>CLOSED TRADES HISTORY</span>
+              <button class="btn-test-ai" onclick="clearTradeHistory()" style="padding:3px 8px; font-size:9px">Clear History</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center; font-family:var(--mono); margin-bottom:12px;">
+              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <span style="font-size:9px; color:var(--text-dim); display:block">CLOSED</span>
+                <b id="jSubTradeCount" style="color:#fff">0</b>
+              </div>
+              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <span style="font-size:9px; color:var(--text-dim); display:block">WIN RATE</span>
+                <b id="jSubWinRate" style="color:var(--bull)">0%</b>
+              </div>
+              <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <span style="font-size:9px; color:var(--text-dim); display:block">NET PnL</span>
+                <b id="jSubNetPnl" style="color:#fff">$0.00</b>
+              </div>
+            </div>
+            <div id="journalTradeList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">
+              <div style="color:var(--text-muted); font-size:10px; text-align:center; padding:15px; font-family:var(--mono)">No closed trades yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ADVANCED ORDER EXECUTION PAD (MARKET & LIMIT) -->
         <div class="manual-order-card">
           <div class="manual-title">
-            <span>MANUAL ORDER EXECUTION</span>
-            <span style="font-size:10px; color:var(--text-dim)">DELTA ORDERBOOK</span>
+            <span>ORDER EXECUTION PAD</span>
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="ind-pill active" id="btnOrdTypeMarket" onclick="setOrderExecType('MARKET')">MARKET</button>
+              <button type="button" class="ind-pill" id="btnOrdTypeLimit" onclick="setOrderExecType('LIMIT')">LIMIT</button>
+            </div>
           </div>
 
+          <!-- Order Side Buttons -->
           <div class="order-side-btns">
-            <button class="btn-side active buy" id="btnSideBuy" onclick="setManualSide('BUY')">▲ BUY / LONG</button>
-            <button class="btn-side sell" id="btnSideSell" onclick="setManualSide('SELL')">▼ SELL / SHORT</button>
+            <button type="button" class="btn-side active buy" id="btnSideBuy" onclick="setManualSide('BUY')">▲ BUY / LONG</button>
+            <button type="button" class="btn-side sell" id="btnSideSell" onclick="setManualSide('SELL')">▼ SELL / SHORT</button>
           </div>
 
+          <!-- Asset & Limit Price Inputs -->
           <div class="order-inputs-grid">
             <div class="order-input-group">
               <label>ASSET</label>
@@ -1633,9 +1712,30 @@
                 <option value="XAUTUSD">XAUTUSD (Gold)</option>
               </select>
             </div>
-            <div class="order-input-group">
-              <label>LOT SIZE</label>
-              <input type="number" id="mOrderLot" value="0.05" step="0.01" min="0.001" onchange="updateManualPreview()">
+            <div class="order-input-group" id="grpLimitPrice" style="display:none">
+              <label>LIMIT PRICE ($)</label>
+              <input type="number" id="mOrderLimitPrice" step="0.1" placeholder="Limit price..." oninput="updateManualPreview()">
+            </div>
+            <div class="order-input-group" id="grpMarketPricePreview">
+              <label>MARKET PRICE</label>
+              <input type="text" id="mOrderMarketPriceDisp" readonly value="Syncing..." style="color:var(--text-muted)">
+            </div>
+          </div>
+
+          <!-- Lot Size with % Balance Quick Chips -->
+          <div class="setting-group" style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label style="margin:0; font-family:var(--mono); font-size:10px; color:var(--text-dim)">LOT QUANTITY</label>
+              <span style="font-family:var(--mono); font-size:9px; color:var(--text-muted)">Notional: <b id="notionalValDisp" style="color:#fff">$3,000.00</b></span>
+            </div>
+            <input type="number" id="mOrderLot" value="0.05" step="0.01" min="0.001" oninput="updateManualPreview()" style="width:100%; background:#080a0f; border:1px solid var(--border); color:#fff; font-family:var(--mono); font-size:12px; padding:8px 10px; border-radius:6px;">
+            
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; margin-top:6px;">
+              <button type="button" class="ind-pill" onclick="setLotPercent(10)">10%</button>
+              <button type="button" class="ind-pill" onclick="setLotPercent(25)">25%</button>
+              <button type="button" class="ind-pill" onclick="setLotPercent(50)">50%</button>
+              <button type="button" class="ind-pill" onclick="setLotPercent(75)">75%</button>
+              <button type="button" class="ind-pill" onclick="setLotPercent(100)">100%</button>
             </div>
           </div>
 
@@ -1649,7 +1749,6 @@
               </div>
             </div>
             <input type="range" class="lev-slider" id="mOrderLevSlider" min="1" max="125" value="5" oninput="onManualLevChange(this.value)">
-            <!-- Quick preset chips + type any number -->
             <div style="display:flex; gap:4px; margin-top:8px; overflow-x:auto;">
               <button type="button" class="ind-pill" onclick="setQuickLev(1)">1x</button>
               <button type="button" class="ind-pill" onclick="setQuickLev(5)">5x</button>
@@ -1661,26 +1760,42 @@
             </div>
           </div>
 
-          <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-family:var(--mono); font-size:10px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-              <span style="color:var(--text-dim)">Est. Stop Loss:</span>
-              <b id="mEstSl" style="color:var(--bear)">--</b>
+          <!-- Bracket SL & TP Order Targets -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <div class="order-input-group">
+              <label style="color:var(--bear)">STOP LOSS ($)</label>
+              <input type="number" id="mOrderCustomSl" step="0.1" placeholder="Auto ATR..." oninput="updateManualPreview()">
             </div>
-            <div style="display:flex; justify-content:space-between;">
-              <span style="color:var(--text-dim)">Est. Take Profit:</span>
-              <b id="mEstTp" style="color:var(--bull)">--</b>
+            <div class="order-input-group">
+              <label style="color:var(--bull)">TAKE PROFIT ($)</label>
+              <input type="number" id="mOrderCustomTp" step="0.1" placeholder="Auto 2.2R..." oninput="updateManualPreview()">
             </div>
           </div>
 
-          <button class="btn-submit-order buy" id="btnSubmitManual" onclick="submitManualOrder()">
-            PLACE MANUAL ORDER
+          <!-- Order Summary & Margin Calculations -->
+          <div style="background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-family:var(--mono); font-size:10px; margin-bottom:12px; display:flex; flex-direction:column; gap:4px;">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--text-dim)">Required Margin:</span>
+              <b id="mEstMarginReq" style="color:#fff">$300.00</b>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--text-dim)">Est. Liquidation:</span>
+              <b id="mEstLiqPrice" style="color:var(--bear)">--</b>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span style="color:var(--text-dim)">Risk : Reward:</span>
+              <b id="mEstRrRatio" style="color:var(--brand)">1 : 2.2 R</b>
+            </div>
+          </div>
+
+          <button type="button" class="btn-submit-order buy" id="btnSubmitManual" onclick="submitManualOrder()">
+            PLACE ORDER
           </button>
         </div>
 
       </div>
     </div>
-
-    <!-- TAB 3: AI LEARNING & REINFORCEMENT MEMORY VIEW -->
+<!-- TAB 3: AI LEARNING & REINFORCEMENT MEMORY VIEW -->
     <div class="tab-content" id="tabLearning">
       <div class="learning-view">
         
@@ -1824,87 +1939,7 @@
           </div>
         </div>
 
-        <!-- Safe GitHub App Live Updater -->
-        <div class="settings-section">
-          <div class="settings-title">
-            <span>APP UPDATER</span>
-            <span class="dex-tag" id="appVersionTag">v6.5-live</span>
-          </div>
-
-          <div style="font-family:var(--mono); font-size:11px; color:var(--text-muted); margin-bottom:8px">
-            Syncs latest code directly from GitHub. <b style="color:var(--bull)">100% of your data, API keys, balances, and open trades are safely preserved.</b>
-          </div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:10px; font-family:var(--mono); font-size:10px;">
-            <div>
-              <span style="color:var(--text-dim)">Latest GitHub Commit:</span>
-              <b style="color:#fff; display:block; margin-top:2px;" id="ghCommitText">Synced from GitHub</b>
-            </div>
-            <button class="btn-test-ai" onclick="checkGitHubUpdate()">Check GitHub</button>
-          </div>
-
-          <button class="btn-pos-act" style="width:100%; padding:10px;" onclick="safeAppUpdate()">
-            🔄 SAFE UPDATE & RELOAD (DATA PRESERVED)
-          </button>
-        </div>
-
-        <!-- Multi-AI Model Selection & Live API Key -->
-        <div class="settings-section">
-          <div class="settings-title">
-            <span>AI MODEL CONFIGURATION</span>
-          </div>
-
-          <div class="setting-group">
-            <label>AI PROVIDER</label>
-            <select id="cfgAiProvider" onchange="onAiProviderChange()">
-              <option value="gemini" selected>Google Gemini (Gemini 3.8 Flash / 2.0 / 1.5)</option>
-              <option value="nvidia">NVIDIA NIM (Llama 3.3, Nemotron, DeepSeek-R1)</option>
-              <option value="openai">OpenAI (GPT-4o, GPT-4o mini, o3-mini)</option>
-              <option value="claude">Anthropic Claude (Claude 3.7 Sonnet, Haiku)</option>
-              <option value="deepseek">DeepSeek Direct (DeepSeek-V3 / R1)</option>
-              <option value="autonomous_rl">Autonomous On-Device RL Core (Local Free)</option>
-            </select>
-          </div>
-
-          <!-- Google AI Models -->
-          <div class="setting-group" id="groupGeminiModels">
-            <label>GOOGLE MODEL SELECTION</label>
-            <select id="cfgGeminiModelSelect" onchange="onModelSelectChange()">
-              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Latest User Choice)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash (Production High Speed)</option>
-              <option value="gemini-2.0-pro-exp-02-05">gemini-2.0-pro-exp-02-05 (Deep Reasoning)</option>
-              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
-              <option value="gemini-1.5-pro">gemini-1.5-pro</option>
-            </select>
-          </div>
-
-          <!-- NVIDIA NIM Models -->
-          <div class="setting-group" id="groupNvidiaModels" style="display:none">
-            <label>NVIDIA MODEL SELECTION</label>
-            <select id="cfgNvidiaModelSelect" onchange="onModelSelectChange()">
-              <option value="meta/llama-3.3-70b-instruct" selected>meta/llama-3.3-70b-instruct</option>
-              <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct</option>
-              <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1</option>
-              <option value="mistralai/mixtral-8x22b-instruct-v0.1">mistralai/mixtral-8x22b-instruct</option>
-            </select>
-          </div>
-
-          <!-- Custom / Other text input -->
-          <div class="setting-group" id="groupCustomModel" style="display:none">
-            <label>CUSTOM MODEL IDENTIFIER</label>
-            <input type="text" id="cfgAiModelName" value="gemini-3.8-flash">
-          </div>
-
-          <div class="setting-group" id="groupAiKey">
-            <label>API KEY</label>
-            <input type="password" id="cfgAiApiKey" placeholder="Enter API Key (Encrypted in localStorage)...">
-          </div>
-
-          <div class="api-test-row">
-            <button class="btn-test-ai" onclick="testLiveAiConnection()">TEST AI CONNECTION</button>
-            <span id="testAiResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted)"></span>
-          </div>
-        </div>
+        
 
         <!-- Delta Exchange India Configuration -->
         <div class="settings-section">
@@ -2008,6 +2043,88 @@
           </button>
         </div>
 
+<!-- Safe GitHub App Live Updater -->
+        <div class="settings-section">
+          <div class="settings-title">
+            <span>APP UPDATER</span>
+            <span class="dex-tag" id="appVersionTag">v6.5-live</span>
+          </div>
+
+          <div style="font-family:var(--mono); font-size:11px; color:var(--text-muted); margin-bottom:8px">
+            Syncs latest code directly from GitHub. <b style="color:var(--bull)">100% of your data, API keys, balances, and open trades are safely preserved.</b>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:10px; font-family:var(--mono); font-size:10px;">
+            <div>
+              <span style="color:var(--text-dim)">Latest GitHub Commit:</span>
+              <b style="color:#fff; display:block; margin-top:2px;" id="ghCommitText">Synced from GitHub</b>
+            </div>
+            <button class="btn-test-ai" onclick="checkGitHubUpdate()">Check GitHub</button>
+          </div>
+
+          <button class="btn-pos-act" style="width:100%; padding:10px;" onclick="safeAppUpdate()">
+            🔄 SAFE UPDATE & RELOAD (DATA PRESERVED)
+          </button>
+        </div>
+
+        <!-- Multi-AI Model Selection & Live API Key -->
+        <div class="settings-section">
+          <div class="settings-title">
+            <span>AI MODEL CONFIGURATION</span>
+          </div>
+
+          <div class="setting-group">
+            <label>AI PROVIDER</label>
+            <select id="cfgAiProvider" onchange="onAiProviderChange()">
+              <option value="gemini" selected>Google Gemini (Gemini 3.8 Flash / 2.0 / 1.5)</option>
+              <option value="nvidia">NVIDIA NIM (Llama 3.3, Nemotron, DeepSeek-R1)</option>
+              <option value="openai">OpenAI (GPT-4o, GPT-4o mini, o3-mini)</option>
+              <option value="claude">Anthropic Claude (Claude 3.7 Sonnet, Haiku)</option>
+              <option value="deepseek">DeepSeek Direct (DeepSeek-V3 / R1)</option>
+              <option value="autonomous_rl">Autonomous On-Device RL Core (Local Free)</option>
+            </select>
+          </div>
+
+          <!-- Google AI Models -->
+          <div class="setting-group" id="groupGeminiModels">
+            <label>GOOGLE MODEL SELECTION</label>
+            <select id="cfgGeminiModelSelect" onchange="onModelSelectChange()">
+              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Latest User Choice)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (Production High Speed)</option>
+              <option value="gemini-2.0-pro-exp-02-05">gemini-2.0-pro-exp-02-05 (Deep Reasoning)</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+            </select>
+          </div>
+
+          <!-- NVIDIA NIM Models -->
+          <div class="setting-group" id="groupNvidiaModels" style="display:none">
+            <label>NVIDIA MODEL SELECTION</label>
+            <select id="cfgNvidiaModelSelect" onchange="onModelSelectChange()">
+              <option value="meta/llama-3.3-70b-instruct" selected>meta/llama-3.3-70b-instruct</option>
+              <option value="nvidia/llama-3.1-nemotron-70b-instruct">nvidia/llama-3.1-nemotron-70b-instruct</option>
+              <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1</option>
+              <option value="mistralai/mixtral-8x22b-instruct-v0.1">mistralai/mixtral-8x22b-instruct</option>
+            </select>
+          </div>
+
+          <!-- Custom / Other text input -->
+          <div class="setting-group" id="groupCustomModel" style="display:none">
+            <label>CUSTOM MODEL IDENTIFIER</label>
+            <input type="text" id="cfgAiModelName" value="gemini-3.8-flash">
+          </div>
+
+          <div class="setting-group" id="groupAiKey">
+            <label>API KEY</label>
+            <input type="password" id="cfgAiApiKey" placeholder="Enter API Key (Encrypted in localStorage)...">
+          </div>
+
+          <div class="api-test-row">
+            <button class="btn-test-ai" onclick="testLiveAiConnection()">TEST AI CONNECTION</button>
+            <span id="testAiResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted)"></span>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -2061,6 +2178,9 @@
     let paperBalance = parseFloat(localStorage.getItem('neuro_paper_balance')) || 10000.00;
     let runningTrades = JSON.parse(localStorage.getItem('neuro_running_trades')) || [];
     let tradeHistory = JSON.parse(localStorage.getItem('neuro_trade_history')) || [];
+    let pendingLimitOrders = JSON.parse(localStorage.getItem('neuro_pending_orders')) || [];
+    let orderExecType = 'MARKET';
+    let tradeSubTab = 'positions';
 
     // Neural Memory State
     let neuralMemory = JSON.parse(localStorage.getItem('neuro_memory')) || {
@@ -2526,7 +2646,52 @@
       switchNavTab('trades');
     }
 
-    // Manual Leverage & Order Placement (Completely Unrestricted)
+        // =========================================================================
+    // ADVANCED TRADING TERMINAL & ORDER EXECUTION HUB
+    // =========================================================================
+
+    function switchTradeSubTab(tab) {
+      tradeSubTab = tab;
+      document.getElementById('subTradePositions').style.display = tab === 'positions' ? 'block' : 'none';
+      document.getElementById('subTradeOrders').style.display = tab === 'orders' ? 'block' : 'none';
+      document.getElementById('subTradeHistory').style.display = tab === 'history' ? 'block' : 'none';
+
+      document.getElementById('subTabPosBtn').classList.toggle('active', tab === 'positions');
+      document.getElementById('subTabOrdersBtn').classList.toggle('active', tab === 'orders');
+      document.getElementById('subTabHistoryBtn').classList.toggle('active', tab === 'history');
+
+      if (tab === 'positions') renderRunningTrades();
+      else if (tab === 'orders') renderPendingOrders();
+      else if (tab === 'history') renderTradeJournal();
+    }
+
+    function setOrderExecType(type) {
+      orderExecType = type;
+      document.getElementById('btnOrdTypeMarket').classList.toggle('active', type === 'MARKET');
+      document.getElementById('btnOrdTypeLimit').classList.toggle('active', type === 'LIMIT');
+
+      document.getElementById('grpLimitPrice').style.display = type === 'LIMIT' ? 'block' : 'none';
+      document.getElementById('grpMarketPricePreview').style.display = type === 'LIMIT' ? 'none' : 'block';
+
+      if (type === 'LIMIT' && currentCandles.length > 0) {
+        document.getElementById('mOrderLimitPrice').value = currentCandles[currentCandles.length - 1].close.toFixed(1);
+      }
+
+      const btn = document.getElementById('btnSubmitManual');
+      btn.textContent = type === 'LIMIT' ? `PLACE ${manualSide} LIMIT ORDER` : `PLACE ${manualSide} MARKET ORDER`;
+      updateManualPreview();
+    }
+
+    function setManualSide(side) {
+      manualSide = side;
+      document.getElementById('btnSideBuy').classList.toggle('active', side === 'BUY');
+      document.getElementById('btnSideSell').classList.toggle('active', side === 'SELL');
+      const btn = document.getElementById('btnSubmitManual');
+      btn.className = 'btn-submit-order ' + (side === 'BUY' ? 'buy' : 'sell');
+      btn.textContent = orderExecType === 'LIMIT' ? `PLACE ${side} LIMIT ORDER` : `PLACE ${side} MARKET ORDER`;
+      updateManualPreview();
+    }
+
     function onManualLevInput(val) {
       manualLev = parseFloat(val) || 1;
       const slider = document.getElementById('mOrderLevSlider');
@@ -2548,29 +2713,66 @@
       updateManualPreview();
     }
 
-    function setManualSide(side) {
-      manualSide = side;
-      document.getElementById('btnSideBuy').classList.toggle('active', side === 'BUY');
-      document.getElementById('btnSideSell').classList.toggle('active', side === 'SELL');
-      const btn = document.getElementById('btnSubmitManual');
-      btn.className = 'btn-submit-order ' + (side === 'BUY' ? 'buy' : 'sell');
-      btn.textContent = `PLACE MANUAL ${side} ORDER`;
+    function setLotPercent(pct) {
+      if (currentCandles.length === 0) return;
+      const mark = currentCandles[currentCandles.length - 1].close;
+      // Max notional based on allocated percentage of balance * leverage
+      const notional = paperBalance * (pct / 100) * manualLev;
+      const calcLot = Math.max(0.01, parseFloat((notional / mark).toFixed(currentAsset === 'BTCUSD' ? 2 : 1)));
+      document.getElementById('mOrderLot').value = calcLot;
+      updateManualPreview();
     }
 
     function updateManualPreview() {
       if (currentCandles.length === 0) return;
       const last = currentCandles[currentCandles.length - 1];
-      const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
       const asset = document.getElementById('mOrderAsset').value;
+      const lot = parseFloat(document.getElementById('mOrderLot').value) || 0.05;
+      const isBuy = manualSide === 'BUY';
+
+      const execPrice = orderExecType === 'LIMIT' 
+        ? (parseFloat(document.getElementById('mOrderLimitPrice').value) || last.close)
+        : last.close;
+
+      document.getElementById('mOrderMarketPriceDisp').value = `$${last.close.toFixed(1)}`;
+
+      // Notional & Margin Required
+      const notional = lot * execPrice;
+      const marginReq = notional / manualLev;
+      document.getElementById('notionalValDisp').textContent = `$${notional.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('mEstMarginReq').textContent = `$${marginReq.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      // Estimated Liquidation Price
+      let liqPrice = 0;
+      if (isBuy) {
+        liqPrice = Math.max(0, execPrice * (1 - (0.95 / manualLev)));
+      } else {
+        liqPrice = execPrice * (1 + (0.95 / manualLev));
+      }
+      document.getElementById('mEstLiqPrice').textContent = `$${liqPrice.toFixed(1)}`;
+
+      // Auto-Fill SL / TP Preview if blank
+      const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
       const prof = savedProfiles[activeProfileKey] || defaultProfiles.standard;
       const slDist = asset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0);
       const tpDist = slDist * parseFloat(prof.tpRatio || 2.2);
 
-      const isBuy = manualSide === 'BUY';
-      document.getElementById('mEstSl').textContent = '$' + (isBuy ? last.close - slDist : last.close + slDist).toFixed(1);
-      document.getElementById('mEstTp').textContent = '$' + (isBuy ? last.close + tpDist : last.close - tpDist).toFixed(1);
+      const customSlInput = document.getElementById('mOrderCustomSl');
+      const customTpInput = document.getElementById('mOrderCustomTp');
+
+      const slPrice = customSlInput.value ? parseFloat(customSlInput.value) : (isBuy ? execPrice - slDist : execPrice + slDist);
+      const tpPrice = customTpInput.value ? parseFloat(customTpInput.value) : (isBuy ? execPrice + tpDist : execPrice - tpDist);
+
+      if (!customSlInput.value) customSlInput.placeholder = `$${slPrice.toFixed(1)}`;
+      if (!customTpInput.value) customTpInput.placeholder = `$${tpPrice.toFixed(1)}`;
+
+      const rDist = Math.abs(execPrice - slPrice);
+      const tpDistCalc = Math.abs(tpPrice - execPrice);
+      const rrRatio = rDist > 0 ? (tpDistCalc / rDist).toFixed(1) : '2.2';
+      document.getElementById('mEstRrRatio').textContent = `1 : ${rrRatio} R`;
     }
 
+    // Submit Order (Market or Limit)
     function submitManualOrder() {
       if (currentCandles.length === 0) return;
       const last = currentCandles[currentCandles.length - 1];
@@ -2578,40 +2780,120 @@
       const lot = parseFloat(document.getElementById('mOrderLot').value) || 0.05;
       const isBuy = manualSide === 'BUY';
 
-      const prof = savedProfiles[activeProfileKey] || defaultProfiles.standard;
+      const customSlInput = document.getElementById('mOrderCustomSl');
+      const customTpInput = document.getElementById('mOrderCustomTp');
+
       const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
+      const prof = savedProfiles[activeProfileKey] || defaultProfiles.standard;
       const slDist = asset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0);
       const tpDist = slDist * parseFloat(prof.tpRatio || 2.2);
 
-      const trade = {
-        id: 'MN-' + Date.now().toString().slice(-5),
-        symbol: asset,
-        side: isBuy ? 'LONG' : 'SHORT',
-        entryPrice: last.close,
-        sl: isBuy ? last.close - slDist : last.close + slDist,
-        tp: isBuy ? last.close + tpDist : last.close - tpDist,
-        lots: lot,
-        leverage: manualLev,
-        openTime: new Date().toLocaleTimeString(),
-        type: 'MANUAL_FILL'
-      };
+      if (orderExecType === 'LIMIT') {
+        const limitPrice = parseFloat(document.getElementById('mOrderLimitPrice').value) || last.close;
+        const slPrice = customSlInput.value ? parseFloat(customSlInput.value) : (isBuy ? limitPrice - slDist : limitPrice + slDist);
+        const tpPrice = customTpInput.value ? parseFloat(customTpInput.value) : (isBuy ? limitPrice + tpDist : limitPrice - tpDist);
 
-      runningTrades.push(trade);
-      saveRunningTrades();
-      renderRunningTrades();
+        const order = {
+          id: 'LM-' + Date.now().toString().slice(-5),
+          symbol: asset,
+          side: isBuy ? 'BUY' : 'SELL',
+          limitPrice: limitPrice,
+          lots: lot,
+          leverage: manualLev,
+          sl: slPrice,
+          tp: tpPrice,
+          placedTime: new Date().toLocaleTimeString(),
+          status: 'PENDING'
+        };
 
-      const stream = document.getElementById('debateStream');
-      const msg = document.createElement('div');
-      msg.className = 'debate-msg';
-      msg.innerHTML = `<span class="speaker">[MANUAL]:</span> Executed ${trade.side} ${trade.symbol} (${trade.lots} lots, ${trade.leverage}x Lev) @ $${last.close.toFixed(1)}.`;
-      stream.insertBefore(msg, stream.firstChild);
+        pendingLimitOrders.unshift(order);
+        localStorage.setItem('neuro_pending_orders', JSON.stringify(pendingLimitOrders));
+        renderPendingOrders();
+        switchTradeSubTab('orders');
+
+        const stream = document.getElementById('debateStream');
+        const msg = document.createElement('div');
+        msg.className = 'debate-msg';
+        msg.innerHTML = `<span class="speaker" style="color:var(--brand)">[ORDERBOOK]:</span> Limit Order Placed: ${order.side} ${order.symbol} @ $${limitPrice.toFixed(1)} (${lot} lots, ${manualLev}x Lev).`;
+        stream.insertBefore(msg, stream.firstChild);
+
+        alert(`✓ Limit Order Placed: ${order.side} ${order.symbol} @ $${limitPrice.toFixed(1)}`);
+      } else {
+        // Market Execution
+        const execPrice = last.close;
+        const slPrice = customSlInput.value ? parseFloat(customSlInput.value) : (isBuy ? execPrice - slDist : execPrice + slDist);
+        const tpPrice = customTpInput.value ? parseFloat(customTpInput.value) : (isBuy ? execPrice + tpDist : execPrice - tpDist);
+
+        const trade = {
+          id: 'MN-' + Date.now().toString().slice(-5),
+          symbol: asset,
+          side: isBuy ? 'LONG' : 'SHORT',
+          entryPrice: execPrice,
+          sl: slPrice,
+          tp: tpPrice,
+          lots: lot,
+          leverage: manualLev,
+          openTime: new Date().toLocaleTimeString(),
+          type: 'MANUAL_MARKET'
+        };
+
+        runningTrades.unshift(trade);
+        saveRunningTrades();
+        renderRunningTrades();
+        switchTradeSubTab('positions');
+
+        const stream = document.getElementById('debateStream');
+        const msg = document.createElement('div');
+        msg.className = 'debate-msg';
+        msg.innerHTML = `<span class="speaker" style="color:var(--bull)">[MARKET FILL]:</span> Executed ${trade.side} ${trade.symbol} (${trade.lots} lots, ${trade.leverage}x Lev) @ $${execPrice.toFixed(1)}.`;
+        stream.insertBefore(msg, stream.firstChild);
+      }
+
+      updateAccountMarginBar();
     }
 
-    // Running Positions Management
+    // Account Margin Bar Calculation
+    function updateAccountMarginBar() {
+      const mark = currentCandles.length > 0 ? currentCandles[currentCandles.length - 1].close : 60000;
+      let totalUnrealizedPnl = 0;
+      let totalUsedMargin = 0;
+
+      runningTrades.forEach(t => {
+        const lev = t.leverage || 5;
+        const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
+        const pnl = (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
+        totalUnrealizedPnl += pnl;
+        totalUsedMargin += (t.lots * t.entryPrice) / lev;
+      });
+
+      const freeMargin = Math.max(0, paperBalance + totalUnrealizedPnl - totalUsedMargin);
+      const marginLevel = totalUsedMargin > 0 ? (((paperBalance + totalUnrealizedPnl) / totalUsedMargin) * 100) : 100;
+
+      document.getElementById('accBalVal').textContent = `$${paperBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      
+      const pnlEl = document.getElementById('accPnlVal');
+      pnlEl.textContent = `${totalUnrealizedPnl >= 0 ? '+' : ''}$${totalUnrealizedPnl.toFixed(2)}`;
+      pnlEl.style.color = totalUnrealizedPnl >= 0 ? 'var(--bull)' : 'var(--bear)';
+
+      document.getElementById('accUsedMargin').textContent = `$${totalUsedMargin.toFixed(2)}`;
+      document.getElementById('accFreeMargin').textContent = `$${freeMargin.toFixed(2)}`;
+
+      const levelTag = document.getElementById('accMarginLevelTag');
+      if (marginLevel < 120) {
+        levelTag.textContent = `MARGIN LEVEL: ${marginLevel.toFixed(0)}% (DANGER)`;
+        levelTag.style.color = 'var(--bear)';
+      } else {
+        levelTag.textContent = `MARGIN LEVEL: ${marginLevel.toFixed(0)}% (SAFE)`;
+        levelTag.style.color = 'var(--bull)';
+      }
+    }
+
+    // Running Positions Renderer with Full Actions
     function saveRunningTrades() {
       localStorage.setItem('neuro_running_trades', JSON.stringify(runningTrades));
       document.getElementById('runningCount').textContent = runningTrades.length;
       document.getElementById('navTradesCount').textContent = runningTrades.length;
+      document.getElementById('tSubPosCount').textContent = runningTrades.length;
     }
 
     function renderRunningTrades() {
@@ -2619,7 +2901,7 @@
       if (runningTrades.length === 0) {
         container.innerHTML = `
           <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
-            No active trades running. Execute from the Terminal or use the Manual Order pad below.
+            No active positions running. Use the Order Pad below to open a position.
           </div>
         `;
         return;
@@ -2632,13 +2914,14 @@
         const diff = t.side === 'LONG' ? (markPrice - t.entryPrice) : (t.entryPrice - markPrice);
         const pnlDollars = (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
         const pnlPct = (diff / t.entryPrice) * 100 * lev;
+        const notional = t.lots * markPrice;
 
         return `
           <div class="position-card">
             <div class="pos-card-header">
               <div style="display:flex; align-items:center; gap:6px;">
                 <span class="pos-badge ${t.side === 'LONG' ? 'long' : 'short'}">${t.side}</span>
-                <b>${t.symbol}</b> • ${t.lots} Lots (${t.type})
+                <b>${t.symbol}</b> • ${t.lots} Lots • <span class="dex-tag">${lev}x Lev</span>
               </div>
               <div class="pos-pnl-live" style="color:${pnlDollars >= 0 ? 'var(--bull)' : 'var(--bear)'}">
                 ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%)
@@ -2648,41 +2931,123 @@
             <div class="pos-info-grid">
               <div>Entry: <b>$${t.entryPrice.toFixed(1)}</b></div>
               <div>Mark: <b>$${markPrice.toFixed(1)}</b></div>
+              <div>Notional: <b>$${notional.toFixed(0)}</b></div>
               <div>Stop Loss: <b style="color:var(--bear)">$${t.sl.toFixed(1)}</b></div>
               <div>Take Profit: <b style="color:var(--bull)">$${t.tp.toFixed(1)}</b></div>
-              <div>Leverage: <b>${lev}x</b></div>
               <div>Opened: <b>${t.openTime}</b></div>
             </div>
 
-            <div class="pos-actions">
-              <button class="btn-pos-act" onclick="lockBreakeven(${idx})">🛡️ Lock BE</button>
-              <button class="btn-pos-act" onclick="partialClose(${idx})">✂️ Partial 50%</button>
-              <button class="btn-pos-act close-all" onclick="closePositionByIdx(${idx}, 'MANUAL_CLOSE')">✕ Close Position</button>
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:4px; margin-top:8px;">
+              <button type="button" class="btn-pos-act" onclick="lockBreakeven(${idx})" title="Move Stop Loss to Entry Price">🛡️ BE</button>
+              <button type="button" class="btn-pos-act" onclick="partialCloseFraction(${idx}, 0.25)" title="Close 25% of Position">✂️ 25%</button>
+              <button type="button" class="btn-pos-act" onclick="partialCloseFraction(${idx}, 0.50)" title="Close 50% of Position">✂️ 50%</button>
+              <button type="button" class="btn-pos-act" onclick="trailingStop1R(${idx})" title="Set 1R Trailing Stop">🎯 1R Trail</button>
+              <button type="button" class="btn-pos-act close-all" onclick="closePositionByIdx(${idx}, 'MANUAL_CLOSE')" title="Market Close Full Position">✕ Close</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function updateRunningPositions(currentPrice) {
-      if (runningTrades.length === 0) return;
+    // Pending Limit Orders Renderer
+    function renderPendingOrders() {
+      const container = document.getElementById('pendingOrdersList');
+      document.getElementById('tSubOrderCount').textContent = pendingLimitOrders.length;
 
-      for (let i = runningTrades.length - 1; i >= 0; i--) {
-        const t = runningTrades[i];
-        if (t.symbol !== currentAsset) continue;
-
-        if (t.side === 'LONG') {
-          if (currentPrice <= t.sl) closePositionByIdx(i, 'STOP_LOSS_HIT');
-          else if (currentPrice >= t.tp) closePositionByIdx(i, 'TAKE_PROFIT_HIT');
-        } else {
-          if (currentPrice >= t.sl) closePositionByIdx(i, 'STOP_LOSS_HIT');
-          else if (currentPrice <= t.tp) closePositionByIdx(i, 'TAKE_PROFIT_HIT');
-        }
+      if (pendingLimitOrders.length === 0) {
+        container.innerHTML = `
+          <div style="background:var(--card-bg); border:1px dashed var(--border); border-radius:8px; padding:24px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--text-muted)">
+            No pending limit orders. Create one using the Limit order mode below.
+          </div>
+        `;
+        return;
       }
 
-      renderRunningTrades();
+      const markPrice = currentCandles.length > 0 ? currentCandles[currentCandles.length - 1].close : 60000;
+
+      container.innerHTML = pendingLimitOrders.map((o, idx) => {
+        const dist = Math.abs(markPrice - o.limitPrice);
+        const distPct = ((dist / markPrice) * 100).toFixed(2);
+
+        return `
+          <div class="position-card">
+            <div class="pos-card-header">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="pos-badge ${o.side === 'BUY' ? 'long' : 'short'}">${o.side} LIMIT</span>
+                <b>${o.symbol}</b> • ${o.lots} Lots • <span class="dex-tag">${o.leverage}x</span>
+              </div>
+              <div style="font-family:var(--mono); font-size:11px; color:var(--brand)">
+                ${distPct}% from Mark
+              </div>
+            </div>
+
+            <div class="pos-info-grid">
+              <div>Limit Price: <b style="color:#fff">$${o.limitPrice.toFixed(1)}</b></div>
+              <div>Mark Price: <b>$${markPrice.toFixed(1)}</b></div>
+              <div>Stop Loss: <b style="color:var(--bear)">$${o.sl.toFixed(1)}</b></div>
+              <div>Take Profit: <b style="color:var(--bull)">$${o.tp.toFixed(1)}</b></div>
+              <div>Placed: <b>${o.placedTime}</b></div>
+              <div>Status: <b style="color:var(--gold)">PENDING</b></div>
+            </div>
+
+            <button type="button" class="btn-pos-act close-all" style="width:100%; padding:7px;" onclick="cancelPendingOrder(${idx})">
+              ✕ CANCEL LIMIT ORDER
+            </button>
+          </div>
+        `;
+      }).join('');
     }
 
+    function cancelPendingOrder(idx) {
+      if (!pendingLimitOrders[idx]) return;
+      const o = pendingLimitOrders[idx];
+      pendingLimitOrders.splice(idx, 1);
+      localStorage.setItem('neuro_pending_orders', JSON.stringify(pendingLimitOrders));
+      renderPendingOrders();
+      alert(`✓ Cancelled limit order: ${o.side} ${o.symbol} @ $${o.limitPrice}`);
+    }
+
+    // Trade History Journal Renderer
+    function renderTradeJournal() {
+      const container = document.getElementById('journalTradeList');
+      document.getElementById('jSubTradeCount').textContent = tradeHistory.length;
+
+      const wins = tradeHistory.filter(t => t.pnlDollars > 0);
+      const winRate = tradeHistory.length > 0 ? ((wins.length / tradeHistory.length) * 100).toFixed(1) : 0;
+      document.getElementById('jSubWinRate').textContent = `${winRate}%`;
+
+      const totalPnl = tradeHistory.reduce((acc, t) => acc + (t.pnlDollars || 0), 0);
+      const netPnlEl = document.getElementById('jSubNetPnl');
+      netPnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)}`;
+      netPnlEl.style.color = totalPnl >= 0 ? 'var(--bull)' : 'var(--bear)';
+
+      if (tradeHistory.length === 0) {
+        container.innerHTML = `<div style="color:var(--text-muted); font-size:10px; text-align:center; padding:15px; font-family:var(--mono)">No closed trades yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = tradeHistory.slice(0, 30).map(t => `
+        <div style="background:#080a0f; border:1px solid var(--border); padding:8px 10px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:10px;">
+          <div>
+            <b style="color:${t.side === 'LONG' ? 'var(--bull)' : 'var(--bear)'}">${t.side}</b> ${t.symbol} (${t.lots} lots)
+            <div style="font-size:9px; color:var(--text-dim)">$${t.entryPrice?.toFixed(1)} ➔ $${t.exitPrice?.toFixed(1)} • ${t.closeTime}</div>
+          </div>
+          <div style="text-align:right;">
+            <b style="font-size:11px; color:${t.pnlDollars >= 0 ? 'var(--bull)' : 'var(--bear)'}">${t.pnlDollars >= 0 ? '+' : ''}$${t.pnlDollars.toFixed(2)}</b>
+            <div style="font-size:8px; color:var(--text-dim)">${t.exitReason || 'CLOSE'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearTradeHistory() {
+      if (!confirm('Clear all closed trade history?')) return;
+      tradeHistory = [];
+      localStorage.setItem('neuro_trade_history', '[]');
+      renderTradeJournal();
+    }
+
+    // Position Action Helpers
     function lockBreakeven(idx) {
       if (!runningTrades[idx]) return;
       const t = runningTrades[idx];
@@ -2692,22 +3057,42 @@
       alert(`🛡️ Stop Loss moved to Break-even ($${t.entryPrice.toFixed(1)})`);
     }
 
-    function partialClose(idx) {
+    function partialCloseFraction(idx, fraction) {
       if (!runningTrades[idx]) return;
       const t = runningTrades[idx];
       const mark = currentCandles.length > 0 ? currentCandles[currentCandles.length - 1].close : t.entryPrice;
       const lev = t.leverage || 5;
+      const closeLots = parseFloat((t.lots * fraction).toFixed(3));
       const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
-      const partialPnl = (diff / t.entryPrice) * (t.lots * 0.5 * t.entryPrice * lev);
+      const partialPnl = (diff / t.entryPrice) * (closeLots * t.entryPrice * lev);
 
       paperBalance += partialPnl;
       localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
       document.getElementById('paperBalDisplay').textContent = '$' + paperBalance.toLocaleString(undefined, { minimumFractionDigits: 2 });
 
-      t.lots = parseFloat((t.lots * 0.5).toFixed(3));
+      t.lots = parseFloat((t.lots - closeLots).toFixed(3));
       saveRunningTrades();
       renderRunningTrades();
-      alert(`✂️ Closed 50% partial. Realized PnL: +$${partialPnl.toFixed(2)}`);
+      updateAccountMarginBar();
+      alert(`✂️ Closed ${(fraction * 100).toFixed(0)}% partial (${closeLots} lots). Realized PnL: ${partialPnl >= 0 ? '+' : ''}$${partialPnl.toFixed(2)}`);
+    }
+
+    function trailingStop1R(idx) {
+      if (!runningTrades[idx] || currentCandles.length === 0) return;
+      const t = runningTrades[idx];
+      const mark = currentCandles[currentCandles.length - 1].close;
+      const atr = parseFloat(document.getElementById('valAtr').textContent) || 10;
+      const rDist = Math.max(atr * 1.5, 50);
+
+      if (t.side === 'LONG') {
+        t.sl = Math.max(t.sl, mark - rDist);
+      } else {
+        t.sl = Math.min(t.sl, mark + rDist);
+      }
+
+      saveRunningTrades();
+      renderRunningTrades();
+      alert(`🎯 Trailing stop updated to $${t.sl.toFixed(1)} (1R buffer from mark)`);
     }
 
     function closePositionByIdx(idx, reason = 'MANUAL_CLOSE') {
@@ -2740,15 +3125,76 @@
       runningTrades.splice(idx, 1);
       saveRunningTrades();
       renderRunningTrades();
+      updateAccountMarginBar();
 
       const stream = document.getElementById('debateStream');
       const msg = document.createElement('div');
       msg.className = 'debate-msg master';
-      msg.innerHTML = `<span class="speaker">[RECONCILIATION]:</span> Closed ${closedTrade.side} ${closedTrade.symbol} @ $${mark.toFixed(1)} PnL: ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${reason}). Self-learning updated!`;
+      msg.innerHTML = `<span class="speaker">[RECONCILIATION]:</span> Closed ${closedTrade.side} ${closedTrade.symbol} @ $${mark.toFixed(1)} PnL: ${pnlDollars >= 0 ? '+' : ''}$${pnlDollars.toFixed(2)} (${reason}). Balance: $${paperBalance.toFixed(2)}`;
       stream.insertBefore(msg, stream.firstChild);
     }
 
-    // CONTINUOUS REINFORCEMENT LEARNING & NEURAL POSTMORTEM
+    // Enhanced Ticker Execution Loop (Auto-Check Running Positions AND Pending Limit Orders)
+    function updateRunningPositions(currentPrice) {
+      // 1. Check Pending Limit Orders for Fills
+      for (let i = pendingLimitOrders.length - 1; i >= 0; i--) {
+        const o = pendingLimitOrders[i];
+        if (o.symbol !== currentAsset) continue;
+
+        let filled = false;
+        if (o.side === 'BUY' && currentPrice <= o.limitPrice) {
+          filled = true;
+        } else if (o.side === 'SELL' && currentPrice >= o.limitPrice) {
+          filled = true;
+        }
+
+        if (filled) {
+          const filledTrade = {
+            id: o.id.replace('LM', 'FL'),
+            symbol: o.symbol,
+            side: o.side === 'BUY' ? 'LONG' : 'SHORT',
+            entryPrice: o.limitPrice,
+            sl: o.sl,
+            tp: o.tp,
+            lots: o.lots,
+            leverage: o.leverage,
+            openTime: new Date().toLocaleTimeString(),
+            type: 'LIMIT_FILL'
+          };
+
+          runningTrades.unshift(filledTrade);
+          pendingLimitOrders.splice(i, 1);
+          localStorage.setItem('neuro_pending_orders', JSON.stringify(pendingLimitOrders));
+          saveRunningTrades();
+
+          const stream = document.getElementById('debateStream');
+          const msg = document.createElement('div');
+          msg.className = 'debate-msg';
+          msg.innerHTML = `<span class="speaker" style="color:var(--bull)">[LIMIT FILLED]:</span> ${filledTrade.side} ${filledTrade.symbol} @ $${filledTrade.entryPrice.toFixed(1)}. Position is now ACTIVE!`;
+          stream.insertBefore(msg, stream.firstChild);
+        }
+      }
+
+      // 2. Check Running Positions for Stop Loss / Take Profit hits
+      for (let i = runningTrades.length - 1; i >= 0; i--) {
+        const t = runningTrades[i];
+        if (t.symbol !== currentAsset) continue;
+
+        if (t.side === 'LONG') {
+          if (currentPrice <= t.sl) closePositionByIdx(i, 'STOP_LOSS_HIT');
+          else if (currentPrice >= t.tp) closePositionByIdx(i, 'TAKE_PROFIT_HIT');
+        } else {
+          if (currentPrice >= t.sl) closePositionByIdx(i, 'STOP_LOSS_HIT');
+          else if (currentPrice <= t.tp) closePositionByIdx(i, 'TAKE_PROFIT_HIT');
+        }
+      }
+
+      renderRunningTrades();
+      renderPendingOrders();
+      updateAccountMarginBar();
+    }
+
+// CONTINUOUS REINFORCEMENT LEARNING & NEURAL POSTMORTEM
     function performReinforcementLearning(trade) {
       neuralMemory.epoch += 1;
       const isWin = trade.pnlDollars > 0;
