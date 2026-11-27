@@ -1,0 +1,7 @@
+# Build artifacts
+neurotrade-app/
+NEUROTRADE.apk
+.gravitas/
+*.log
+.gradle/
+build/
