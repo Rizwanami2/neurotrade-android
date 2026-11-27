@@ -1512,6 +1512,104 @@
       background: #151921;
     }
 
+  
+    /* ORDER BLOCK & LIQUIDITY MATRIX (SMC BOT) */
+    .smc-matrix-card {
+      margin: 10px 16px 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .smc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .smc-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .smc-sweep-banner {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-main);
+      transition: all 0.2s;
+    }
+    .smc-sweep-banner.sweep-alert {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      animation: sweepGlow 2s infinite ease-in-out;
+    }
+    @keyframes sweepGlow {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.45); }
+      50% { border-color: rgba(245, 158, 11, 0.9); }
+    }
+    .smc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 600px) {
+      .smc-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .smc-box {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+    }
+    .smc-box.bull-ob {
+      border-left: 3px solid var(--bull);
+    }
+    .smc-box.bear-ob {
+      border-left: 3px solid var(--bear);
+    }
+    .smc-box.bsl-pool {
+      border-left: 3px solid #38bdf8;
+    }
+    .smc-box.ssl-pool {
+      border-left: 3px solid #f59e0b;
+    }
+    .smc-lbl {
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .smc-val {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .smc-status {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
   </style>
 </head>
 <body>
@@ -1684,6 +1782,48 @@
         <button class="btn-adv-load-order" type="button" onclick="loadAdvanceSetupToOrderPad()">
           ⚡ 1-CLICK: PRE-LOAD THIS ADVANCE SIGNAL INTO TRADE ORDER PAD
         </button>
+      </div>
+
+      
+      <!-- INSTITUTIONAL ORDER BLOCK & LIQUIDITY MATRIX (SMC BOT) -->
+      <div class="smc-matrix-card" id="smcMatrixCard">
+        <div class="smc-header">
+          <div class="smc-title">
+            <span style="color:var(--brand); font-size:12px;">🏛️</span>
+            <span>ORDER BLOCK & LIQUIDITY DETECTOR (SMC BOT)</span>
+          </div>
+          <span class="dex-tag" style="color:var(--brand)" id="smcStatusBadge">SCANNING DELTA ORDERFLOW</span>
+        </div>
+
+        <!-- Liquidity Sweep Alert Banner -->
+        <div class="smc-sweep-banner" id="smcSweepBanner">
+          <span id="smcSweepIcon">⚡</span>
+          <span id="smcSweepText">Liquidity Pool Radar: Monitoring resting stop orders at swing highs & lows...</span>
+        </div>
+
+        <!-- 4-Grid SMC Matrix: Bullish OB, Bearish OB, BSL, SSL -->
+        <div class="smc-grid">
+          <div class="smc-box bull-ob">
+            <div class="smc-lbl">BULLISH ORDER BLOCK (DEMAND)</div>
+            <div class="smc-val" id="smcBullObVal">Scanning...</div>
+            <div class="smc-status" id="smcBullObStatus">🟢 FRESH UNMITIGATED</div>
+          </div>
+          <div class="smc-box bear-ob">
+            <div class="smc-lbl">BEARISH ORDER BLOCK (SUPPLY)</div>
+            <div class="smc-val" id="smcBearObVal">Scanning...</div>
+            <div class="smc-status" id="smcBearObStatus">🔴 FRESH UNMITIGATED</div>
+          </div>
+          <div class="smc-box bsl-pool">
+            <div class="smc-lbl">BUY-SIDE LIQUIDITY (BSL POOL)</div>
+            <div class="smc-val" id="smcBslVal">Scanning...</div>
+            <div class="smc-status" id="smcBslStatus">Target for Longs / Trap Zone</div>
+          </div>
+          <div class="smc-box ssl-pool">
+            <div class="smc-lbl">SELL-SIDE LIQUIDITY (SSL POOL)</div>
+            <div class="smc-val" id="smcSslVal">Scanning...</div>
+            <div class="smc-status" id="smcSslStatus">Target for Shorts / Sweep Zone</div>
+          </div>
+        </div>
       </div>
 
       <div class="master-banner">
@@ -2752,6 +2892,10 @@
 
           // Multi-Agent Consensus Evaluation
           // Compute Advance Signals & Key Levels (Where trade can happen, SL, TP)
+          // Detect Institutional Order Blocks & Liquidity Pools (SMC Bot)
+          const smcResult = detectOrderBlocksAndLiquidity(currentAsset, sorted, atrVal);
+
+          // Compute Advance Signals & Key Levels with Order Block confluence
           computeAdvanceSetups(currentAsset, sorted, smaData, emaData, rsiVal, atrVal);
 
           // Multi-Agent Swarm Consensus
@@ -2874,6 +3018,219 @@
       }
     }
 
+    
+    // ==========================================
+    // ORDER BLOCK & LIQUIDITY DETECTION ENGINE (SMC BOT)
+    // ==========================================
+    let smcData = {
+      BTCUSD: null,
+      XAUTUSD: null
+    };
+
+    function detectOrderBlocksAndLiquidity(symbol, candles, atr) {
+      if (!candles || candles.length < 15) return null;
+      const cd = candles;
+      const len = cd.length;
+      const last = cd[len - 1];
+
+      // 1. Detect Swing Highs & Swing Lows (Fractals)
+      const swingHighs = [];
+      const swingLows = [];
+      for (let i = 2; i < len - 2; i++) {
+        if (cd[i].high > cd[i-1].high && cd[i].high > cd[i-2].high &&
+            cd[i].high > cd[i+1].high && cd[i].high > cd[i+2].high) {
+          swingHighs.push({ idx: i, time: cd[i].time, price: cd[i].high });
+        }
+        if (cd[i].low < cd[i-1].low && cd[i].low < cd[i-2].low &&
+            cd[i].low < cd[i+1].low && cd[i].low < cd[i+2].low) {
+          swingLows.push({ idx: i, time: cd[i].time, price: cd[i].low });
+        }
+      }
+
+      // 2. Detect Bullish and Bearish Order Blocks
+      const bullishObs = [];
+      const bearishObs = [];
+      const effectiveAtr = Math.max(atr, symbol === 'BTCUSD' ? 250 : 2.5);
+
+      for (let i = 0; i < len - 3; i++) {
+        // Bullish OB: down candle followed by 2-candle expansion exceeding high by >= 1.0 ATR
+        if (cd[i].close < cd[i].open) {
+          const displacement = Math.max(cd[i+1].close, cd[i+2].close) - cd[i].low;
+          if (displacement >= 1.0 * effectiveAtr && cd[i+2].close > cd[i].high) {
+            bullishObs.push({
+              idx: i,
+              time: cd[i].time,
+              top: Math.max(cd[i].open, cd[i].high),
+              bottom: cd[i].low
+            });
+          }
+        }
+        // Bearish OB: up candle followed by 2-candle expansion down by >= 1.0 ATR
+        if (cd[i].close > cd[i].open) {
+          const displacement = cd[i].high - Math.min(cd[i+1].close, cd[i+2].close);
+          if (displacement >= 1.0 * effectiveAtr && cd[i+2].close < cd[i].low) {
+            bearishObs.push({
+              idx: i,
+              time: cd[i].time,
+              top: cd[i].high,
+              bottom: Math.min(cd[i].open, cd[i].low)
+            });
+          }
+        }
+      }
+
+      // 3. Find active unmitigated or closest Order Blocks
+      let activeBullOb = null;
+      for (let i = bullishObs.length - 1; i >= 0; i--) {
+        const ob = bullishObs[i];
+        const broken = cd.slice(ob.idx + 3).some(c => c.close < ob.bottom);
+        if (!broken) {
+          activeBullOb = ob;
+          break;
+        }
+      }
+      if (!activeBullOb) {
+        const baseLow = swingLows.length > 0 ? swingLows[swingLows.length - 1].price : last.close - 1.5 * effectiveAtr;
+        activeBullOb = { top: baseLow + 0.3 * effectiveAtr, bottom: baseLow, status: 'ESTIMATED DEMAND' };
+      }
+
+      let activeBearOb = null;
+      for (let i = bearishObs.length - 1; i >= 0; i--) {
+        const ob = bearishObs[i];
+        const broken = cd.slice(ob.idx + 3).some(c => c.close > ob.top);
+        if (!broken) {
+          activeBearOb = ob;
+          break;
+        }
+      }
+      if (!activeBearOb) {
+        const baseHigh = swingHighs.length > 0 ? swingHighs[swingHighs.length - 1].price : last.close + 1.5 * effectiveAtr;
+        activeBearOb = { top: baseHigh, bottom: baseHigh - 0.3 * effectiveAtr, status: 'ESTIMATED SUPPLY' };
+      }
+
+      // 4. Identify Liquidity Pools (BSL & SSL)
+      const bsl = swingHighs.length > 0 ? swingHighs[swingHighs.length - 1].price : last.close + 2 * effectiveAtr;
+      const ssl = swingLows.length > 0 ? swingLows[swingLows.length - 1].price : last.close - 2 * effectiveAtr;
+
+      // 5. Detect Liquidity Sweeps in recent candles
+      let recentSweep = null;
+      const recentWindow = cd.slice(-5);
+      for (let j = 0; j < recentWindow.length; j++) {
+        const c = recentWindow[j];
+        if (c.low < ssl && c.close > ssl) {
+          recentSweep = {
+            type: 'SSL_SWEEP',
+            level: ssl,
+            wickLow: c.low,
+            text: `🚨 SSL SWEPT @ $${c.low.toFixed(1)}! Sell stops grabbed → Institutional Bullish Reversal Detected!`
+          };
+          break;
+        } else if (c.high > bsl && c.close < bsl) {
+          recentSweep = {
+            type: 'BSL_SWEEP',
+            level: bsl,
+            wickHigh: c.high,
+            text: `🚨 BSL SWEPT @ $${c.high.toFixed(1)}! Buy stops grabbed → Institutional Bearish Trap Detected!`
+          };
+          break;
+        }
+      }
+
+      // 6. Test if current price is inside an Order Block
+      const isTestingBullOb = last.close >= activeBullOb.bottom && last.close <= activeBullOb.top;
+      const isTestingBearOb = last.close >= activeBearOb.bottom && last.close <= activeBearOb.top;
+
+      let smcVerdict = 'HOLD';
+      let smcReason = '';
+
+      if (recentSweep && recentSweep.type === 'SSL_SWEEP') {
+        smcVerdict = 'BUY';
+        smcReason = `SSL Liquidity Sweep at $${recentSweep.wickLow.toFixed(1)}. Market makers absorbed sell stops.`;
+      } else if (recentSweep && recentSweep.type === 'BSL_SWEEP') {
+        smcVerdict = 'SELL';
+        smcReason = `BSL Liquidity Sweep at $${recentSweep.wickHigh.toFixed(1)}. Market makers rejected upper stops.`;
+      } else if (isTestingBullOb) {
+        smcVerdict = 'BUY';
+        smcReason = `Testing Bullish Order Block [$${activeBullOb.bottom.toFixed(1)} - $${activeBullOb.top.toFixed(1)}]. Institutional demand active.`;
+      } else if (isTestingBearOb) {
+        smcVerdict = 'SELL';
+        smcReason = `Testing Bearish Order Block [$${activeBearOb.bottom.toFixed(1)} - $${activeBearOb.top.toFixed(1)}]. Institutional supply active.`;
+      } else {
+        smcVerdict = last.close > (activeBullOb.top + activeBearOb.bottom)/2 ? 'BUY' : 'SELL';
+        smcReason = `Orderflow consolidating between Bullish OB ($${activeBullOb.bottom.toFixed(1)}) and Bearish OB ($${activeBearOb.top.toFixed(1)}).`;
+      }
+
+      const result = {
+        symbol,
+        bullishOB: activeBullOb,
+        bearishOB: activeBearOb,
+        bsl,
+        ssl,
+        recentSweep,
+        isTestingBullOb,
+        isTestingBearOb,
+        smcVerdict,
+        smcReason
+      };
+
+      smcData[symbol] = result;
+      renderSmcMatrixUI(result);
+      return result;
+    }
+
+    function renderSmcMatrixUI(result) {
+      if (!result) result = smcData[currentAsset];
+      if (!result) return;
+
+      const bullVal = document.getElementById('smcBullObVal');
+      const bullStatus = document.getElementById('smcBullObStatus');
+      const bearVal = document.getElementById('smcBearObVal');
+      const bearStatus = document.getElementById('smcBearObStatus');
+      const bslVal = document.getElementById('smcBslVal');
+      const bslStatus = document.getElementById('smcBslStatus');
+      const sslVal = document.getElementById('smcSslVal');
+      const sslStatus = document.getElementById('smcSslStatus');
+      const sweepBanner = document.getElementById('smcSweepBanner');
+      const sweepIcon = document.getElementById('smcSweepIcon');
+      const sweepText = document.getElementById('smcSweepText');
+      const statusBadge = document.getElementById('smcStatusBadge');
+
+      if (bullVal) bullVal.textContent = `$${result.bullishOB.bottom.toFixed(1)} - $${result.bullishOB.top.toFixed(1)}`;
+      if (bullStatus) {
+        bullStatus.textContent = result.isTestingBullOb ? '🟢 TESTING DEMAND OB NOW' : '🟢 FRESH UNMITIGATED';
+        bullStatus.style.color = result.isTestingBullOb ? 'var(--bull)' : 'var(--text-muted)';
+      }
+
+      if (bearVal) bearVal.textContent = `$${result.bearishOB.bottom.toFixed(1)} - $${result.bearishOB.top.toFixed(1)}`;
+      if (bearStatus) {
+        bearStatus.textContent = result.isTestingBearOb ? '🔴 TESTING SUPPLY OB NOW' : '🔴 FRESH UNMITIGATED';
+        bearStatus.style.color = result.isTestingBearOb ? 'var(--bear)' : 'var(--text-muted)';
+      }
+
+      if (bslVal) bslVal.textContent = `$${result.bsl.toFixed(1)}`;
+      if (bslStatus) bslStatus.textContent = `Buy Stops Resting • ${result.symbol === 'BTCUSD' ? 'High Liquidity' : 'Gold BSL'}`;
+
+      if (sslVal) sslVal.textContent = `$${result.ssl.toFixed(1)}`;
+      if (sslStatus) sslStatus.textContent = `Sell Stops Resting • ${result.symbol === 'BTCUSD' ? 'Demand Trap' : 'Gold SSL'}`;
+
+      if (sweepBanner && sweepText && sweepIcon) {
+        if (result.recentSweep) {
+          sweepBanner.className = 'smc-sweep-banner sweep-alert';
+          sweepIcon.textContent = '🚨';
+          sweepText.innerHTML = `<b>INSTITUTIONAL SWEEP:</b> ${result.recentSweep.text}`;
+        } else {
+          sweepBanner.className = 'smc-sweep-banner';
+          sweepIcon.textContent = '⚡';
+          sweepText.textContent = `Liquidity Pools: BSL ($${result.bsl.toFixed(1)}) and SSL ($${result.ssl.toFixed(1)}) monitored for breakout traps.`;
+        }
+      }
+
+      if (statusBadge) {
+        statusBadge.textContent = result.recentSweep ? '🚨 LIQUIDITY SWEEP DETECTED' : 'LIVE ORDERFLOW ACTIVE';
+        statusBadge.style.color = result.recentSweep ? 'var(--gold)' : 'var(--brand)';
+      }
+    }
+
     function computeAdvanceSetups(symbol, candles, smaData, emaData, rsi2, atr) {
       if (!candles || candles.length < 10) return;
       const last = candles[candles.length - 1];
@@ -2899,30 +3256,55 @@
       let tp2 = last.close;
       let condition = '';
 
-      if (isTrendBull || (!isTrendBear && isRsiOversold)) {
-        // Bullish Pullback / Demand Zone Setup
+      const smc = smcData[symbol];
+      if (isTrendBull || (!isTrendBear && isRsiOversold) || (smc && smc.smcVerdict === 'BUY')) {
+        // Bullish Order Block Demand & SSL Liquidity Hunt Setup
         side = 'BUY';
-        setupName = `Bullish Demand Retest (${symbol === 'BTCUSD' ? 'SMA20 + FVG Support' : 'Gold 50-EMA Support'})`;
-        entryMid = Math.min(last.close, Math.max(sma, last.close - 0.25 * effectiveAtr));
-        entryMin = entryMid - 0.20 * effectiveAtr;
-        entryMax = entryMid + 0.20 * effectiveAtr;
-        sl = Math.min(ema - 0.5 * effectiveAtr, entryMid - 1.5 * effectiveAtr);
-        const risk = Math.max(entryMid - sl, effectiveAtr);
-        tp1 = entryMid + 1.8 * risk;
-        tp2 = entryMid + 3.2 * risk;
-        condition = `Wait for 15M candle to test demand liquidity zone between $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}. Confirm RSI turning up (>25). Invalidation on 15M close below $${sl.toFixed(1)}.`;
+        if (smc && smc.bullishOB && smc.bullishOB.bottom > 0) {
+          entryMin = smc.bullishOB.bottom;
+          entryMax = smc.bullishOB.top;
+          entryMid = (entryMin + entryMax) / 2;
+          sl = entryMin - 0.5 * effectiveAtr;
+          const risk = Math.max(entryMid - sl, effectiveAtr);
+          tp1 = smc.bsl ? Math.max(entryMid + 1.5 * risk, smc.bsl) : entryMid + 1.8 * risk;
+          tp2 = entryMid + 3.0 * risk;
+          setupName = `Bullish Order Block Demand [${symbol === 'BTCUSD' ? 'BTC OB' : 'Gold OB'}] → BSL Target`;
+          condition = `Wait for 15M candle to tap into Bullish Order Block ($${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}). Watch for SSL sweep rebound. Invalidation on close below $${sl.toFixed(1)}.`;
+        } else {
+          setupName = `Bullish Demand Retest (${symbol === 'BTCUSD' ? 'SMA20 + FVG Support' : 'Gold 50-EMA Support'})`;
+          entryMid = Math.min(last.close, Math.max(sma, last.close - 0.25 * effectiveAtr));
+          entryMin = entryMid - 0.20 * effectiveAtr;
+          entryMax = entryMid + 0.20 * effectiveAtr;
+          sl = Math.min(ema - 0.5 * effectiveAtr, entryMid - 1.5 * effectiveAtr);
+          const risk = Math.max(entryMid - sl, effectiveAtr);
+          tp1 = entryMid + 1.8 * risk;
+          tp2 = entryMid + 3.2 * risk;
+          condition = `Wait for 15M candle to test demand liquidity zone between $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}. Invalidation on 15M close below $${sl.toFixed(1)}.`;
+        }
       } else {
-        // Bearish Pullback / Supply Zone Rejection Setup
+        // Bearish Order Block Supply & BSL Liquidity Hunt Setup
         side = 'SELL';
-        setupName = `Bearish Resistance Sweep (${symbol === 'BTCUSD' ? 'DualThrust Upper Reject' : 'Gold Supply Block Sweep'})`;
-        entryMid = Math.max(last.close, Math.min(sma, last.close + 0.25 * effectiveAtr));
-        entryMin = entryMid - 0.20 * effectiveAtr;
-        entryMax = entryMid + 0.20 * effectiveAtr;
-        sl = Math.max(ema + 0.5 * effectiveAtr, entryMid + 1.5 * effectiveAtr);
-        const risk = Math.max(sl - entryMid, effectiveAtr);
-        tp1 = entryMid - 1.8 * risk;
-        tp2 = entryMid - 3.2 * risk;
-        condition = `Wait for 15M candle to sweep supply liquidity between $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}. Confirm upper rejection wick. Invalidation on 15M close above $${sl.toFixed(1)}.`;
+        if (smc && smc.bearishOB && smc.bearishOB.bottom > 0) {
+          entryMin = smc.bearishOB.bottom;
+          entryMax = smc.bearishOB.top;
+          entryMid = (entryMin + entryMax) / 2;
+          sl = entryMax + 0.5 * effectiveAtr;
+          const risk = Math.max(sl - entryMid, effectiveAtr);
+          tp1 = smc.ssl ? Math.min(entryMid - 1.5 * risk, smc.ssl) : entryMid - 1.8 * risk;
+          tp2 = entryMid - 3.0 * risk;
+          setupName = `Bearish Order Block Supply [${symbol === 'BTCUSD' ? 'BTC OB' : 'Gold OB'}] → SSL Target`;
+          condition = `Wait for 15M candle to tap into Bearish Order Block ($${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}). Watch for BSL rejection wick. Invalidation on close above $${sl.toFixed(1)}.`;
+        } else {
+          setupName = `Bearish Resistance Sweep (${symbol === 'BTCUSD' ? 'DualThrust Upper Reject' : 'Gold Supply Block Sweep'})`;
+          entryMid = Math.max(last.close, Math.min(sma, last.close + 0.25 * effectiveAtr));
+          entryMin = entryMid - 0.20 * effectiveAtr;
+          entryMax = entryMid + 0.20 * effectiveAtr;
+          sl = Math.max(ema + 0.5 * effectiveAtr, entryMid + 1.5 * effectiveAtr);
+          const risk = Math.max(sl - entryMid, effectiveAtr);
+          tp1 = entryMid - 1.8 * risk;
+          tp2 = entryMid - 3.2 * risk;
+          condition = `Wait for 15M candle to sweep supply liquidity between $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}. Invalidation on 15M close above $${sl.toFixed(1)}.`;
+        }
       }
 
       // Check distance from current market price to entry zone
@@ -3098,7 +3480,8 @@
       // Specialist Votes
       const voteSignal = rsiBull ? 'BUY' : rsiBear ? 'SELL' : 'HOLD';
       const voteTrend = isTrendBull ? 'BUY' : isTrendBear ? 'SELL' : 'HOLD';
-      const voteSmart = (last.close > last.open) ? 'BUY' : 'SELL';
+      const currentSmc = smcData[currentAsset];
+      const voteSmart = currentSmc ? currentSmc.smcVerdict : (last.close > last.open ? 'BUY' : 'SELL');
       const voteNews = 'CLEAR';
       const voteRisk = 'PASS';
       const voteExec = 'READY';
@@ -3160,7 +3543,11 @@
       }
 
       // Sub-Agent UI
-      document.getElementById('descSmart').textContent = `Delta FVG sweep: ${voteSmart === 'BUY' ? 'Bullish' : 'Bearish'} • Weight: ${w.smart.toFixed(2)}`;
+      if (currentSmc) {
+        document.getElementById('descSmart').textContent = `${currentSmc.smcReason} • Weight: ${w.smart.toFixed(2)}`;
+      } else {
+        document.getElementById('descSmart').textContent = `Delta FVG sweep: ${voteSmart === 'BUY' ? 'Bullish' : 'Bearish'} • Weight: ${w.smart.toFixed(2)}`;
+      }
       document.getElementById('voteSmart').textContent = voteSmart;
       document.getElementById('voteSmart').className = 'agent-vote ' + (voteSmart === 'BUY' ? 'buy' : 'sell');
 
