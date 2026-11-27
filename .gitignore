@@ -1,7 +1,10 @@
-# Build artifacts
-neurotrade-app/
-NEUROTRADE.apk
-.gravitas/
-*.log
+# Build directories and caches
+neurotrade-app/.gradle/
+neurotrade-app/.kotlin/
+neurotrade-app/build/
+neurotrade-app/app/build/
+neurotrade-app/local.properties
 .gradle/
 build/
+.gravitas/
+*.log

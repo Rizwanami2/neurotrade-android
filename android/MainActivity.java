@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
     private WebView webView;
-    private static final String REMOTE_URL = "https://raw.githubusercontent.com/Rizwanami2/neurotrade-android/main/neurotrade_mobile.html";
+    private static final String REMOTE_URL = "https://rizwanami2.github.io/neurotrade-android/neurotrade_mobile.html";
     private static final String LOCAL_URL = "file:///android_asset/neurotrade_mobile.html";
 
     @SuppressLint("SetJavaScriptEnabled")

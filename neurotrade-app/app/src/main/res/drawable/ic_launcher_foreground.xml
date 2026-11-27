@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Inner Hexagonal Shield -->
+    <path
+        android:fillColor="#D0152233"
+        android:strokeColor="#B000E5FF"
+        android:strokeWidth="2.0"
+        android:pathData="M54,25 L79,39 L79,69 L54,83 L29,69 L29,39 Z" />
+
+    <!-- Candlestick Wicks -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#10B981"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M54,32 L54,42 M54,66 L54,76" />
+
+    <!-- Candlestick Body -->
+    <path
+        android:fillColor="#10B981"
+        android:strokeColor="#34D399"
+        android:strokeWidth="1.0"
+        android:pathData="M45,42 H63 V66 H45 Z" />
+
+    <!-- Golden Algorithmic Trend Wave -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M32,65 C42,65 48,50 54,48 C60,46 68,38 76,35" />
+
+    <!-- Neural synaptic dotted traces -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A000E5FF"
+        android:strokeWidth="1.2"
+        android:pathData="M34,46 L45,52 M63,56 L74,62" />
+
+    <!-- Neural Nodes -->
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M34,43 A3,3 0 1,1 33.9,43 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M74,59 A3,3 0 1,1 73.9,59 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M76,32 A3,3 0 1,1 75.9,32 Z" />
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M54,22 A3,3 0 1,1 53.9,22 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,80 A3,3 0 1,1 53.9,80 Z" />
+</vector>

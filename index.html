@@ -2272,7 +2272,7 @@
     <header>
       <div class="brand-group">
         <div class="brand-icon">Δ</div>
-        <div class="brand-title">NEUROTRADE <span>PRO</span></div>
+        <div class="brand-title">NEUROTRADE <span>PRO</span><span style="font-family:var(--mono); font-size:9px; color:var(--text-muted); background:var(--card-bg); padding:2px 5px; border-radius:4px; border:1px solid var(--border); margin-left:5px;">v1.0</span></div>
       </div>
       <div class="header-right">
         <div class="auto-trade-header-pill" id="hdrAutoTradePill" onclick="toggleAutoTradeGlobal()" title="Click to Toggle Auto-Trading">
@@ -2555,19 +2555,19 @@
         </div>
       </div>
 
-      <!-- Specialist Sub-Agents Header (Collapsible Accordion) -->
-      <div class="section-header" onclick="toggleSpecialistAgents()" style="cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+      <!-- Specialist Sub-Agents Header (Always Fully Expanded) -->
+      <div class="section-header" style="display:flex; justify-content:space-between; align-items:center;">
         <div class="section-title">
           <span>⚡</span> SPECIALIST SUB-AGENTS (4 ACTIVE)
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-family:var(--mono); font-size:10px; color:var(--brand); font-weight:700;" id="specToggleIndicator">TAP TO EXPAND ▼</span>
+          <span style="font-family:var(--mono); font-size:10px; color:var(--bull); font-weight:700;">● ALL AGENTS ACTIVE</span>
           <span style="font-family:var(--mono); font-size:10px; color:var(--text-dim);" id="signalsCounter">842 Delta signals</span>
         </div>
       </div>
 
-      <!-- Specialist Agents List (Collapsed by Default for Clean UI) -->
-      <div class="agents-list" id="specialistAgentsList" style="display:none;">
+      <!-- Specialist Agents List (Always Fully Expanded) -->
+      <div class="agents-list" id="specialistAgentsList" style="display:flex; flex-direction:column; gap:8px;">
         <!-- SMART$ -->
         <div class="agent-row" onclick="openAgentModal('smart')">
           <div class="agent-left">
@@ -3134,7 +3134,7 @@
         <div class="settings-section">
           <div class="settings-title">
             <span>APP UPDATER</span>
-            <span class="dex-tag" id="appVersionTag">v6.5-live</span>
+            <span class="dex-tag" id="appVersionTag">v1.0</span>
           </div>
 
           <div style="font-family:var(--mono); font-size:11px; color:var(--text-muted); margin-bottom:8px">
@@ -5168,17 +5168,14 @@
     }
 
     // ==========================================
-    // COLLAPSIBLE SPECIALIST AGENTS ACCORDION
+    // SPECIALIST AGENTS (ALWAYS EXPANDED)
     // ==========================================
-    let isSpecialistExpanded = false;
+    let isSpecialistExpanded = true;
 
     function toggleSpecialistAgents() {
-      isSpecialistExpanded = !isSpecialistExpanded;
+      // Specialist agents permanently expanded per user specification
       const list = document.getElementById('specialistAgentsList');
-      const ind = document.getElementById('specToggleIndicator');
-
-      if (list) list.style.display = isSpecialistExpanded ? 'flex' : 'none';
-      if (ind) ind.textContent = isSpecialistExpanded ? 'TAP TO COLLAPSE ▲' : 'TAP TO EXPAND ▼';
+      if (list) list.style.display = 'flex';
     }
 
     function switchGlobalStrategyProfile(key) {
