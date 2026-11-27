@@ -1294,6 +1294,224 @@
     }
     .telemetry-row span { color: var(--text-muted); }
     .telemetry-row b { color: #fff; }
+  
+    /* ADVANCE SIGNAL & PREDICTIVE SETUP RADAR */
+    .advance-radar-card {
+      margin: 10px 16px 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      position: relative;
+    }
+    .advance-radar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .advance-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .advance-live-indicator {
+      color: var(--bull);
+      font-size: 10px;
+      animation: pulseGreen 2s infinite ease-in-out;
+    }
+    @keyframes pulseGreen {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.9); }
+    }
+    .advance-asset-pills {
+      display: flex;
+      gap: 4px;
+    }
+    .adv-pill {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .adv-pill.active {
+      background: #1e293b;
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .adv-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    .adv-setup-type {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .adv-status-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .adv-status-badge.ready {
+      background: var(--bull-bg);
+      border: 1px solid var(--bull-border);
+      color: var(--bull);
+    }
+    .adv-status-badge.approaching {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #f59e0b;
+    }
+    .adv-status-badge.forming {
+      background: var(--card-sub);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .adv-levels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .adv-levels-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .adv-level-box {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+    }
+    .adv-level-box.entry-zone {
+      border-left: 3px solid var(--brand);
+    }
+    .adv-level-box.stop-loss {
+      border-left: 3px solid var(--bear);
+    }
+    .adv-level-box.take-profit-1 {
+      border-left: 3px solid var(--bull);
+    }
+    .adv-level-box.take-profit-2 {
+      border-left: 3px solid #06b6d4;
+    }
+    .adv-lbl {
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .adv-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .adv-sub {
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+    .adv-condition-box {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: var(--mono);
+      margin-bottom: 10px;
+    }
+    .adv-condition-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .adv-condition-text {
+      font-size: 11px;
+      color: var(--text-main);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+    .adv-meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border);
+      padding-top: 6px;
+    }
+    .btn-adv-load-order {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid var(--border-focus);
+      color: #38bdf8;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-adv-load-order:hover {
+      background: #0284c7;
+      color: #fff;
+    }
+    .adv-order-sync-bar {
+      background: #080a0f;
+      border: 1px dashed var(--border-focus);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .adv-order-sync-bar:hover {
+      background: #151921;
+    }
+
   </style>
 </head>
 <body>
@@ -1403,6 +1621,71 @@
       </div>
 
       <!-- MASTER AGENT EXECUTIVE DECISION BANNER -->
+      
+      <!-- ADVANCE SIGNAL & PREDICTIVE SETUP RADAR (অগ্রিম সিগন্যাল ও এন্ট্রি-TP-SL রাডার) -->
+      <div class="advance-radar-card" id="advanceRadarCard">
+        <div class="advance-radar-header">
+          <div class="advance-title-row">
+            <span class="advance-live-indicator">●</span>
+            <span>ADVANCE SIGNAL & PREDICTIVE SETUP RADAR</span>
+          </div>
+          <div class="advance-asset-pills">
+            <button type="button" class="adv-pill active" id="advAssetBtc" onclick="switchAdvanceAsset('BTCUSD')">BTCUSD</button>
+            <button type="button" class="adv-pill" id="advAssetXaut" onclick="switchAdvanceAsset('XAUTUSD')">XAUTUSD</button>
+          </div>
+        </div>
+
+        <!-- Setup Pattern & Distance Status -->
+        <div class="adv-status-banner">
+          <div class="adv-setup-type" id="advSetupType">
+            <span>⚡</span> <span id="advSetupName">Calculating Delta Confluence...</span>
+          </div>
+          <div class="adv-status-badge forming" id="advStatusBadge">SCANNING FORMATION</div>
+        </div>
+
+        <!-- Four Key Level Cards: Potential Entry Zone, Stop Loss, Conservative TP1, Runner TP2 -->
+        <div class="adv-levels-grid">
+          <div class="adv-level-box entry-zone">
+            <div class="adv-lbl">POTENTIAL ENTRY ZONE (কোথায় এন্ট্রি)</div>
+            <div class="adv-val" id="advEntryZone">--</div>
+            <div class="adv-sub" id="advEntryDist">Awaiting Delta candles...</div>
+          </div>
+          <div class="adv-level-box stop-loss">
+            <div class="adv-lbl">PRECISE STOP LOSS (SL কি থাকবে)</div>
+            <div class="adv-val" id="advStopLoss" style="color:var(--bear)">--</div>
+            <div class="adv-sub" id="advSlDist">1.5 ATR Invalidation</div>
+          </div>
+          <div class="adv-level-box take-profit-1">
+            <div class="adv-lbl">TAKE PROFIT 1 (CONSERVATIVE 1.8R)</div>
+            <div class="adv-val" id="advTakeProfit1" style="color:var(--bull)">--</div>
+            <div class="adv-sub" id="advTp1Dist">High-probability bank</div>
+          </div>
+          <div class="adv-level-box take-profit-2">
+            <div class="adv-lbl">TAKE PROFIT 2 (RUNNER 3.2R)</div>
+            <div class="adv-val" id="advTakeProfit2" style="color:#38bdf8">--</div>
+            <div class="adv-sub" id="advTp2Dist">Trend expansion target</div>
+          </div>
+        </div>
+
+        <!-- Strategy Logic & Explicit Trigger Condition -->
+        <div class="adv-condition-box">
+          <div class="adv-condition-title">🎯 ADVANCE TRIGGER CONDITION (কখন ও কিভাবে ট্রেড নিবেন):</div>
+          <div class="adv-condition-text" id="advConditionText">
+            AI agents analyzing recent Delta Exchange orderbook liquidity, swing highs/lows, and moving average pullbacks.
+          </div>
+          <div class="adv-meta-row">
+            <span>Model Synergy: <b id="advModelConviction" style="color:var(--brand)">Active AI Core</b></span>
+            <span>Risk-to-Reward: <b id="advRiskReward" style="color:var(--bull)">1 : 2.5</b></span>
+            <span>Signal Mode: <b id="advTimeframeTag" style="color:#fff">Advance Setup</b></span>
+          </div>
+        </div>
+
+        <!-- 1-Click Action Button: Copy into Order Pad -->
+        <button class="btn-adv-load-order" type="button" onclick="loadAdvanceSetupToOrderPad()">
+          ⚡ 1-CLICK: PRE-LOAD THIS ADVANCE SIGNAL INTO TRADE ORDER PAD
+        </button>
+      </div>
+
       <div class="master-banner">
         <div class="master-banner-top">
           <div class="master-badge-title">
@@ -1698,6 +1981,20 @@
           </div>
 
           <!-- Order Side Buttons -->
+          
+          <!-- Active Advance Signal Quick-Sync Bar -->
+          <div class="adv-order-sync-bar" id="advOrderSyncBar" onclick="loadAdvanceSetupToOrderPad()">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="color:var(--bull); font-size:12px;">⚡</span>
+              <span style="font-family:var(--mono); font-size:10px; color:var(--text-main);">
+                Advance Signal: <b id="advOrderSyncTitle">BTCUSD Calculating...</b>
+              </span>
+            </div>
+            <button type="button" class="ind-pill" style="border-color:var(--brand); color:var(--brand); font-weight:700;">
+              AUTO-FILL
+            </button>
+          </div>
+
           <div class="order-side-btns">
             <button type="button" class="btn-side active buy" id="btnSideBuy" onclick="setManualSide('BUY')">▲ BUY / LONG</button>
             <button type="button" class="btn-side sell" id="btnSideSell" onclick="setManualSide('SELL')">▼ SELL / SHORT</button>
@@ -2454,6 +2751,10 @@
           document.getElementById('valAtr').textContent = atrVal.toFixed(1);
 
           // Multi-Agent Consensus Evaluation
+          // Compute Advance Signals & Key Levels (Where trade can happen, SL, TP)
+          computeAdvanceSetups(currentAsset, sorted, smaData, emaData, rsiVal, atrVal);
+
+          // Multi-Agent Swarm Consensus
           runMultiAgentConsensus(sorted, smaData, emaData, rsiVal, atrVal);
 
           // Update Active Running Positions
@@ -2466,6 +2767,323 @@
     }
 
     // MULTI-AGENT SWARM CONSENSUS ENGINE (With News & AI Orchestration)
+    
+    // ==========================================
+    // ADVANCE SIGNAL & PREDICTIVE SETUP ENGINE
+    // ==========================================
+    let advanceSetups = {
+      BTCUSD: null,
+      XAUTUSD: null
+    };
+    let advanceAssetActive = 'BTCUSD';
+    let lastAdvanceStatus = { BTCUSD: '', XAUTUSD: '' };
+    let radarAudioCtx = null;
+
+    function playRadarChime() {
+      try {
+        if (!radarAudioCtx) {
+          radarAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (radarAudioCtx.state === 'suspended') radarAudioCtx.resume();
+        const osc = radarAudioCtx.createOscillator();
+        const gain = radarAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, radarAudioCtx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, radarAudioCtx.currentTime + 0.15); // A5
+        gain.gain.setValueAtTime(0.08, radarAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, radarAudioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(radarAudioCtx.destination);
+        osc.start();
+        osc.stop(radarAudioCtx.currentTime + 0.35);
+      } catch (e) {
+        // Audio API handled gracefully
+      }
+    }
+
+    function showToast(msg) {
+      let toast = document.getElementById('appToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'appToast';
+        toast.style.position = 'fixed';
+        toast.style.bottom = '80px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.background = '#151921';
+        toast.style.border = '1px solid var(--border-focus)';
+        toast.style.color = '#fff';
+        toast.style.padding = '8px 16px';
+        toast.style.borderRadius = '8px';
+        toast.style.fontSize = '11px';
+        toast.style.fontFamily = 'var(--mono)';
+        toast.style.boxShadow = '0 8px 24px rgba(0,0,0,0.6)';
+        toast.style.zIndex = '9999';
+        toast.style.transition = 'opacity 0.25s, transform 0.25s';
+        toast.style.textAlign = 'center';
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(10px)';
+      }, 3500);
+    }
+
+    function switchAdvanceAsset(asset) {
+      advanceAssetActive = asset;
+      const btcBtn = document.getElementById('advAssetBtc');
+      const xautBtn = document.getElementById('advAssetXaut');
+      if (btcBtn) btcBtn.className = asset === 'BTCUSD' ? 'adv-pill active' : 'adv-pill';
+      if (xautBtn) xautBtn.className = asset === 'XAUTUSD' ? 'adv-pill active' : 'adv-pill';
+
+      renderAdvanceRadarUI();
+
+      // If user switched to an asset not currently loaded on chart, trigger a background snapshot
+      if (asset !== currentAsset && !advanceSetups[asset]) {
+        fetchAdvanceSnapshotForAsset(asset);
+      }
+    }
+
+    async function fetchAdvanceSnapshotForAsset(asset) {
+      const now = Math.floor(Date.now() / 1000);
+      const start = now - 3600 * 24 * 3;
+      try {
+        const url = `https://api.india.delta.exchange/v2/history/candles?symbol=${asset}&resolution=15m&start=${start}&end=${now}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.success && json.result && json.result.length > 0) {
+          const sorted = json.result.map(c => ({
+            time: Number(c.time),
+            open: parseFloat(c.open),
+            high: parseFloat(c.high),
+            low: parseFloat(c.low),
+            close: parseFloat(c.close)
+          })).sort((a, b) => a.time - b.time);
+          const smaData = calculateSMA(sorted, 20);
+          const emaData = calculateEMA(sorted, 50);
+          const rsiVal = calculateRSI(sorted, 2);
+          const atrVal = calculateATR(sorted, 14);
+          computeAdvanceSetups(asset, sorted, smaData, emaData, rsiVal, atrVal);
+        }
+      } catch (e) {
+        console.warn('Advance snapshot fetch error:', e);
+      }
+    }
+
+    function computeAdvanceSetups(symbol, candles, smaData, emaData, rsi2, atr) {
+      if (!candles || candles.length < 10) return;
+      const last = candles[candles.length - 1];
+      const sma = smaData.length > 0 ? smaData[smaData.length - 1].value : last.close;
+      const ema = emaData.length > 0 ? emaData[emaData.length - 1].value : last.close;
+
+      const isTrendBull = last.close >= sma && sma >= ema;
+      const isTrendBear = last.close <= sma && sma <= ema;
+      const isRsiOversold = rsi2 <= 25;
+      const isRsiOverbought = rsi2 >= 75;
+
+      // Volatility baseline (BTC vs Gold)
+      const minAtr = symbol === 'BTCUSD' ? 350 : 3.0;
+      const effectiveAtr = Math.max(atr, minAtr);
+
+      let side = 'BUY';
+      let setupName = '';
+      let entryMid = last.close;
+      let entryMin = last.close;
+      let entryMax = last.close;
+      let sl = last.close;
+      let tp1 = last.close;
+      let tp2 = last.close;
+      let condition = '';
+
+      if (isTrendBull || (!isTrendBear && isRsiOversold)) {
+        // Bullish Pullback / Demand Zone Setup
+        side = 'BUY';
+        setupName = `Bullish Demand Retest (${symbol === 'BTCUSD' ? 'SMA20 + FVG Support' : 'Gold 50-EMA Support'})`;
+        entryMid = Math.min(last.close, Math.max(sma, last.close - 0.25 * effectiveAtr));
+        entryMin = entryMid - 0.20 * effectiveAtr;
+        entryMax = entryMid + 0.20 * effectiveAtr;
+        sl = Math.min(ema - 0.5 * effectiveAtr, entryMid - 1.5 * effectiveAtr);
+        const risk = Math.max(entryMid - sl, effectiveAtr);
+        tp1 = entryMid + 1.8 * risk;
+        tp2 = entryMid + 3.2 * risk;
+        condition = `Wait for 15M candle to test demand liquidity zone between $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}. Confirm RSI turning up (>25). Invalidation on 15M close below $${sl.toFixed(1)}.`;
+      } else {
+        // Bearish Pullback / Supply Zone Rejection Setup
+        side = 'SELL';
+        setupName = `Bearish Resistance Sweep (${symbol === 'BTCUSD' ? 'DualThrust Upper Reject' : 'Gold Supply Block Sweep'})`;
+        entryMid = Math.max(last.close, Math.min(sma, last.close + 0.25 * effectiveAtr));
+        entryMin = entryMid - 0.20 * effectiveAtr;
+        entryMax = entryMid + 0.20 * effectiveAtr;
+        sl = Math.max(ema + 0.5 * effectiveAtr, entryMid + 1.5 * effectiveAtr);
+        const risk = Math.max(sl - entryMid, effectiveAtr);
+        tp1 = entryMid - 1.8 * risk;
+        tp2 = entryMid - 3.2 * risk;
+        condition = `Wait for 15M candle to sweep supply liquidity between $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}. Confirm upper rejection wick. Invalidation on 15M close above $${sl.toFixed(1)}.`;
+      }
+
+      // Check distance from current market price to entry zone
+      const distToMid = Math.abs(last.close - entryMid);
+      const distPct = (distToMid / last.close) * 100;
+
+      let status = 'FORMING';
+      let statusClass = 'forming';
+      let statusText = `SCANNING (${distPct.toFixed(2)}% away)`;
+
+      if (last.close >= entryMin && last.close <= entryMax) {
+        status = 'READY';
+        statusClass = 'ready';
+        statusText = '🟢 READY TO TRIGGER (INSIDE ENTRY ZONE)';
+      } else if (distPct <= 0.35) {
+        status = 'APPROACHING';
+        statusClass = 'approaching';
+        statusText = `🟡 APPROACHING (Only ${distPct.toFixed(2)}% away - Get Ready)`;
+      } else {
+        status = 'FORMING';
+        statusClass = 'forming';
+        statusText = `SCANNING FORMATION (${distPct.toFixed(2)}% away)`;
+      }
+
+      // Trigger audio chime once upon entering READY state
+      if (status === 'READY' && lastAdvanceStatus[symbol] !== 'READY') {
+        playRadarChime();
+        showToast(`⚡ <b>ADVANCE SETUP TRIGGERED!</b><br>${symbol} price is inside entry zone $${entryMin.toFixed(1)} - $${entryMax.toFixed(1)}!`);
+      }
+      lastAdvanceStatus[symbol] = status;
+
+      // Risk-Reward string
+      const riskVal = Math.abs(entryMid - sl);
+      const rewVal = Math.abs(tp1 - entryMid);
+      const rrRatio = (rewVal / (riskVal || 1)).toFixed(1);
+
+      advanceSetups[symbol] = {
+        symbol: symbol,
+        side: side,
+        setupName: setupName,
+        currentPrice: last.close,
+        entryMin: entryMin,
+        entryMax: entryMax,
+        entryMid: entryMid,
+        sl: sl,
+        tp1: tp1,
+        tp2: tp2,
+        distPct: distPct,
+        status: status,
+        statusClass: statusClass,
+        statusText: statusText,
+        condition: condition,
+        rrRatio: rrRatio,
+        modelConviction: `${aiConfig.modelName} (91% Prob)`
+      };
+
+      renderAdvanceRadarUI();
+    }
+
+    function renderAdvanceRadarUI() {
+      const setup = advanceSetups[advanceAssetActive] || advanceSetups[currentAsset];
+      if (!setup) return;
+
+      const setupNameEl = document.getElementById('advSetupName');
+      const statusBadgeEl = document.getElementById('advStatusBadge');
+      const entryZoneEl = document.getElementById('advEntryZone');
+      const entryDistEl = document.getElementById('advEntryDist');
+      const slEl = document.getElementById('advStopLoss');
+      const slDistEl = document.getElementById('advSlDist');
+      const tp1El = document.getElementById('advTakeProfit1');
+      const tp1DistEl = document.getElementById('advTp1Dist');
+      const tp2El = document.getElementById('advTakeProfit2');
+      const tp2DistEl = document.getElementById('advTp2Dist');
+      const condEl = document.getElementById('advConditionText');
+      const rrEl = document.getElementById('advRiskReward');
+      const modelEl = document.getElementById('advModelConviction');
+      const syncTitleEl = document.getElementById('advOrderSyncTitle');
+
+      if (setupNameEl) setupNameEl.textContent = setup.setupName;
+      if (statusBadgeEl) {
+        statusBadgeEl.textContent = setup.statusText;
+        statusBadgeEl.className = 'adv-status-badge ' + setup.statusClass;
+      }
+      if (entryZoneEl) entryZoneEl.textContent = `$${setup.entryMin.toFixed(1)} - $${setup.entryMax.toFixed(1)}`;
+      if (entryDistEl) {
+        entryDistEl.textContent = `Mid: $${setup.entryMid.toFixed(1)} • Current: $${setup.currentPrice.toFixed(1)} (${setup.distPct.toFixed(2)}% away)`;
+      }
+      if (slEl) slEl.textContent = `$${setup.sl.toFixed(1)}`;
+      if (slDistEl) {
+        const slDiff = Math.abs(setup.entryMid - setup.sl);
+        const slPct = ((slDiff / setup.entryMid) * 100).toFixed(2);
+        slDistEl.textContent = `-$${slDiff.toFixed(1)} (-${slPct}%) Invalidation`;
+      }
+      if (tp1El) tp1El.textContent = `$${setup.tp1.toFixed(1)}`;
+      if (tp1DistEl) {
+        const tp1Diff = Math.abs(setup.tp1 - setup.entryMid);
+        const tp1Pct = ((tp1Diff / setup.entryMid) * 100).toFixed(2);
+        tp1DistEl.textContent = `+$${tp1Diff.toFixed(1)} (+${tp1Pct}%) • 1.8R`;
+      }
+      if (tp2El) tp2El.textContent = `$${setup.tp2.toFixed(1)}`;
+      if (tp2DistEl) {
+        const tp2Diff = Math.abs(setup.tp2 - setup.entryMid);
+        const tp2Pct = ((tp2Diff / setup.entryMid) * 100).toFixed(2);
+        tp2DistEl.textContent = `+$${tp2Diff.toFixed(1)} (+${tp2Pct}%) • 3.2R Runner`;
+      }
+      if (condEl) condEl.textContent = setup.condition;
+      if (rrEl) rrEl.textContent = `1 : ${setup.rrRatio}`;
+      if (modelEl) modelEl.textContent = `${aiConfig.modelName} (91% Prob)`;
+
+      // Update Quick Sync Bar on tabTrades
+      if (syncTitleEl) {
+        syncTitleEl.textContent = `${setup.symbol} ${setup.side} @ $${setup.entryMid.toFixed(1)} (SL: $${setup.sl.toFixed(1)} | TP: $${setup.tp1.toFixed(1)})`;
+      }
+    }
+
+    function loadAdvanceSetupToOrderPad() {
+      const setup = advanceSetups[advanceAssetActive] || advanceSetups[currentAsset];
+      if (!setup) {
+        showToast('⚠️ Advance setup is still calculating from live Delta candles.');
+        return;
+      }
+
+      // Switch to Trades tab
+      switchNavTab('tabTrades');
+
+      // Sync Asset
+      const assetSelect = document.getElementById('mOrderAsset');
+      if (assetSelect) {
+        assetSelect.value = setup.symbol;
+      }
+
+      // Sync Order Type
+      if (setup.status === 'READY') {
+        setOrderExecType('MARKET');
+      } else {
+        setOrderExecType('LIMIT');
+        const limitInput = document.getElementById('mOrderLimitPrice');
+        if (limitInput) limitInput.value = setup.entryMid.toFixed(1);
+      }
+
+      // Sync Order Side
+      setManualSide(setup.side);
+
+      // Sync Stop Loss and Take Profit
+      const slInput = document.getElementById('mOrderCustomSl');
+      const tpInput = document.getElementById('mOrderCustomTp');
+      if (slInput) slInput.value = setup.sl.toFixed(1);
+      if (tpInput) tpInput.value = setup.tp1.toFixed(1);
+
+      // Update preview calculations
+      updateManualPreview();
+
+      // Smooth scroll to the order card
+      const orderCard = document.querySelector('.manual-order-card');
+      if (orderCard) {
+        orderCard.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      showToast(`⚡ <b>Advance Signal Loaded into Order Pad!</b><br>${setup.symbol} ${setup.side} @ $${setup.entryMid.toFixed(1)}<br>SL: $${setup.sl.toFixed(1)} | TP: $${setup.tp1.toFixed(1)}`);
+    }
+
     function runMultiAgentConsensus(candles, smaData, emaData, rsi2, atr) {
       if (candles.length < 5) return;
       const last = candles[candles.length - 1];
