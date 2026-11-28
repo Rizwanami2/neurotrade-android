@@ -273,6 +273,11 @@
       background: var(--bull-bg);
       animation: pulseGreen 1.8s infinite ease-in-out;
     }
+    .delta-mode-pill.mt5 {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-bg);
+    }
 
     .delta-live-badge {
       display: flex;
@@ -327,8 +332,8 @@
     }
     .env-switch-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
       background: #080a0f;
       border: 1px solid var(--border);
       border-radius: 6px;
@@ -339,15 +344,16 @@
       border: 1px solid transparent;
       color: var(--text-muted);
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 4px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
+      white-space: nowrap;
       transition: all 0.15s;
     }
     .term-env-btn.active.demo {
@@ -359,6 +365,11 @@
       background: var(--bull-bg);
       border-color: var(--bull);
       color: var(--bull);
+    }
+    .term-env-btn.active.mt5 {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+      color: var(--gold);
     }
     .term-status-subbar {
       display: flex;
@@ -578,6 +589,73 @@
       height: 100%;
       position: relative;
     }
+    #tvChartContainer {
+      width: 100%;
+      height: 100%;
+      display: none;
+      position: relative;
+      background: #080a0f;
+    }
+    .chart-source-deck {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+    }
+    .chart-src-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 5px 2px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .chart-src-btn.active {
+      background: var(--card-sub);
+      border-color: var(--brand);
+      color: #38bdf8;
+    }
+    .chart-src-btn.active.spot {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .mt5-copilot-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mt5-copy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .mt5-copy-cell {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-family: var(--mono);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mt5-copy-cell:active { border-color: var(--gold); }
+    .mt5-copy-cell span { font-size: 8px; color: var(--text-dim); display: flex; justify-content: space-between; }
+    .mt5-copy-cell b { font-size: 11.5px; color: #fff; }
     .chart-badge-overlay {
       position: absolute;
       top: 6px;
@@ -1755,14 +1833,17 @@
     <!-- TAB 1: TERMINAL -->
     <div class="tab-content active" id="tabTerminal">
 
-      <!-- TERMINAL LIVE vs DEMO SWITCH & ACCOUNT STATUS -->
+      <!-- TERMINAL LIVE vs DEMO vs MT5 SWITCH & ACCOUNT STATUS -->
       <div class="terminal-env-deck">
         <div class="env-switch-grid">
           <button type="button" class="term-env-btn active demo" id="termEnvDemo" onclick="setGlobalDeltaEnv('demo')">
-            🎮 DEMO (PAPER / TESTNET)
+            🎮 DEMO
           </button>
           <button type="button" class="term-env-btn" id="termEnvLive" onclick="setGlobalDeltaEnv('live')">
-            ⚡ REAL LIVE (DELTA INDIA)
+            ⚡ LIVE
+          </button>
+          <button type="button" class="term-env-btn" id="termEnvMt5" onclick="setGlobalDeltaEnv('mt5')">
+            📊 MT5
           </button>
         </div>
         <div class="term-status-subbar">
@@ -1803,7 +1884,7 @@
             <span class="asset-tab-price" id="pillPriceBtc">--</span>
           </button>
           <button type="button" class="asset-tab" id="tabGold" onclick="switchAsset('XAUTUSD')">
-            <span>🟡 XAUTUSD</span>
+            <span id="goldAssetBtnLabel">🟡 XAUTUSD</span>
             <span class="asset-tab-price" id="pillPriceGold">--</span>
           </button>
         </div>
@@ -1826,6 +1907,18 @@
             <button type="button" class="ind-pill" onclick="fitChartView()" title="Reset Chart Zoom">FIT</button>
           </div>
         </div>
+
+        <div class="chart-source-deck">
+          <button type="button" class="chart-src-btn active" id="btnFeedDelta" onclick="setChartFeedMode('delta', 'engine')">
+            📊 DELTA PERP
+          </button>
+          <button type="button" class="chart-src-btn" id="btnFeedMt5Spot" onclick="setChartFeedMode('spot', 'engine')">
+            🟡 MT5 SPOT
+          </button>
+          <button type="button" class="chart-src-btn" id="btnFeedTvSpot" onclick="setChartFeedMode('spot', 'tradingview')">
+            📺 TV FOREX
+          </button>
+        </div>
       </div>
 
       <!-- LIVE TICKER STRIP -->
@@ -1842,16 +1935,18 @@
 
       <!-- CANDLESTICK CHART -->
       <div class="chart-container" id="chartContainer">
-        <div class="chart-badge-overlay">
+        <div class="chart-badge-overlay" id="chartBadgeOverlay">
           <span><b id="overlayAsset" style="color:#fff">BTCUSD</b></span>
           <span>TF: <b id="overlayTf">15M</b></span>
+          <span id="overlayFeedTag" style="color:#38bdf8">DELTA</span>
           <span>SMA20: <b id="overlaySma" style="color:#38bdf8">--</b></span>
           <span>EMA50: <b id="overlayEma" style="color:#a855f7">--</b></span>
         </div>
         <div class="chart-loading-overlay" id="chartLoadingOverlay">
-          ⏳ Connecting live Delta Exchange India chart feed...
+          ⏳ Connecting live chart feed...
         </div>
         <div id="chart"></div>
+        <div id="tvChartContainer"></div>
       </div>
 
       <!-- LIVE ONLINE NEWS & SENTIMENT BAR -->
@@ -2148,8 +2243,68 @@
           </div>
         </div>
 
+        <!-- MT5 / MTRADING COPILOT CARD (SHOWN IN MT5 MODE) -->
+        <div class="mt5-copilot-card" id="mt5CopilotCard">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <div>
+              <span style="font-size:11px; font-weight:700; color:var(--gold); font-family:var(--mono);">📊 MT5 / MTRADING COPILOT</span>
+              <span style="display:block; font-size:8.5px; color:var(--text-muted); font-family:var(--mono);" id="mt5CopilotSub">Zero-VPS Signal &amp; 0.01-Lot Ticket</span>
+            </div>
+            <button type="button" class="ind-pill" style="border-color:var(--gold); color:var(--gold);" onclick="openMt5AndroidApp()">📱 OPEN MT5</button>
+          </div>
+
+          <div style="display:flex; gap:5px; align-items:center; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px 8px;">
+            <div style="flex:1; min-width:0;">
+              <span style="display:block; font-size:8px; color:var(--text-dim); font-family:var(--mono);">MTRADING LIVE PRICE ALIGN (<span id="mt5CalibSymLabel">BTCUSD</span>)</span>
+              <div style="display:flex; gap:5px; margin-top:3px;">
+                <input type="number" id="mt5CalibPriceInput" step="0.01" placeholder="Type MTrading price..." style="flex:1; min-width:0; background:#141923; border:1px solid var(--border); color:#fff; padding:5px 7px; border-radius:5px; font-family:var(--mono); font-size:10.5px;">
+                <button type="button" class="ind-pill active" onclick="calibrateMt5BasisOffset()">ALIGN</button>
+                <button type="button" class="ind-pill" onclick="resetMt5BasisOffset()">0</button>
+              </div>
+              <span style="display:block; font-size:8.5px; color:var(--text-muted); font-family:var(--mono); margin-top:3px;" id="mt5BasisOffsetDisp">Basis Offset: $0.00</span>
+            </div>
+          </div>
+
+          <div class="mt5-copy-grid">
+            <div class="mt5-copy-cell" onclick="copyMt5Field('symbol')">
+              <span>SYMBOL (TAP COPY) <b>📋</b></span>
+              <b id="mt5TicSym" style="color:var(--gold);">BTCUSD</b>
+            </div>
+            <div class="mt5-copy-cell" onclick="copyMt5Field('side')">
+              <span>DIRECTION &amp; CONFIDENCE <b>⚡</b></span>
+              <b id="mt5TicSide" style="color:var(--bull);">BUY</b>
+            </div>
+            <div class="mt5-copy-cell" onclick="copyMt5Field('lot')">
+              <span>MT5 0.01 LOT SIZE <b>📋</b></span>
+              <b id="mt5TicLot" style="color:#38bdf8;">0.01</b>
+            </div>
+            <div class="mt5-copy-cell" onclick="copyMt5Field('entry')">
+              <span>ALIGNED ENTRY <b>📋</b></span>
+              <b id="mt5TicEntry">--</b>
+            </div>
+            <div class="mt5-copy-cell" onclick="copyMt5Field('sl')">
+              <span>STOP LOSS (1R) <b>📋</b></span>
+              <b id="mt5TicSl" style="color:var(--bear);">--</b>
+            </div>
+            <div class="mt5-copy-cell" onclick="copyMt5Field('tp')">
+              <span>TAKE PROFIT <b>📋</b></span>
+              <b id="mt5TicTp" style="color:var(--bull);">--</b>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:9px; color:var(--text-muted); padding:2px 2px;">
+            <span>Risk: <b id="mt5TicRiskAmt" style="color:#fff">$10.00</b></span>
+            <span>MT5 BE: <b id="mt5TicBePrice" style="color:#38bdf8">--</b></span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button type="button" class="btn-submit-fitted buy" style="background:var(--gold); color:#05070a; padding:9px 6px; font-size:10px;" onclick="copyMt5FullTicket()">📋 COPY ALL SIGNAL</button>
+            <button type="button" class="btn-pos-act" style="padding:9px 6px; font-size:10px; border-color:var(--brand); color:#38bdf8;" onclick="logMt5CopilotTrade()">📝 TRACK IN JOURNAL</button>
+          </div>
+        </div>
+
         <!-- Order Execution Pad -->
-        <div class="fitted-order-card">
+        <div class="fitted-order-card" id="deltaOrderPadCard">
           <div class="fitted-pad-header">
             <div class="order-type-toggle">
               <button type="button" class="type-pill active" id="btnOrdTypeMarket" onclick="setOrderExecType('MARKET')">MARKET</button>
@@ -2387,12 +2542,15 @@
 
           <div class="setting-group">
             <label>SELECT ENVIRONMENT TO EDIT / TRADE</label>
-            <div class="delta-env-toggle-wrap">
-              <button type="button" class="env-toggle-btn active demo" id="btnDeltaEnvDemo" onclick="setGlobalDeltaEnv('demo')">
-                🎮 DEMO (PAPER / TESTNET)
+            <div class="env-switch-grid">
+              <button type="button" class="term-env-btn active demo" id="btnDeltaEnvDemo" onclick="setGlobalDeltaEnv('demo')">
+                🎮 DEMO
               </button>
-              <button type="button" class="env-toggle-btn" id="btnDeltaEnvLive" onclick="setGlobalDeltaEnv('live')">
-                ⚡ REAL LIVE (DELTA INDIA)
+              <button type="button" class="term-env-btn" id="btnDeltaEnvLive" onclick="setGlobalDeltaEnv('live')">
+                ⚡ LIVE
+              </button>
+              <button type="button" class="term-env-btn" id="btnDeltaEnvMt5" onclick="setGlobalDeltaEnv('mt5')">
+                📊 MT5
               </button>
             </div>
           </div>
@@ -2424,6 +2582,52 @@
             <button type="button" class="btn-test-ai" onclick="testDeltaConnection()">🔌 TEST &amp; AUTHENTICATE</button>
           </div>
           <div id="testDeltaResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-top:8px; word-break:break-word;"></div>
+        </div>
+
+        <!-- MT5 / MTRADING COPILOT SETTINGS -->
+        <div class="settings-section" id="mt5SettingsSection">
+          <div class="settings-title">
+            <span>MT5 / MTRADING COPILOT CONFIG</span>
+            <span class="dex-tag" style="color:var(--gold)">ZERO-VPS MODE</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="setting-group">
+              <label>MT5 CAPITAL ($)</label>
+              <input type="number" id="cfgMt5Bal" value="1000" step="10" min="10">
+            </div>
+            <div class="setting-group">
+              <label>DEFAULT CHART IN MT5</label>
+              <select id="cfgMt5DefaultChart">
+                <option value="engine" selected>Spot Engine (Signals)</option>
+                <option value="tradingview">TradingView Forex</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="setting-group">
+              <label>MTRADING GOLD SYMBOL</label>
+              <input type="text" id="cfgMt5GoldSym" value="XAUUSD" placeholder="XAUUSD or GOLD">
+            </div>
+            <div class="setting-group">
+              <label>MTRADING BTC SYMBOL</label>
+              <input type="text" id="cfgMt5BtcSym" value="BTCUSD" placeholder="BTCUSD">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="setting-group">
+              <label>GOLD UNIT / 1.0 LOT (OZ)</label>
+              <input type="number" id="cfgMt5GoldMult" value="100" step="1" min="1">
+            </div>
+            <div class="setting-group">
+              <label>BTC UNIT / 1.0 LOT</label>
+              <input type="number" id="cfgMt5BtcMult" value="1" step="0.1" min="0.01">
+            </div>
+          </div>
+
+          <button type="button" class="btn-save-settings" style="background:var(--gold); color:#05070a;" onclick="saveMt5Settings()">SAVE MT5 COPILOT CONFIG</button>
         </div>
 
         <!-- MULTI-AI MODEL CONFIGURATION (ALL PROVIDERS LIVE) -->
@@ -3009,10 +3213,45 @@
       localStorage.setItem('neuro_saved_ai_keys', JSON.stringify(savedAiApiKeys));
     }
 
-    let deltaTradingMode = localStorage.getItem('neuro_delta_mode') === 'live' ? 'live' : 'demo';
+    let deltaTradingMode = ['live', 'mt5'].includes(localStorage.getItem('neuro_delta_mode'))
+      ? localStorage.getItem('neuro_delta_mode')
+      : 'demo';
     let savedDeltaKeys = JSON.parse(localStorage.getItem('neuro_saved_delta_keys') || '{}');
     if (!savedDeltaKeys.demo) savedDeltaKeys.demo = { apiKey: '', apiSecret: '' };
     if (!savedDeltaKeys.live) savedDeltaKeys.live = { apiKey: '', apiSecret: '' };
+
+    let mt5Config = Object.assign({
+      balance: 1000,
+      goldSym: 'XAUUSD',
+      btcSym: 'BTCUSD',
+      goldUnitMult: 100,
+      btcUnitMult: 1,
+      basisOffset: { BTCUSD: 0, XAUTUSD: 0 },
+      defaultChart: 'engine'
+    }, JSON.parse(localStorage.getItem('neuro_mt5_config') || '{}'));
+    if (!mt5Config.basisOffset) mt5Config.basisOffset = { BTCUSD: 0, XAUTUSD: 0 };
+
+    let chartFeedSource = localStorage.getItem('neuro_chart_source') === 'spot' ? 'spot' : 'delta';
+    let chartRenderMode = localStorage.getItem('neuro_chart_render') === 'tradingview' ? 'tradingview' : 'engine';
+    const spotRawMark = { BTCUSD: 0, XAUTUSD: 0 };
+    let lastTvSignature = '';
+
+    function saveMt5Config() {
+      localStorage.setItem('neuro_mt5_config', JSON.stringify(mt5Config));
+    }
+    function getDisplaySymbol(sym = currentAsset) {
+      if (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') {
+        return sym === 'XAUTUSD' ? (mt5Config.goldSym || 'XAUUSD') : (mt5Config.btcSym || 'BTCUSD');
+      }
+      return sym;
+    }
+    function getBasisShift(sym = currentAsset) {
+      return chartFeedSource === 'spot' ? (parseFloat(mt5Config.basisOffset?.[sym]) || 0) : 0;
+    }
+    function shiftCandlesByBasis(candles, shift) {
+      if (!shift) return candles;
+      return candles.map(c => ({ time: c.time, open: c.open + shift, high: c.high + shift, low: c.low + shift, close: c.close + shift }));
+    }
 
     let isAutoTradeGlobalOn = localStorage.getItem('neuro_auto_trade_enabled') === '1';
 
@@ -3356,22 +3595,73 @@
       }
     }
 
+    async function fetchSpotKlines(asset, interval, limit = 288) {
+      const binPair = asset === 'XAUTUSD' ? 'PAXGUSDT' : 'BTCUSDT';
+      const url = `https://data-api.binance.vision/api/v3/klines?symbol=${binPair}&interval=${interval}&limit=${limit}`;
+      const res = await fetch(url);
+      const raw = await res.json();
+      if (!Array.isArray(raw) || !raw.length) throw new Error('Spot feed unavailable');
+      return raw.map(k => ({
+        time: Math.floor(Number(k[0]) / 1000),
+        open: parseFloat(k[1]),
+        high: parseFloat(k[2]),
+        low: parseFloat(k[3]),
+        close: parseFloat(k[4])
+      }));
+    }
+
+    async function fetchSpotTickersBoth() {
+      try {
+        const syms = encodeURIComponent('["BTCUSDT","PAXGUSDT"]');
+        const r = await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${syms}`);
+        const list = await r.json();
+        if (Array.isArray(list)) {
+          list.forEach(t => {
+            const asset = t.symbol === 'BTCUSDT' ? 'BTCUSD' : t.symbol === 'PAXGUSDT' ? 'XAUTUSD' : null;
+            if (!asset) return;
+            const rawMark = parseFloat(t.lastPrice || 0);
+            spotRawMark[asset] = rawMark;
+            const sh = getBasisShift(asset);
+            liveMarketData[asset] = {
+              mark: rawMark + sh,
+              change24: parseFloat(t.priceChangePercent || 0),
+              high24: parseFloat(t.highPrice || rawMark) + sh,
+              low24: parseFloat(t.lowPrice || rawMark) + sh,
+              funding: 0,
+              oiUsd: parseFloat(t.quoteVolume || 0)
+            };
+          });
+        }
+      } catch (e) {}
+      updateTickerLabelsBoth();
+    }
+
     async function fetchHtfRegime(asset = currentAsset, force = false) {
       const cached = htfRegimeCache[asset];
-      if (!force && cached && (Date.now() - cached.fetchedAt) < 300000) return cached;
-      const now = Math.floor(Date.now() / 1000);
-      const start = now - (3600 * 240);
+      if (!force && cached && cached.source === chartFeedSource && (Date.now() - cached.fetchedAt) < 300000) return cached;
       try {
-        const res = await fetch(`https://api.india.delta.exchange/v2/history/candles?symbol=${asset}&resolution=1h&start=${start}&end=${now}`);
-        const json = await res.json();
-        if (json.success && json.result?.length > 10) {
-          const sorted = json.result.map(c => ({ time: Number(c.time), close: parseFloat(c.close) })).sort((a, b) => a.time - b.time);
-          const closed = sorted.length > 2 ? sorted.slice(0, -1) : sorted;
+        let closed = [];
+        if (chartFeedSource === 'spot') {
+          const kl = await fetchSpotKlines(asset, '1h', 220);
+          const sh = getBasisShift(asset);
+          const shifted = shiftCandlesByBasis(kl, sh);
+          closed = shifted.length > 2 ? shifted.slice(0, -1) : shifted;
+        } else {
+          const now = Math.floor(Date.now() / 1000);
+          const start = now - (3600 * 240);
+          const res = await fetch(`https://api.india.delta.exchange/v2/history/candles?symbol=${asset}&resolution=1h&start=${start}&end=${now}`);
+          const json = await res.json();
+          if (json.success && json.result?.length > 10) {
+            const sorted = json.result.map(c => ({ time: Number(c.time), open: parseFloat(c.open), high: parseFloat(c.high), low: parseFloat(c.low), close: parseFloat(c.close) })).sort((a, b) => a.time - b.time);
+            closed = sorted.length > 2 ? sorted.slice(0, -1) : sorted;
+          }
+        }
+        if (closed.length > 5) {
           const emaArr = calculateEMA(closed, Math.min(200, closed.length));
           const ema200 = emaArr.length ? emaArr[emaArr.length - 1].value : closed[closed.length - 1].close;
           const lastClose = closed[closed.length - 1].close;
           const bias = lastClose > ema200 ? 'BULL' : lastClose < ema200 ? 'BEAR' : 'NEUTRAL';
-          htfRegimeCache[asset] = { ema200, close: lastClose, bias, fetchedAt: Date.now() };
+          htfRegimeCache[asset] = { ema200, close: lastClose, bias, source: chartFeedSource, fetchedAt: Date.now() };
           return htfRegimeCache[asset];
         }
       } catch (e) {}
@@ -3387,23 +3677,32 @@
                               currentTf === '1h' ? 3600 * 24 * 7 :
                               currentTf === '4h' ? 3600 * 24 * 30 : 3600 * 24 * 90;
       const start = now - lookbackSeconds;
-      const url = `https://api.india.delta.exchange/v2/history/candles?symbol=${currentAsset}&resolution=${currentTf}&start=${start}&end=${now}`;
 
       try {
-        const [res] = await Promise.all([fetch(url), fetchDeltaTickersBoth()]);
-        const json = await res.json();
+        let sorted = [];
+        if (chartFeedSource === 'spot') {
+          const [rawSpot] = await Promise.all([fetchSpotKlines(currentAsset, currentTf, 288), fetchSpotTickersBoth()]);
+          if (rawSpot.length > 0) spotRawMark[currentAsset] = rawSpot[rawSpot.length - 1].close;
+          sorted = shiftCandlesByBasis(rawSpot, getBasisShift(currentAsset));
+        } else {
+          const url = `https://api.india.delta.exchange/v2/history/candles?symbol=${currentAsset}&resolution=${currentTf}&start=${start}&end=${now}`;
+          const [res] = await Promise.all([fetch(url), fetchDeltaTickersBoth()]);
+          const json = await res.json();
+          if (json.success && json.result && json.result.length > 0) {
+            sorted = json.result.map(c => ({
+              time: Number(c.time),
+              open: parseFloat(c.open),
+              high: parseFloat(c.high),
+              low: parseFloat(c.low),
+              close: parseFloat(c.close)
+            })).sort((a, b) => a.time - b.time);
+          }
+        }
+
         const badgeEl = document.getElementById('hdrFeedBadge');
         const statusEl = document.getElementById('feedStatus');
 
-        if (json.success && json.result && json.result.length > 0) {
-          const sorted = json.result.map(c => ({
-            time: Number(c.time),
-            open: parseFloat(c.open),
-            high: parseFloat(c.high),
-            low: parseFloat(c.low),
-            close: parseFloat(c.close)
-          })).sort((a, b) => a.time - b.time);
-
+        if (sorted.length > 0) {
           currentCandles = sorted;
           candleSeries.setData(sorted);
           const loadOverlay = document.getElementById('chartLoadingOverlay');
@@ -3415,7 +3714,11 @@
           }
 
           if (badgeEl) badgeEl.classList.remove('offline');
-          if (statusEl) statusEl.textContent = wsConnected ? 'WS LIVE' : 'LIVE 3S';
+          if (statusEl) {
+            statusEl.textContent = chartFeedSource === 'spot'
+              ? 'SPOT 3S'
+              : (wsConnected ? 'WS LIVE' : 'LIVE 3S');
+          }
 
           const smaData = calculateSMA(sorted, 20);
           smaSeries.setData(smaData);
@@ -3457,9 +3760,10 @@
 
           updateRunningPositions();
           updateManualPreview();
+          if (deltaTradingMode === 'mt5') renderMt5CopilotPanel();
         }
       } catch (err) {
-        console.warn('Delta candle polling error:', err);
+        console.warn('Candle polling error:', err);
         const badgeEl = document.getElementById('hdrFeedBadge');
         const statusEl = document.getElementById('feedStatus');
         if (badgeEl) badgeEl.classList.add('offline');
@@ -3491,7 +3795,7 @@
         deltaWs.onopen = () => {
           wsConnected = true;
           const statusEl = document.getElementById('feedStatus');
-          if (statusEl) statusEl.textContent = 'WS LIVE';
+          if (statusEl) statusEl.textContent = chartFeedSource === 'spot' ? 'SPOT 3S' : 'WS LIVE';
           deltaWs.send(JSON.stringify({
             type: 'subscribe',
             payload: {
@@ -3508,7 +3812,7 @@
             if (msg.timestamp && Number(msg.timestamp) > 1e14) {
               deltaClockOffsetSec = Math.floor(Number(msg.timestamp) / 1e6) - Math.floor(Date.now() / 1000);
             }
-            if (msg.type === 'v2/ticker' && msg.symbol) {
+            if (msg.type === 'v2/ticker' && msg.symbol && chartFeedSource === 'delta') {
               const p = parseFloat(msg.mark_price || msg.close || msg.spot_price || 0);
               if (p > 0) {
                 liveMarketData[msg.symbol].mark = p;
@@ -3524,7 +3828,7 @@
                   updateRunningPositions();
                 }
               }
-            } else if (msg.type && msg.type.startsWith('candlestick_') && msg.symbol === currentAsset && candleSeries && msg.candle_start_time) {
+            } else if (chartFeedSource === 'delta' && msg.type && msg.type.startsWith('candlestick_') && msg.symbol === currentAsset && candleSeries && msg.candle_start_time) {
               const rawTs = Number(msg.candle_start_time); const tSec = rawTs > 1e14 ? Math.floor(rawTs / 1e6) : rawTs > 1e11 ? Math.floor(rawTs / 1e3) : Math.floor(rawTs);
               const bar = {
                 time: tSec,
@@ -3721,13 +4025,21 @@
     }
 
     async function fetchAdvanceSnapshotForAsset(asset) {
-      const now = Math.floor(Date.now() / 1000);
-      const start = now - 3600 * 24 * 3;
       try {
-        const res = await fetch(`https://api.india.delta.exchange/v2/history/candles?symbol=${asset}&resolution=15m&start=${start}&end=${now}`);
-        const json = await res.json();
-        if (json.success && json.result?.length) {
-          const sorted = json.result.map(c => ({ time: Number(c.time), open: +c.open, high: +c.high, low: +c.low, close: +c.close })).sort((a, b) => a.time - b.time);
+        let sorted = [];
+        if (chartFeedSource === 'spot') {
+          const kl = await fetchSpotKlines(asset, '15m', 240);
+          sorted = shiftCandlesByBasis(kl, getBasisShift(asset));
+        } else {
+          const now = Math.floor(Date.now() / 1000);
+          const start = now - 3600 * 24 * 3;
+          const res = await fetch(`https://api.india.delta.exchange/v2/history/candles?symbol=${asset}&resolution=15m&start=${start}&end=${now}`);
+          const json = await res.json();
+          if (json.success && json.result?.length) {
+            sorted = json.result.map(c => ({ time: Number(c.time), open: +c.open, high: +c.high, low: +c.low, close: +c.close })).sort((a, b) => a.time - b.time);
+          }
+        }
+        if (sorted.length) {
           const closed = getClosedAnalysisCandles(sorted);
           const sma = calculateSMA(closed, 20), ema = calculateEMA(closed, 50);
           const rsi = calculateRSI(closed, 2), atr = calculateATR(closed, 14);
@@ -3987,7 +4299,7 @@
         drEl.textContent = `Fee ${feeGate.costPctOfSl.toFixed(0)}% • ${sessionOk ? '07-20U' : 'Off-Hours'} • ${effDaily.realizedR.toFixed(2)}R`;
       }
 
-      if (isAutoTradeGlobalOn && sessionOk) {
+      if (isAutoTradeGlobalOn && sessionOk && deltaTradingMode !== 'mt5') {
         const threshold = parseInt(prof.conviction, 10) || 85;
         const sigKey = `${currentAsset}_${currentTf}`;
         const alreadyFiredBar = lastAutoSignalCandleMap[sigKey] === last.time;
@@ -4009,6 +4321,7 @@
     // 7. REAL SIGNED DELTA EXCHANGE INDIA API CLIENT (LIVE + TESTNET DEMO)
     // =========================================================================
     function isDeltaSignedApiReady() {
+      if (deltaTradingMode === 'mt5') return false;
       const k = savedDeltaKeys[deltaTradingMode];
       return Boolean(k && k.apiKey && k.apiSecret);
     }
@@ -4237,6 +4550,7 @@
     // 8. EXECUTION DISPATCHER (ROUTING LIVE/TESTNET OR PAPER)
     // =========================================================================
     function getExecRouteLabel() {
+      if (deltaTradingMode === 'mt5') return 'MT5 COPILOT';
       if (deltaTradingMode === 'live') return isDeltaSignedApiReady() ? 'REAL LIVE' : 'LIVE (NO KEY)';
       return isDeltaSignedApiReady() ? 'TESTNET LIVE' : 'PAPER ONLINE';
     }
@@ -4246,11 +4560,18 @@
       const routeEl = document.getElementById('displayExecRoute');
       if (routeEl) {
         routeEl.textContent = lbl;
-        routeEl.style.color = deltaTradingMode === 'live' ? (isDeltaSignedApiReady() ? 'var(--bull)' : 'var(--bear)') : '#38bdf8';
+        routeEl.style.color = deltaTradingMode === 'mt5'
+          ? 'var(--gold)'
+          : deltaTradingMode === 'live'
+            ? (isDeltaSignedApiReady() ? 'var(--bull)' : 'var(--bear)')
+            : '#38bdf8';
       }
       const keyTxt = document.getElementById('termKeyAuthText');
       if (keyTxt) {
-        if (deltaTradingMode === 'live') {
+        if (deltaTradingMode === 'mt5') {
+          keyTxt.textContent = 'MTrading Spot Copilot';
+          keyTxt.style.color = 'var(--gold)';
+        } else if (deltaTradingMode === 'live') {
           keyTxt.textContent = isDeltaSignedApiReady() ? 'Live Key Ready' : 'Live Key Missing!';
           keyTxt.style.color = isDeltaSignedApiReady() ? 'var(--bull)' : 'var(--bear)';
         } else {
@@ -4259,7 +4580,11 @@
         }
       }
       const descEx = document.getElementById('descExec');
-      if (descEx) descEx.textContent = `Route: ${lbl} • Delta India v2`;
+      if (descEx) {
+        descEx.textContent = deltaTradingMode === 'mt5'
+          ? `Route: MT5 Copilot (${getDisplaySymbol(currentAsset)}) • Zero-VPS`
+          : `Route: ${lbl} • Delta India v2`;
+      }
     }
 
     function getAvailableTradingBalance() {
@@ -4384,6 +4709,13 @@
     async function executeMasterTrade() {
       const price = liveMarketData[currentAsset].mark || currentCandles[currentCandles.length - 1]?.close;
       if (!price) return showToast('⚠️ Waiting for live price...');
+      if (deltaTradingMode === 'mt5') {
+        renderMt5CopilotPanel();
+        switchNavTab('trades');
+        triggerSignalFeedback('ready');
+        showToast(`📊 MT5 Signal Ready (${getDisplaySymbol(currentAsset)}) — Tap to Copy & Confirm in MT5!`);
+        return;
+      }
       const verdict = document.getElementById('masterActionText').textContent;
       const isLong = !verdict.includes('SELL');
       const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
@@ -4590,6 +4922,160 @@
     // =========================================================================
     // 9. TRADES UI RENDERERS (REAL DELTA POSITIONS/ORDERS OR PAPER ONLINE)
     // =========================================================================
+    function calcPaperTradePnl(t, mark) {
+      const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
+      if (t.type === 'MT5_COPILOT') {
+        const mult = parseFloat(t.unitMult) || (t.symbol === 'XAUTUSD' ? (mt5Config.goldUnitMult || 100) : (mt5Config.btcUnitMult || 1));
+        return diff * t.lots * mult;
+      }
+      const lev = t.leverage || 5;
+      return (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
+    }
+
+    function computeMt5CopilotPlan(sym = currentAsset) {
+      const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+      const verdict = document.getElementById('masterActionText')?.textContent || 'SYNCING';
+      const isLong = !verdict.includes('SELL');
+      const liveRef = liveMarketData[sym]?.mark || currentCandles[currentCandles.length - 1]?.close || 0;
+      const atr = parseFloat(document.getElementById('valAtr')?.textContent) || (sym === 'BTCUSD' ? 250 : 3);
+      const slDist = computeDefaultSlDist(sym, atr, prof);
+      const tpDist = slDist * (parseFloat(prof.tpRatio) || 2.2);
+      const entry = liveRef;
+      const sl = isLong ? (entry - slDist) : (entry + slDist);
+      const tp = isLong ? (entry + tpDist) : (entry - tpDist);
+      const unitMult = sym === 'XAUTUSD' ? (parseFloat(mt5Config.goldUnitMult) || 100) : (parseFloat(mt5Config.btcUnitMult) || 1);
+      const cap = Math.max(10, parseFloat(mt5Config.balance) || 1000);
+      const riskPct = parseFloat(prof.riskPct) || 1.0;
+      const riskDollars = cap * (riskPct / 100);
+      const rawLot = (slDist > 0 && unitMult > 0) ? (riskDollars / (slDist * unitMult)) : 0.01;
+      const mt5Lot = Math.max(0.01, parseFloat((Math.round(rawLot * 100) / 100).toFixed(2)));
+      const beBuf = sym === 'XAUTUSD' ? 0.35 : 80;
+      const be = isLong ? (entry + beBuf) : (entry - beBuf);
+      const dec = sym === 'XAUTUSD' ? 2 : 1;
+      return {
+        sym,
+        displaySym: getDisplaySymbol(sym),
+        side: isLong ? 'BUY' : 'SELL',
+        verdict,
+        mt5Lot: mt5Lot.toFixed(2),
+        entry: entry > 0 ? entry.toFixed(dec) : '--',
+        sl: entry > 0 ? sl.toFixed(dec) : '--',
+        tp: entry > 0 ? tp.toFixed(dec) : '--',
+        be: entry > 0 ? be.toFixed(dec) : '--',
+        entryNum: entry,
+        slNum: sl,
+        tpNum: tp,
+        unitMult,
+        riskDollars,
+        offset: parseFloat(mt5Config.basisOffset?.[sym]) || 0,
+        dec
+      };
+    }
+
+    function renderMt5CopilotPanel() {
+      const plan = computeMt5CopilotPlan(currentAsset);
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('mt5CalibSymLabel', plan.displaySym);
+      const offSign = plan.offset >= 0 ? '+' : '';
+      setTxt('mt5BasisOffsetDisp', `Basis Offset: ${offSign}$${plan.offset.toFixed(plan.dec)} (${chartFeedSource === 'spot' ? 'Spot Active' : 'Switch to MT5 Spot for Basis'})`);
+      setTxt('mt5TicSym', plan.displaySym);
+      const sideEl = document.getElementById('mt5TicSide');
+      if (sideEl) {
+        sideEl.textContent = `${plan.side} (${plan.verdict})`;
+        sideEl.style.color = plan.side === 'BUY' ? 'var(--bull)' : 'var(--bear)';
+      }
+      setTxt('mt5TicLot', plan.mt5Lot);
+      setTxt('mt5TicEntry', plan.entry);
+      setTxt('mt5TicSl', plan.sl);
+      setTxt('mt5TicTp', plan.tp);
+      setTxt('mt5TicRiskAmt', `$${plan.riskDollars.toFixed(2)}`);
+      setTxt('mt5TicBePrice', plan.be);
+    }
+
+    function calibrateMt5BasisOffset() {
+      const inp = document.getElementById('mt5CalibPriceInput');
+      const targetPx = parseFloat(inp?.value);
+      if (!targetPx || targetPx <= 0) return showToast('⚠️ Enter your current MTrading live price first.');
+      const raw = spotRawMark[currentAsset] || ((liveMarketData[currentAsset]?.mark || 0) - getBasisShift(currentAsset));
+      if (!raw || raw <= 0) return showToast('⚠️ Waiting for live Spot feed to calibrate against.');
+      const dec = currentAsset === 'XAUTUSD' ? 2 : 1;
+      mt5Config.basisOffset[currentAsset] = Number((targetPx - raw).toFixed(dec));
+      saveMt5Config();
+      if (chartFeedSource !== 'spot') {
+        setChartFeedMode('spot', chartRenderMode);
+      } else {
+        fetchHtfRegime(currentAsset, true);
+        fetchDeltaCandles();
+        fetchAdvanceSnapshotForAsset(currentAsset === 'BTCUSD' ? 'XAUTUSD' : 'BTCUSD');
+      }
+      renderMt5CopilotPanel();
+      showToast(`⚡ Aligned ${getDisplaySymbol(currentAsset)} by ${mt5Config.basisOffset[currentAsset] >= 0 ? '+' : ''}$${mt5Config.basisOffset[currentAsset]}`);
+    }
+
+    function resetMt5BasisOffset() {
+      mt5Config.basisOffset[currentAsset] = 0;
+      const inp = document.getElementById('mt5CalibPriceInput');
+      if (inp) inp.value = '';
+      saveMt5Config();
+      if (chartFeedSource === 'spot') {
+        fetchHtfRegime(currentAsset, true);
+        fetchDeltaCandles();
+      }
+      renderMt5CopilotPanel();
+      showToast(`✓ Reset Basis Offset for ${getDisplaySymbol(currentAsset)}`);
+    }
+
+    async function copyTextClip(txt, label = 'Value') {
+      try {
+        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(String(txt));
+        showToast(`📋 Copied ${label}: ${txt}`);
+      } catch (e) {
+        showToast(`📋 ${label}: ${txt}`);
+      }
+    }
+
+    function copyMt5Field(field) {
+      const p = computeMt5CopilotPlan(currentAsset);
+      const map = { symbol: [p.displaySym, 'Symbol'], side: [p.side, 'Side'], lot: [p.mt5Lot, 'MT5 Lot'], entry: [p.entry, 'Entry'], sl: [p.sl, 'Stop Loss'], tp: [p.tp, 'Take Profit'] };
+      const pair = map[field];
+      if (pair) copyTextClip(pair[0], pair[1]);
+    }
+
+    function copyMt5FullTicket() {
+      const p = computeMt5CopilotPlan(currentAsset);
+      const msg = `${p.displaySym} ${p.side} | Lot: ${p.mt5Lot} | Entry: ${p.entry} | SL: ${p.sl} | TP: ${p.tp} (BE: ${p.be})`;
+      copyTextClip(msg, 'MT5 Signal');
+    }
+
+    function logMt5CopilotTrade() {
+      const p = computeMt5CopilotPlan(currentAsset);
+      if (!p.entryNum || p.entryNum <= 0) return showToast('⚠️ Waiting for live price before logging.');
+      runningTrades.unshift({
+        id: 'M5-' + Date.now().toString().slice(-5),
+        symbol: currentAsset,
+        displaySymbol: p.displaySym,
+        side: p.side === 'BUY' ? 'LONG' : 'SHORT',
+        entryPrice: p.entryNum,
+        sl: roundTick(p.slNum, currentAsset),
+        tp: roundTick(p.tpNum, currentAsset),
+        lots: parseFloat(p.mt5Lot),
+        unitMult: p.unitMult,
+        leverage: 1,
+        openTime: new Date().toLocaleTimeString(),
+        type: 'MT5_COPILOT'
+      });
+      saveRunningTrades();
+      updateChartPriceLines();
+      triggerSignalFeedback('trade');
+      switchTradeSubTab('positions');
+      showToast(`📝 Tracked ${p.displaySym} ${p.side} (${p.mt5Lot} lot) in Journal!`);
+    }
+
+    function openMt5AndroidApp() {
+      showToast('📱 Opening MetaTrader 5 Android (switch manually if your device blocks deep-link)...');
+      try { window.location.href = 'intent://#Intent;package=net.metaquotes.metatrader5;end'; } catch (e) {}
+    }
+
     function renderAccountAndTradesUI() {
       const usingDelta = isDeltaSignedApiReady() && liveDeltaWallet.synced;
       const totalPosCount = isDeltaSignedApiReady() ? liveDeltaPositions.length : runningTrades.length;
@@ -4598,6 +5084,11 @@
       document.getElementById('navTradesCount').textContent = totalPosCount;
       document.getElementById('tSubPosCount').textContent = totalPosCount;
       document.getElementById('tSubOrderCount').textContent = totalOrdCount;
+
+      const mt5Card = document.getElementById('mt5CopilotCard');
+      const padCard = document.getElementById('deltaOrderPadCard');
+      if (mt5Card) mt5Card.style.display = deltaTradingMode === 'mt5' ? 'flex' : 'none';
+      if (padCard) padCard.style.display = deltaTradingMode === 'mt5' ? 'none' : '';
 
       if (usingDelta) {
         const w = liveDeltaWallet;
@@ -4624,23 +5115,23 @@
         let totalPnl = 0, usedMargin = 0;
         runningTrades.forEach(t => {
           const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
-          const lev = t.leverage || 5;
-          const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
-          totalPnl += (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
-          usedMargin += (t.lots * t.entryPrice) / lev;
+          totalPnl += calcPaperTradePnl(t, mark);
+          usedMargin += t.type === 'MT5_COPILOT' ? 0 : ((t.lots * t.entryPrice) / (t.leverage || 5));
         });
-        const avail = Math.max(0, paperBalance + totalPnl - usedMargin);
+        const baseCap = deltaTradingMode === 'mt5' ? (parseFloat(mt5Config.balance) || 1000) : paperBalance;
+        const avail = Math.max(0, baseCap + totalPnl - usedMargin);
         const fmt = n => '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        document.getElementById('accBalVal').textContent = fmt(paperBalance);
+        document.getElementById('accBalVal').textContent = fmt(baseCap);
         document.getElementById('accFreeMargin').textContent = fmt(avail);
         document.getElementById('accUsedMargin').textContent = fmt(usedMargin);
-        document.getElementById('paperBalDisplay').textContent = fmt(paperBalance);
-        document.getElementById('termWalletBal').textContent = deltaTradingMode === 'live' ? 'NO KEY' : fmt(paperBalance);
+        document.getElementById('paperBalDisplay').textContent = fmt(baseCap);
+        document.getElementById('termWalletBal').textContent = fmt(baseCap);
         const pnlEl = document.getElementById('accPnlVal');
         pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + fmt(totalPnl);
         pnlEl.style.color = totalPnl >= 0 ? 'var(--bull)' : 'var(--bear)';
       }
 
+      if (deltaTradingMode === 'mt5') renderMt5CopilotPanel();
       renderRunningTrades();
       renderPendingOrders();
     }
@@ -4695,21 +5186,27 @@
       }
 
       if (runningTrades.length === 0) {
-        container.innerHTML = `<div class="empty-state-card">No active paper positions running. Use Order Pad above to open a trade.</div>`;
+        container.innerHTML = deltaTradingMode === 'mt5'
+          ? `<div class="empty-state-card">No tracked MT5 Copilot trades open. Tap "TRACK IN JOURNAL" above after placing in MT5.</div>`
+          : `<div class="empty-state-card">No active paper positions running. Use Order Pad above to open a trade.</div>`;
         return;
       }
       container.innerHTML = runningTrades.map((t, idx) => {
         const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
         const lev = t.leverage || 5;
+        const pnl = calcPaperTradePnl(t, mark);
         const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
-        const pnl = (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
-        const pct = (diff / t.entryPrice) * 100 * lev;
+        const pct = t.type === 'MT5_COPILOT'
+          ? (pnl / Math.max(1, mt5Config.balance || 1000)) * 100
+          : (diff / t.entryPrice) * 100 * lev;
+        const tag = t.type === 'MT5_COPILOT' ? 'MT5' : `${lev}x`;
+        const symLbl = t.displaySymbol || t.symbol;
         return `
           <div class="position-card">
             <div class="pos-card-header">
               <div style="display:flex; align-items:center; gap:5px;">
                 <span class="pos-badge ${t.side === 'LONG' ? 'long' : 'short'}">${t.side}</span>
-                <b>${t.symbol}</b> • ${t.lots} lots • <span class="dex-tag">${lev}x</span>
+                <b>${symLbl}</b> • ${t.lots} lots • <span class="dex-tag">${tag}</span>
               </div>
               <div class="pos-pnl-live" style="color:${pnl >= 0 ? 'var(--bull)' : 'var(--bear)'}">
                 ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)
@@ -4839,12 +5336,17 @@
       const t = runningTrades[idx];
       if (!t) return;
       const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
-      const lev = t.leverage || 5;
-      const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
-      const pnlDollars = (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
-      paperBalance += pnlDollars;
-      localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
-      const riskPerR = Math.max(1, Math.abs(t.entryPrice - (t.sl || t.entryPrice * 0.99)) * t.lots * lev);
+      const pnlDollars = calcPaperTradePnl(t, mark);
+      if (t.type === 'MT5_COPILOT') {
+        mt5Config.balance = Number(((parseFloat(mt5Config.balance) || 1000) + pnlDollars).toFixed(2));
+        saveMt5Config();
+      } else {
+        paperBalance += pnlDollars;
+        localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
+      }
+      const riskPerR = t.type === 'MT5_COPILOT'
+        ? Math.max(1, Math.abs(t.entryPrice - (t.sl || t.entryPrice * 0.99)) * t.lots * (t.unitMult || (t.symbol === 'XAUTUSD' ? 100 : 1)))
+        : Math.max(1, Math.abs(t.entryPrice - (t.sl || t.entryPrice * 0.99)) * t.lots * (t.leverage || 5));
       const tradeR = pnlDollars / riskPerR;
       dailyStats.realizedPnlDollars += pnlDollars;
       dailyStats.realizedR += tradeR;
@@ -4880,12 +5382,15 @@
       const t = runningTrades[idx];
       if (!t) return;
       const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
-      const lev = t.leverage || 5;
       const closeLots = parseFloat((t.lots * fraction).toFixed(4));
-      const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
-      const pnl = (diff / t.entryPrice) * (closeLots * t.entryPrice * lev);
-      paperBalance += pnl;
-      localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
+      const pnl = calcPaperTradePnl({ ...t, lots: closeLots }, mark);
+      if (t.type === 'MT5_COPILOT') {
+        mt5Config.balance = Number(((parseFloat(mt5Config.balance) || 1000) + pnl).toFixed(2));
+        saveMt5Config();
+      } else {
+        paperBalance += pnl;
+        localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
+      }
       t.lots = parseFloat((t.lots - closeLots).toFixed(4));
       if (t.lots <= 0.0005) runningTrades.splice(idx, 1);
       saveRunningTrades();
@@ -5298,27 +5803,131 @@
     }
 
     function onDeltaKeyInput(field, val) {
-      if (!savedDeltaKeys[deltaTradingMode]) savedDeltaKeys[deltaTradingMode] = { apiKey: '', apiSecret: '' };
-      savedDeltaKeys[deltaTradingMode][field] = val.trim();
+      const slot = deltaTradingMode === 'live' ? 'live' : 'demo';
+      if (!savedDeltaKeys[slot]) savedDeltaKeys[slot] = { apiKey: '', apiSecret: '' };
+      savedDeltaKeys[slot][field] = val.trim();
       localStorage.setItem('neuro_saved_delta_keys', JSON.stringify(savedDeltaKeys));
       updateDeltaKeyStatusChips();
       updateExecutionRouteLabels();
     }
 
     function saveDeltaKeysExplicit() {
+      const slot = deltaTradingMode === 'live' ? 'live' : 'demo';
       const key = document.getElementById('cfgDeltaApiKey').value.trim();
       const sec = document.getElementById('cfgDeltaApiSecret').value.trim();
-      savedDeltaKeys[deltaTradingMode] = { apiKey: key, apiSecret: sec };
+      savedDeltaKeys[slot] = { apiKey: key, apiSecret: sec };
       localStorage.setItem('neuro_saved_delta_keys', JSON.stringify(savedDeltaKeys));
       updateDeltaKeyStatusChips();
       updateExecutionRouteLabels();
-      showToast(`💾 Saved ${deltaTradingMode.toUpperCase()} Delta API Keys!`);
+      showToast(`💾 Saved ${slot.toUpperCase()} Delta API Keys!`);
       if (key && sec) testDeltaConnection();
     }
 
-    function setGlobalDeltaEnv(mode) {
-      const nextMode = mode === 'live' ? 'live' : 'demo';
-      if (deltaTradingMode !== nextMode) {
+    function loadMt5SettingsToUI() {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV('cfgMt5Bal', mt5Config.balance || 1000);
+      setV('cfgMt5DefaultChart', mt5Config.defaultChart || 'engine');
+      setV('cfgMt5GoldSym', mt5Config.goldSym || 'XAUUSD');
+      setV('cfgMt5BtcSym', mt5Config.btcSym || 'BTCUSD');
+      setV('cfgMt5GoldMult', mt5Config.goldUnitMult || 100);
+      setV('cfgMt5BtcMult', mt5Config.btcUnitMult || 1);
+    }
+
+    function saveMt5Settings() {
+      mt5Config.balance = Math.max(10, parseFloat(document.getElementById('cfgMt5Bal')?.value) || 1000);
+      mt5Config.defaultChart = document.getElementById('cfgMt5DefaultChart')?.value === 'tradingview' ? 'tradingview' : 'engine';
+      mt5Config.goldSym = (document.getElementById('cfgMt5GoldSym')?.value || 'XAUUSD').trim().toUpperCase();
+      mt5Config.btcSym = (document.getElementById('cfgMt5BtcSym')?.value || 'BTCUSD').trim().toUpperCase();
+      mt5Config.goldUnitMult = Math.max(1, parseFloat(document.getElementById('cfgMt5GoldMult')?.value) || 100);
+      mt5Config.btcUnitMult = Math.max(0.01, parseFloat(document.getElementById('cfgMt5BtcMult')?.value) || 1);
+      saveMt5Config();
+      updateChartSourceUI();
+      renderAccountAndTradesUI();
+      showToast(`✓ Saved MT5 Config ($${mt5Config.balance} • ${mt5Config.goldSym}/${mt5Config.btcSym})`);
+    }
+
+    function renderTradingViewWidget() {
+      const container = document.getElementById('tvChartContainer');
+      if (!container || chartRenderMode !== 'tradingview') return;
+      const tvMap = { BTCUSD: 'COINBASE:BTCUSD', XAUTUSD: 'OANDA:XAUUSD' };
+      const tfMap = { '1m': '1', '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D' };
+      const tvSym = tvMap[currentAsset] || 'OANDA:XAUUSD';
+      const tvInt = tfMap[currentTf] || '15';
+      const sig = `${tvSym}_${tvInt}`;
+      if (sig === lastTvSignature && container.children.length > 0) return;
+      lastTvSignature = sig;
+      const src = `https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(tvSym)}&interval=${tvInt}&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=080a0f&theme=dark&style=1&timezone=Asia%2FKolkata&locale=en`;
+      container.innerHTML = `<iframe src="${src}" style="width:100%;height:100%;border:0;background:#080a0f;" allowtransparency="true" scrolling="no" loading="lazy"></iframe>`;
+    }
+
+    function updateChartSourceUI() {
+      const bd = document.getElementById('btnFeedDelta');
+      const bs = document.getElementById('btnFeedMt5Spot');
+      const bt = document.getElementById('btnFeedTvSpot');
+      if (bd) bd.className = (chartFeedSource === 'delta' && chartRenderMode === 'engine') ? 'chart-src-btn active' : 'chart-src-btn';
+      if (bs) bs.className = (chartFeedSource === 'spot' && chartRenderMode === 'engine') ? 'chart-src-btn active spot' : 'chart-src-btn';
+      if (bt) bt.className = (chartRenderMode === 'tradingview') ? 'chart-src-btn active spot' : 'chart-src-btn';
+
+      const gl = document.getElementById('goldAssetBtnLabel');
+      if (gl) gl.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? `🟡 ${mt5Config.goldSym || 'XAUUSD'}` : '🟡 XAUTUSD';
+      const oa = document.getElementById('overlayAsset');
+      if (oa) oa.textContent = getDisplaySymbol(currentAsset);
+      const ot = document.getElementById('overlayFeedTag');
+      if (ot) {
+        const sh = getBasisShift(currentAsset);
+        ot.textContent = chartRenderMode === 'tradingview'
+          ? 'TV FOREX'
+          : chartFeedSource === 'spot'
+            ? (sh !== 0 ? `SPOT ${sh >= 0 ? '+' : ''}${sh}` : 'MT5 SPOT')
+            : 'DELTA';
+        ot.style.color = chartFeedSource === 'spot' ? 'var(--gold)' : '#38bdf8';
+      }
+
+      const chartEl = document.getElementById('chart');
+      const tvEl = document.getElementById('tvChartContainer');
+      const ovEl = document.getElementById('chartBadgeOverlay');
+      if (chartEl && tvEl) {
+        const showTv = chartRenderMode === 'tradingview';
+        chartEl.style.display = showTv ? 'none' : 'block';
+        if (ovEl) ovEl.style.display = showTv ? 'none' : 'flex';
+        tvEl.style.display = showTv ? 'block' : 'none';
+        if (showTv) {
+          renderTradingViewWidget();
+        } else if (chart && chartEl.clientWidth > 0) {
+          chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight || 255 });
+        }
+      }
+    }
+
+    function setChartFeedMode(source, renderMode = 'engine') {
+      const nextSource = source === 'spot' ? 'spot' : 'delta';
+      const nextRender = renderMode === 'tradingview' ? 'tradingview' : 'engine';
+      const sourceChanged = nextSource !== chartFeedSource;
+      chartFeedSource = nextSource;
+      chartRenderMode = nextRender;
+      localStorage.setItem('neuro_chart_source', chartFeedSource);
+      localStorage.setItem('neuro_chart_render', chartRenderMode);
+
+      if (sourceChanged) isFirstChartLoad = true;
+      updateChartSourceUI();
+      if (sourceChanged) {
+        fetchHtfRegime(currentAsset, true);
+        fetchDeltaCandles();
+        fetchAdvanceSnapshotForAsset(currentAsset === 'BTCUSD' ? 'XAUTUSD' : 'BTCUSD');
+      }
+      if (deltaTradingMode === 'mt5') renderMt5CopilotPanel();
+      showToast(chartRenderMode === 'tradingview'
+        ? `📺 TradingView ${currentAsset === 'XAUTUSD' ? 'OANDA:XAUUSD' : 'COINBASE:BTCUSD'} Active`
+        : chartFeedSource === 'spot'
+          ? '🟡 MT5 Spot Chart Active (Signals & OB on Spot Feed)'
+          : '📊 Delta Exchange Perp Chart Active');
+    }
+
+    function setGlobalDeltaEnv(mode, isStartup = false) {
+      const nextMode = mode === 'live' ? 'live' : mode === 'mt5' ? 'mt5' : 'demo';
+      const prevMode = deltaTradingMode;
+      const modeChanged = prevMode !== nextMode;
+      if (modeChanged) {
         liveDeltaWallet = { balance: 0, available: 0, usedMargin: 0, unrealizedPnl: 0, synced: false, error: '' };
         liveDeltaPositions = [];
         liveDeltaOrders = [];
@@ -5330,48 +5939,74 @@
       // Update Settings toggle buttons
       const bd = document.getElementById('btnDeltaEnvDemo');
       const bl = document.getElementById('btnDeltaEnvLive');
-      if (bd) bd.className = deltaTradingMode === 'demo' ? 'env-toggle-btn active demo' : 'env-toggle-btn';
-      if (bl) bl.className = deltaTradingMode === 'live' ? 'env-toggle-btn active live' : 'env-toggle-btn';
+      const bm = document.getElementById('btnDeltaEnvMt5');
+      if (bd) bd.className = deltaTradingMode === 'demo' ? 'term-env-btn active demo' : 'term-env-btn';
+      if (bl) bl.className = deltaTradingMode === 'live' ? 'term-env-btn active live' : 'term-env-btn';
+      if (bm) bm.className = deltaTradingMode === 'mt5' ? 'term-env-btn active mt5' : 'term-env-btn';
 
       // Update Terminal toggle buttons
       const td = document.getElementById('termEnvDemo');
       const tl = document.getElementById('termEnvLive');
+      const tm = document.getElementById('termEnvMt5');
       if (td) td.className = deltaTradingMode === 'demo' ? 'term-env-btn active demo' : 'term-env-btn';
       if (tl) tl.className = deltaTradingMode === 'live' ? 'term-env-btn active live' : 'term-env-btn';
+      if (tm) tm.className = deltaTradingMode === 'mt5' ? 'term-env-btn active mt5' : 'term-env-btn';
 
-      // Populate exact keys for chosen environment!
+      // Populate exact Delta keys (in MT5 mode keep Demo key preview safely)
+      const keySlot = deltaTradingMode === 'live' ? 'live' : 'demo';
       const kInp = document.getElementById('cfgDeltaApiKey');
       const sInp = document.getElementById('cfgDeltaApiSecret');
-      if (kInp) kInp.value = savedDeltaKeys[deltaTradingMode]?.apiKey || '';
-      if (sInp) sInp.value = savedDeltaKeys[deltaTradingMode]?.apiSecret || '';
+      if (kInp) kInp.value = savedDeltaKeys[keySlot]?.apiKey || '';
+      if (sInp) sInp.value = savedDeltaKeys[keySlot]?.apiSecret || '';
 
       const lk = document.getElementById('lblDeltaKey');
       const ls = document.getElementById('lblDeltaSecret');
       const st = document.getElementById('settingsDeltaModeTag');
-      if (lk) lk.textContent = deltaTradingMode === 'demo' ? 'DELTA DEMO / TESTNET API KEY' : 'DELTA REAL LIVE API KEY (INDIA)';
-      if (ls) ls.textContent = deltaTradingMode === 'demo' ? 'DELTA DEMO / TESTNET API SECRET' : 'DELTA REAL LIVE API SECRET (INDIA)';
-      if (st) st.textContent = deltaTradingMode === 'demo' ? 'MODE: DEMO' : 'MODE: REAL LIVE';
+      if (lk) lk.textContent = deltaTradingMode === 'live' ? 'DELTA REAL LIVE API KEY (INDIA)' : 'DELTA DEMO / TESTNET API KEY';
+      if (ls) ls.textContent = deltaTradingMode === 'live' ? 'DELTA REAL LIVE API SECRET (INDIA)' : 'DELTA DEMO / TESTNET API SECRET';
+      if (st) st.textContent = deltaTradingMode === 'mt5' ? 'MODE: MT5 COPILOT' : deltaTradingMode === 'live' ? 'MODE: REAL LIVE' : 'MODE: DEMO';
 
       // Update header + trades pills
-      const isLive = deltaTradingMode === 'live';
+      const badgeCls = deltaTradingMode === 'mt5' ? 'delta-mode-pill mt5' : deltaTradingMode === 'live' ? 'delta-mode-pill live' : 'delta-mode-pill demo';
+      const badgeTxt = deltaTradingMode === 'mt5' ? 'MT5' : deltaTradingMode === 'live' ? 'REAL LIVE' : 'DEMO';
       const hp = document.getElementById('hdrDeltaModePill'), ht = document.getElementById('hdrDeltaModeText');
-      if (hp) hp.className = isLive ? 'delta-mode-pill live' : 'delta-mode-pill demo';
-      if (ht) ht.textContent = isLive ? 'REAL LIVE' : 'DEMO';
+      if (hp) hp.className = badgeCls;
+      if (ht) ht.textContent = badgeTxt;
       const tp = document.getElementById('tradeTabDeltaModePill'), tt = document.getElementById('tradeDeltaModeText');
-      if (tp) tp.className = isLive ? 'delta-mode-pill live' : 'delta-mode-pill demo';
-      if (tt) tt.textContent = isLive ? 'REAL LIVE' : 'DEMO';
+      if (tp) tp.className = badgeCls;
+      if (tt) tt.textContent = badgeTxt;
 
+      // Auto-switch Chart Source cleanly when changing into or out of MT5 Copilot
+      if (modeChanged && !isStartup) {
+        if (deltaTradingMode === 'mt5') {
+          chartFeedSource = 'spot';
+          chartRenderMode = mt5Config.defaultChart || 'engine';
+        } else if (prevMode === 'mt5') {
+          chartFeedSource = 'delta';
+          chartRenderMode = 'engine';
+        }
+        localStorage.setItem('neuro_chart_source', chartFeedSource);
+        localStorage.setItem('neuro_chart_render', chartRenderMode);
+        isFirstChartLoad = true;
+        fetchHtfRegime(currentAsset, true);
+        fetchDeltaCandles();
+        fetchAdvanceSnapshotForAsset(currentAsset === 'BTCUSD' ? 'XAUTUSD' : 'BTCUSD');
+      }
+
+      updateChartSourceUI();
       updateDeltaKeyStatusChips();
       updateExecutionRouteLabels();
       syncDeltaAccount(false);
     }
 
     function toggleGlobalDeltaMode() {
-      const next = deltaTradingMode === 'live' ? 'demo' : 'live';
+      const next = deltaTradingMode === 'demo' ? 'live' : deltaTradingMode === 'live' ? 'mt5' : 'demo';
       setGlobalDeltaEnv(next);
-      showToast(next === 'live'
-        ? '⚡ Switched to REAL LIVE (Delta India)'
-        : '🎮 Switched to DEMO Mode (Paper / Testnet)');
+      showToast(next === 'mt5'
+        ? '📊 Switched to MT5 COPILOT + Spot Chart'
+        : next === 'live'
+          ? '⚡ Switched to REAL LIVE (Delta India)'
+          : '🎮 Switched to DEMO Mode (Delta Chart)');
     }
 
     async function testDeltaConnection() {
@@ -5702,7 +6337,8 @@
         document.getElementById('tabSettings').classList.add('active');
         document.getElementById('btnNavSettings').classList.add('active');
         loadProfileToUI();
-        setGlobalDeltaEnv(deltaTradingMode);
+        loadMt5SettingsToUI();
+        setGlobalDeltaEnv(deltaTradingMode, true);
         onAiProviderChange(true);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5713,8 +6349,8 @@
       isFirstChartLoad = true;
       document.getElementById('tabBtc').classList.toggle('active', asset === 'BTCUSD');
       document.getElementById('tabGold').classList.toggle('active', asset === 'XAUTUSD');
-      document.getElementById('overlayAsset').textContent = asset;
       document.getElementById('mOrderAsset').value = asset;
+      updateChartSourceUI();
 
       if (candleSeries) {
         candleSeries.applyOptions({
@@ -5725,6 +6361,7 @@
       fetchHtfRegime(asset);
       connectDeltaWebSocket();
       fetchDeltaCandles();
+      if (deltaTradingMode === 'mt5') renderMt5CopilotPanel();
     }
 
     function applyTimeframeSelection(tf, refetch = true) {
@@ -5737,6 +6374,7 @@
       if (btn) btn.classList.add('active');
       const ol = document.getElementById('overlayTf');
       if (ol) ol.textContent = tf.toUpperCase();
+      if (chartRenderMode === 'tradingview') renderTradingViewWidget();
       if (refetch) {
         connectDeltaWebSocket();
         fetchDeltaCandles();
@@ -5800,11 +6438,13 @@
           <div class="telemetry-row"><span>Top Headline:</span><b>${liveNewsState.headline}</b></div>
           <div class="telemetry-row"><span>Funding Rate:</span><b>${document.getElementById('valFunding').textContent}</b></div>`;
       } else {
-        title.textContent = 'EXEC • DELTA INDIA ROUTING';
+        title.textContent = deltaTradingMode === 'mt5' ? 'EXEC • MT5 COPILOT ROUTING' : 'EXEC • DELTA INDIA ROUTING';
         content.innerHTML = `
           <div class="telemetry-row"><span>Environment:</span><b>${deltaTradingMode.toUpperCase()}</b></div>
           <div class="telemetry-row"><span>Route:</span><b>${getExecRouteLabel()}</b></div>
-          <div class="telemetry-row"><span>REST Base:</span><b>${getDeltaRestBase()}</b></div>`;
+          <div class="telemetry-row"><span>Chart Feed:</span><b>${chartFeedSource.toUpperCase()} (${chartRenderMode})</b></div>
+          <div class="telemetry-row"><span>MTrading Basis:</span><b>$${getBasisShift(currentAsset).toFixed(2)}</b></div>
+          <div class="telemetry-row"><span>Endpoint:</span><b>${chartFeedSource === 'spot' ? 'Binance Spot / OANDA TV' : getDeltaRestBase()}</b></div>`;
       }
       modal.classList.add('open');
     }
@@ -5862,12 +6502,14 @@
     // =========================================================================
     (async function bootstrapApp() {
       updateAlertMuteUI();
+      loadMt5SettingsToUI();
       saveDailyStats();
       updateAutoAiUI();
       updateAutoTradeUI(isAutoTradeGlobalOn);
       switchGlobalStrategyProfile(activeProfileKey, true);
       onAiProviderChange(true);
-      setGlobalDeltaEnv(deltaTradingMode);
+      setGlobalDeltaEnv(deltaTradingMode, true);
+      updateChartSourceUI();
 
       const savedSubTab = localStorage.getItem('neuro_trade_subtab');
       if (savedSubTab && ['positions', 'orders', 'history'].includes(savedSubTab)) {
