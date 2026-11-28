@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>NEUROTRADE AI • BTC & GOLD Delta Terminal v1.2</title>
+  <title>NEUROTRADE AI • BTC & GOLD Delta Terminal v1.3</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -1821,7 +1821,7 @@
     <header>
       <div class="brand-group">
         <div class="brand-icon">Δ</div>
-        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.2</span></div>
+        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.3</span></div>
       </div>
       <div class="header-right">
         <div class="delta-mode-pill demo" id="hdrDeltaModePill" onclick="toggleGlobalDeltaMode()" title="Switch Demo / Real Live">
@@ -2255,7 +2255,7 @@
         <div class="mt5-copilot-card" id="mt5CopilotCard">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
             <div>
-              <span style="font-size:11px; font-weight:700; color:var(--gold); font-family:var(--mono);">📊 MT5 / MTRADING COPILOT</span>
+              <span style="font-size:11px; font-weight:700; color:var(--gold); font-family:var(--mono);">📊 MT5 / MTRADING COPILOT <span class="dex-tag" id="mt5BridgeBadge" style="display:none; margin-left:4px;">BRIDGE</span></span>
               <span style="display:block; font-size:8.5px; color:var(--text-muted); font-family:var(--mono);" id="mt5CopilotSub">Zero-VPS Signal &amp; 0.01-Lot Ticket</span>
             </div>
             <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
@@ -2320,6 +2320,7 @@
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button type="button" class="btn-submit-fitted buy" id="btnMt5BridgeExec" style="display:none; grid-column:span 2; padding:9px 6px; font-size:10px; background:var(--bull); color:#05070a;" onclick="executeMt5BridgeOrder()">⚡ SEND ORDER TO ORACLE MT5 EA</button>
             <button type="button" class="btn-submit-fitted buy" style="background:var(--gold); color:#05070a; padding:9px 6px; font-size:10px;" onclick="copyMt5FullTicket()">📋 COPY ALL SIGNAL</button>
             <button type="button" class="btn-pos-act" style="padding:9px 6px; font-size:10px; border-color:var(--brand); color:#38bdf8;" onclick="logMt5CopilotTrade()">📝 TRACK IN JOURNAL</button>
           </div>
@@ -2660,6 +2661,29 @@
             </div>
           </div>
 
+          <div style="border-top:1px solid var(--border); padding-top:8px; margin-top:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <label style="font-size:9.5px; font-weight:700; color:#38bdf8; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                <input type="checkbox" id="cfgMt5BridgeEnabled" style="width:auto; accent-color:#38bdf8;">
+                ORACLE E2.1.Micro LIVE BRIDGE (MT5 EA)
+              </label>
+              <button type="button" class="btn-test-ai" onclick="testMt5BridgeConnection()">Test Bridge</button>
+            </div>
+            <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;">
+              <div class="setting-group" style="min-width:0;">
+                <label>ORACLE BRIDGE URL</label>
+                <input type="url" id="cfgMt5BridgeUrl" placeholder="http://<ORACLE_IP>:8787" style="min-width:0; width:100%;">
+              </div>
+              <div class="setting-group" style="min-width:0;">
+                <label>BRIDGE SECRET</label>
+                <input type="password" id="cfgMt5BridgeSecret" placeholder="Paste setup secret..." style="min-width:0; width:100%;">
+              </div>
+            </div>
+            <div id="testMt5BridgeResult" style="font-family:var(--mono); font-size:9px; color:var(--text-muted); margin-bottom:6px; word-break:break-word;">
+              Optional: Leave unchecked for standalone Zero-VPS Copilot.
+            </div>
+          </div>
+
           <button type="button" class="btn-save-settings" style="background:var(--gold); color:#05070a;" onclick="saveMt5Settings()">SAVE MT5 COPILOT CONFIG</button>
         </div>
 
@@ -2863,7 +2887,7 @@
         <div class="settings-section">
           <div class="settings-title">
             <span>APP UPDATER</span>
-            <span class="dex-tag" id="appVersionTag">v1.2</span>
+            <span class="dex-tag" id="appVersionTag">v1.3</span>
           </div>
           <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-bottom:8px">
             Checks latest Web UI &amp; Android APK release automatically while preserving all API keys, balances, and trade history.
@@ -3357,10 +3381,33 @@
       btcUnitMult: 1,
       basisOffset: { BTCUSD: 0, XAUTUSD: 0 },
       defaultChart: 'engine',
-      tpMode: 'profile'
+      tpMode: 'profile',
+      bridgeEnabled: false,
+      bridgeUrl: '',
+      bridgeSecret: ''
     }, JSON.parse(localStorage.getItem('neuro_mt5_config') || '{}'));
     if (!mt5Config.basisOffset) mt5Config.basisOffset = { BTCUSD: 0, XAUTUSD: 0 };
     if (!['1.8r', 'profile', '3.2r'].includes(mt5Config.tpMode)) mt5Config.tpMode = 'profile';
+    let liveMt5BridgeState = {
+      connected: false,
+      eaOnline: false,
+      eaAgeMs: -1,
+      login: '',
+      server: '',
+      isDemo: true,
+      balance: 0,
+      equity: 0,
+      freeMargin: 0,
+      margin: 0,
+      profit: 0,
+      positions: [],
+      quotes: {},
+      error: '',
+      lastSyncMs: 0
+    };
+    function isMt5BridgeActive() {
+      return deltaTradingMode === 'mt5' && Boolean(mt5Config.bridgeEnabled && mt5Config.bridgeUrl && mt5Config.bridgeSecret);
+    }
 
     let chartFeedSource = localStorage.getItem('neuro_chart_source') === 'spot' ? 'spot' : 'delta';
     let chartRenderMode = localStorage.getItem('neuro_chart_render') === 'tradingview' ? 'tradingview' : 'engine';
@@ -4778,18 +4825,22 @@
         drEl.textContent = `${feeGate.isMt5 ? 'Spread' : 'Fee'} ${feeGate.costPctOfSl.toFixed(0)}% • ${sessionOk ? '07-20U' : 'Off-Hours'} • ${effDaily.realizedR.toFixed(2)}R`;
       }
 
-      if (isAutoTradeGlobalOn && sessionOk && deltaTradingMode !== 'mt5') {
+      const allowAutoInMode = (deltaTradingMode !== 'mt5') || (isMt5BridgeActive() && liveMt5BridgeState.eaOnline);
+      if (isAutoTradeGlobalOn && sessionOk && allowAutoInMode) {
         const threshold = parseInt(prof.conviction, 10) || 85;
         const sigKey = `${currentAsset}_${currentTf}`;
         const alreadyFiredBar = lastAutoSignalCandleMap[sigKey] === last.time;
         if (!alreadyFiredBar && convictionScore >= threshold && masterVerdict !== 'SAFETY HOLD') {
           const usingApi = isDeltaSignedApiReady();
+          const usingBridge = isMt5BridgeActive() && liveMt5BridgeState.eaOnline;
           const demoTrades = runningTrades.filter(t => t && t.type !== 'MT5_COPILOT');
-          const hasPaper = !usingApi && demoTrades.some(t => t.symbol === currentAsset);
+          const bridgeSym = getDisplaySymbol(currentAsset);
+          const hasPaper = !usingApi && !usingBridge && demoTrades.some(t => t.symbol === currentAsset);
           const hasReal = usingApi && liveDeltaPositions.some(p => p.product_symbol === currentAsset);
-          const openCount = usingApi ? liveDeltaPositions.length : demoTrades.length;
+          const hasBridge = usingBridge && (liveMt5BridgeState.positions || []).some(p => String(p.symbol || '').toUpperCase() === bridgeSym.toUpperCase());
+          const openCount = usingBridge ? (liveMt5BridgeState.positions || []).length : usingApi ? liveDeltaPositions.length : demoTrades.length;
           const onCooldown = (Date.now() - (lastAutoOrderAttemptMap[currentAsset] || 0)) < 20000;
-          if (!isAutoOrderInFlight && !onCooldown && !hasPaper && !hasReal && openCount < 3) {
+          if (!isAutoOrderInFlight && !onCooldown && !hasPaper && !hasReal && !hasBridge && openCount < 3) {
             lastAutoSignalCandleMap[sigKey] = last.time;
             autoExecuteTrade(isLong ? 'BUY' : 'SELL', liveRef, slDist, tpDist);
           }
@@ -5039,7 +5090,12 @@
     // 8. EXECUTION DISPATCHER (ROUTING LIVE/TESTNET OR PAPER)
     // =========================================================================
     function getExecRouteLabel() {
-      if (deltaTradingMode === 'mt5') return 'MT5 COPILOT';
+      if (deltaTradingMode === 'mt5') {
+        if (!isMt5BridgeActive()) return 'MT5 COPILOT';
+        return liveMt5BridgeState.eaOnline
+          ? (liveMt5BridgeState.isDemo ? 'MT5 ORACLE DEMO' : 'MT5 ORACLE LIVE')
+          : 'MT5 BRIDGE WAIT';
+      }
       if (deltaTradingMode === 'live') return isDeltaSignedApiReady() ? 'REAL LIVE' : 'LIVE (NO KEY)';
       return isDeltaSignedApiReady() ? 'TESTNET LIVE' : 'PAPER ONLINE';
     }
@@ -5050,7 +5106,7 @@
       if (routeEl) {
         routeEl.textContent = lbl;
         routeEl.style.color = deltaTradingMode === 'mt5'
-          ? 'var(--gold)'
+          ? (isMt5BridgeActive() && liveMt5BridgeState.eaOnline ? 'var(--bull)' : 'var(--gold)')
           : deltaTradingMode === 'live'
             ? (isDeltaSignedApiReady() ? 'var(--bull)' : 'var(--bear)')
             : '#38bdf8';
@@ -5058,8 +5114,15 @@
       const keyTxt = document.getElementById('termKeyAuthText');
       if (keyTxt) {
         if (deltaTradingMode === 'mt5') {
-          keyTxt.textContent = 'MTrading Spot Copilot';
-          keyTxt.style.color = 'var(--gold)';
+          if (isMt5BridgeActive()) {
+            keyTxt.textContent = liveMt5BridgeState.eaOnline
+              ? `MT5 EA #${liveMt5BridgeState.login || 'Connected'}`
+              : 'Oracle Bridge Wait EA';
+            keyTxt.style.color = liveMt5BridgeState.eaOnline ? 'var(--bull)' : 'var(--gold)';
+          } else {
+            keyTxt.textContent = 'MTrading Spot Copilot';
+            keyTxt.style.color = 'var(--gold)';
+          }
         } else if (deltaTradingMode === 'live') {
           keyTxt.textContent = isDeltaSignedApiReady() ? 'Live Key Ready' : 'Live Key Missing!';
           keyTxt.style.color = isDeltaSignedApiReady() ? 'var(--bull)' : 'var(--bear)';
@@ -5155,7 +5218,199 @@
       if (typeof fn === 'function') await fn();
     }
 
+    async function mt5BridgeRequest(path, method = 'GET', bodyObj = null, overrideUrl = null, overrideSecret = null) {
+      const base = String(overrideUrl !== null ? overrideUrl : mt5Config.bridgeUrl || '').trim().replace(/\/+$/, '');
+      const secret = String(overrideSecret !== null ? overrideSecret : mt5Config.bridgeSecret || '').trim();
+      if (!base || !secret) throw new Error('Set Oracle Bridge URL & Secret in Settings first');
+      const fullUrl = base + path;
+      const headers = { 'Authorization': 'Bearer ' + secret, 'Content-Type': 'application/json' };
+      const bodyStr = bodyObj ? JSON.stringify(bodyObj) : '';
+      if (window.AndroidHttpBridge && typeof window.AndroidHttpBridge.request === 'function' && fullUrl.startsWith('http') && !fullUrl.includes('127.0.0.1')) {
+        const raw = window.AndroidHttpBridge.request(fullUrl, method, JSON.stringify(headers), bodyStr);
+        const resObj = JSON.parse(raw || '{}');
+        if (resObj.error) throw new Error(resObj.error);
+        const data = JSON.parse(resObj.body || '{}');
+        if (resObj.status >= 400 || data.ok === false) throw new Error(data.error || `HTTP ${resObj.status}`);
+        return data;
+      }
+      const r = await fetch(fullUrl, {
+        method,
+        headers,
+        body: method === 'GET' ? undefined : bodyStr,
+        cache: 'no-store'
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || data.ok === false) throw new Error(data.error || `Bridge HTTP ${r.status}`);
+      return data;
+    }
+
+    async function syncMt5BridgeState(showFeedback = false) {
+      if (!isMt5BridgeActive()) {
+        liveMt5BridgeState.connected = false;
+        liveMt5BridgeState.eaOnline = false;
+        return false;
+      }
+      try {
+        const res = await mt5BridgeRequest('/api/state', 'GET');
+        const ea = res.ea || {};
+        liveMt5BridgeState = {
+          connected: true,
+          eaOnline: Boolean(res.eaOnline),
+          eaAgeMs: Number(res.eaAgeMs ?? -1),
+          login: String(ea.login || ''),
+          server: String(ea.server || ''),
+          isDemo: ea.isDemo !== undefined ? Boolean(ea.isDemo) : true,
+          balance: Number(ea.balance || 0),
+          equity: Number(ea.equity || 0),
+          freeMargin: Number(ea.freeMargin || 0),
+          margin: Number(ea.margin || 0),
+          profit: Number(ea.profit || 0),
+          positions: Array.isArray(ea.positions) ? ea.positions : [],
+          quotes: ea.quotes || {},
+          error: '',
+          lastSyncMs: Date.now()
+        };
+        if (liveMt5BridgeState.eaOnline) {
+          if (liveMt5BridgeState.balance > 0) mt5Config.balance = Number(liveMt5BridgeState.balance.toFixed(2));
+          const qG = liveMt5BridgeState.quotes[mt5Config.goldSym || 'XAUUSD'];
+          const qB = liveMt5BridgeState.quotes[mt5Config.btcSym || 'BTCUSD'];
+          if (qG && Number(qG.bid) > 0) liveMarketData['XAUTUSD'].mark = Number(qG.bid);
+          if (qB && Number(qB.bid) > 0) liveMarketData['BTCUSD'].mark = Number(qB.bid);
+          updateTickerLabelsBoth();
+          renderTickerPriceFromPrice(liveMarketData[currentAsset].mark);
+        }
+        updateExecutionRouteLabels();
+        renderAccountAndTradesUI();
+        if (showFeedback) {
+          showToast(liveMt5BridgeState.eaOnline
+            ? `✅ MT5 EA Online (${liveMt5BridgeState.server || 'MTrading'} • $${liveMt5BridgeState.balance.toFixed(2)})`
+            : '⚠️ Oracle Relay online, waiting for MT5 EA heartbeat...');
+        }
+        return true;
+      } catch (err) {
+        liveMt5BridgeState.connected = false;
+        liveMt5BridgeState.eaOnline = false;
+        liveMt5BridgeState.error = err.message;
+        updateExecutionRouteLabels();
+        renderAccountAndTradesUI();
+        if (showFeedback) showToast(`❌ Oracle Bridge Error: ${err.message}`);
+        return false;
+      }
+    }
+
+    async function testMt5BridgeConnection() {
+      const resEl = document.getElementById('testMt5BridgeResult');
+      const u = String(document.getElementById('cfgMt5BridgeUrl')?.value || '').trim().replace(/\/+$/, '');
+      const s = String(document.getElementById('cfgMt5BridgeSecret')?.value || '').trim();
+      if (!u || !s) {
+        if (resEl) { resEl.textContent = '⚠️ Enter both Oracle Bridge URL and Secret first.'; resEl.style.color = '#f59e0b'; }
+        return false;
+      }
+      if (resEl) { resEl.textContent = '⏳ Connecting to Oracle E2.1.Micro Relay...'; resEl.style.color = 'var(--text-muted)'; }
+      try {
+        const res = await mt5BridgeRequest('/api/state', 'GET', null, u, s);
+        const ea = res.ea || {};
+        if (resEl) {
+          resEl.textContent = res.eaOnline
+            ? `✅ Relay & MT5 EA Online (${ea.isDemo ? 'DEMO' : 'LIVE'} • Acc #${ea.login || '--'} • $${Number(ea.balance || 0).toFixed(2)})`
+            : `🟡 Relay Connected! Waiting for NeuroTradeBridge.mq5 inside Wine MT5.`;
+          resEl.style.color = res.eaOnline ? 'var(--bull)' : '#f59e0b';
+        }
+        return true;
+      } catch (err) {
+        if (resEl) { resEl.textContent = `❌ ${err.message}`; resEl.style.color = 'var(--bear)'; }
+        return false;
+      }
+    }
+
+    async function executeMt5BridgeOrder(customPlan = null) {
+      if (!isMt5BridgeActive()) return showToast('⚠️ Enable Oracle MT5 Live Bridge in Settings first.');
+      if (!liveMt5BridgeState.eaOnline) return showToast('⚠️ MT5 EA not polling yet — check NeuroTradeBridge.mq5 on Oracle.');
+      if (currentAsset === 'XAUTUSD' && isForexGoldWeekendClosed()) {
+        return showToast('⏸️ MTrading XAUUSD is closed for the weekend.');
+      }
+      const p = customPlan || computeMt5CopilotPlan(currentAsset);
+      if (p.isHold) return showToast(`🛡️ Blocked: Consensus is ${p.verdict}. Wait for BUY/SELL confirmation.`);
+      const sendFn = async () => {
+        try {
+          showToast(`⏳ Sending ${p.displaySym} ${p.side} (${p.mt5Lot} lot) to Oracle MT5 EA...`);
+          const res = await mt5BridgeRequest('/api/command', 'POST', {
+            action: p.side,
+            symbol: p.displaySym,
+            volume: parseFloat(p.mt5Lot),
+            sl: roundTick(p.slNum, currentAsset),
+            tp: roundTick(p.tpNum, currentAsset),
+            comment: 'NeuroTrade'
+          });
+          triggerSignalFeedback('trade');
+          showToast(`✅ Queued #${res.cmd?.cmdId?.slice(-6) || 'MT5'} for ${p.displaySym} ${p.side}`);
+          setTimeout(() => syncMt5BridgeState(false), 1200);
+          switchNavTab('trades');
+        } catch (err) {
+          showToast(`❌ MT5 Bridge Reject: ${err.message}`);
+        }
+      };
+      if (!liveMt5BridgeState.isDemo) {
+        openActionConfirmModal({
+          title: '⚡ CONFIRM MT5 LIVE BRIDGE ORDER',
+          subtitle: 'Executing on <b style="color:var(--bear)">MTrading REAL account</b> via Oracle MT5 EA:',
+          confirmLabel: 'SEND LIVE MT5 ORDER',
+          confirmClass: p.side === 'BUY' ? 'buy' : 'sell',
+          cells: [
+            { label: 'SYMBOL', value: p.displaySym },
+            { label: 'SIDE / LOT', value: `${p.side} ${p.mt5Lot}`, color: p.side === 'BUY' ? 'var(--bull)' : 'var(--bear)' },
+            { label: 'STOP LOSS', value: p.sl, color: 'var(--bear)' },
+            { label: 'TAKE PROFIT', value: p.tp, color: 'var(--bull)' }
+          ],
+          onConfirm: sendFn
+        });
+        return;
+      }
+      await sendFn();
+    }
+
+    async function mt5BridgePositionAction(action, ticket, fractionOrParams = null) {
+      if (!isMt5BridgeActive()) return;
+      const pos = (liveMt5BridgeState.positions || []).find(p => Number(p.ticket) === Number(ticket));
+      const payload = { action, ticket: Number(ticket) };
+      if (action === 'PARTIAL_CLOSE' && pos) {
+        payload.volume = Math.max(0.01, Number((Number(pos.lots) * Number(fractionOrParams || 0.5)).toFixed(2)));
+      } else if (action === 'MODIFY_SLTP' && pos) {
+        const sym = String(pos.symbol || '').toUpperCase().includes('BTC') ? 'BTCUSD' : 'XAUTUSD';
+        const bePx = computeFeeCoveredBe(sym, Number(pos.entryPrice), pos.side, true);
+        payload.sl = bePx;
+        payload.tp = Number(pos.tp || 0);
+      }
+      try {
+        await mt5BridgeRequest('/api/command', 'POST', payload);
+        showToast(`✅ Sent ${action} for MT5 ticket #${ticket}`);
+        setTimeout(() => syncMt5BridgeState(false), 1100);
+      } catch (err) {
+        showToast(`❌ MT5 Action Failed: ${err.message}`);
+      }
+    }
+
     async function panicCloseAllPositions() {
+      if (isMt5BridgeActive()) {
+        if (!liveMt5BridgeState.eaOnline) return showToast('ℹ️ MT5 EA offline.');
+        if (!(liveMt5BridgeState.positions || []).length) return showToast('ℹ️ No open MT5 EA positions.');
+        openActionConfirmModal({
+          title: '🚨 CLOSE ALL MT5 EA POSITIONS',
+          subtitle: `Close all <b style="color:var(--bear)">${liveMt5BridgeState.positions.length} open MT5 ticket(s)</b> via Oracle MT5 Bridge?`,
+          confirmLabel: 'CLOSE ALL MT5',
+          confirmClass: 'sell',
+          cells: [
+            { label: 'ROUTE', value: liveMt5BridgeState.isDemo ? 'ORACLE DEMO' : 'ORACLE LIVE', color: 'var(--gold)' },
+            { label: 'POSITIONS', value: `${liveMt5BridgeState.positions.length} Open` }
+          ],
+          onConfirm: async () => {
+            await mt5BridgeRequest('/api/command', 'POST', { action: 'CLOSE_ALL' });
+            showToast('🚨 Sent CLOSE_ALL to Oracle MT5 EA!');
+            setTimeout(() => syncMt5BridgeState(false), 1200);
+          }
+        });
+        return;
+      }
       if (deltaTradingMode === 'live' || isDeltaSignedApiReady()) {
         if (!isDeltaSignedApiReady()) return showToast('ℹ️ No live Delta positions configured.');
         if (liveDeltaPositions.length === 0) return showToast('ℹ️ No open Delta positions to close.');
@@ -5204,6 +5459,10 @@
       const price = liveMarketData[currentAsset].mark || currentCandles[currentCandles.length - 1]?.close;
       if (!price) return showToast('⚠️ Waiting for live price...');
       if (deltaTradingMode === 'mt5') {
+        if (isMt5BridgeActive()) {
+          await executeMt5BridgeOrder();
+          return;
+        }
         renderMt5CopilotPanel();
         switchNavTab('trades');
         if (currentAsset === 'XAUTUSD' && isForexGoldWeekendClosed()) {
@@ -5308,6 +5567,22 @@
 
         const sl = isLong ? price - slDist : price + slDist;
         const tp = isLong ? price + tpDist : price - tpDist;
+
+        if (isMt5BridgeActive() && liveMt5BridgeState.eaOnline) {
+          const plan = computeMt5CopilotPlan(currentAsset);
+          await mt5BridgeRequest('/api/command', 'POST', {
+            action: side,
+            symbol: getDisplaySymbol(currentAsset),
+            volume: parseFloat(plan.mt5Lot),
+            sl: roundTick(sl, currentAsset),
+            tp: roundTick(tp, currentAsset),
+            comment: 'NeuroAuto'
+          });
+          triggerSignalFeedback('trade');
+          showToast(`🤖 Auto-Executed MT5 EA ${side}: ${getDisplaySymbol(currentAsset)} (${plan.mt5Lot} lot)`);
+          setTimeout(() => syncMt5BridgeState(false), 1200);
+          return;
+        }
 
         if (isDeltaSignedApiReady()) {
           await placeDeltaRealOrder({ symbol: currentAsset, side: isLong ? 'buy' : 'sell', orderType: 'MARKET', lots, leverage: lev, slPrice: sl, tpPrice: tp });
@@ -5656,8 +5931,11 @@
 
     function renderAccountAndTradesUI() {
       const usingDelta = isDeltaSignedApiReady() && liveDeltaWallet.synced;
+      const usingBridge = isMt5BridgeActive();
       const modePaperTrades = runningTrades.filter(isTradeVisibleInCurrentMode);
-      const totalPosCount = isDeltaSignedApiReady() ? liveDeltaPositions.length : modePaperTrades.length;
+      const totalPosCount = usingBridge
+        ? (liveMt5BridgeState.positions || []).length
+        : isDeltaSignedApiReady() ? liveDeltaPositions.length : modePaperTrades.length;
       const totalOrdCount = isDeltaSignedApiReady() ? liveDeltaOrders.length : (deltaTradingMode === 'mt5' ? 0 : pendingLimitOrders.length);
 
       document.getElementById('navTradesCount').textContent = totalPosCount;
@@ -5666,10 +5944,37 @@
 
       const mt5Card = document.getElementById('mt5CopilotCard');
       const padCard = document.getElementById('deltaOrderPadCard');
+      const mt5Badge = document.getElementById('mt5BridgeBadge');
+      const mt5ExecBtn = document.getElementById('btnMt5BridgeExec');
+      const mt5Sub = document.getElementById('mt5CopilotSub');
       if (mt5Card) mt5Card.style.display = deltaTradingMode === 'mt5' ? 'flex' : 'none';
       if (padCard) padCard.style.display = deltaTradingMode === 'mt5' ? 'none' : '';
+      if (mt5Badge) {
+        mt5Badge.style.display = usingBridge ? 'inline-block' : 'none';
+        mt5Badge.textContent = liveMt5BridgeState.eaOnline ? (liveMt5BridgeState.isDemo ? 'EA DEMO' : 'EA LIVE') : 'EA WAIT';
+        mt5Badge.style.color = liveMt5BridgeState.eaOnline ? 'var(--bull)' : '#f59e0b';
+      }
+      if (mt5Sub) {
+        mt5Sub.textContent = usingBridge
+          ? (liveMt5BridgeState.eaOnline ? `Oracle E2.1.Micro Connected • Acc #${liveMt5BridgeState.login || 'MT5'}` : 'Oracle Bridge Enabled — Waiting for MT5 EA')
+          : 'Zero-VPS Signal & 0.01-Lot Ticket';
+      }
+      if (mt5ExecBtn) mt5ExecBtn.style.display = usingBridge ? 'block' : 'none';
 
-      if (usingDelta) {
+      if (usingBridge) {
+        const b = liveMt5BridgeState;
+        const fmt = n => '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const bal = b.eaOnline ? b.balance : (parseFloat(mt5Config.balance) || 1000);
+        document.getElementById('accBalVal').textContent = fmt(bal);
+        document.getElementById('accFreeMargin').textContent = b.eaOnline ? fmt(b.freeMargin) : '--';
+        document.getElementById('accUsedMargin').textContent = b.eaOnline ? fmt(b.margin) : '--';
+        document.getElementById('paperBalDisplay').textContent = fmt(bal);
+        document.getElementById('termWalletBal').textContent = b.eaOnline ? fmt(b.equity || bal) : fmt(bal);
+        const pnlEl = document.getElementById('accPnlVal');
+        const pnl = b.eaOnline ? b.profit : 0;
+        pnlEl.textContent = (pnl >= 0 ? '+' : '') + fmt(pnl);
+        pnlEl.style.color = pnl >= 0 ? 'var(--bull)' : 'var(--bear)';
+      } else if (usingDelta) {
         const w = liveDeltaWallet;
         const fmt = n => '$' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         document.getElementById('accBalVal').textContent = fmt(w.balance);
@@ -5722,6 +6027,46 @@
 
     function renderRunningTrades() {
       const container = document.getElementById('runningPositionsList');
+      if (isMt5BridgeActive()) {
+        if (!liveMt5BridgeState.eaOnline) {
+          container.innerHTML = `<div class="empty-state-card">${liveMt5BridgeState.error ? '⚠️ ' + liveMt5BridgeState.error : 'Oracle Relay ready — waiting for NeuroTradeBridge.mq5 inside MTrading MT5.'}</div>`;
+          return;
+        }
+        const liveMt5Pos = liveMt5BridgeState.positions || [];
+        if (liveMt5Pos.length === 0) {
+          container.innerHTML = `<div class="empty-state-card">Connected to MT5 EA (#${liveMt5BridgeState.login || 'MTrading'} • ${liveMt5BridgeState.isDemo ? 'DEMO' : 'LIVE'}). No open positions.</div>`;
+          return;
+        }
+        container.innerHTML = liveMt5Pos.map(p => {
+          const isLong = p.side === 'LONG';
+          const assetKey = String(p.symbol || '').toUpperCase().includes('BTC') ? 'BTCUSD' : 'XAUTUSD';
+          const pnl = Number(p.profit || 0);
+          return `
+            <div class="position-card">
+              <div class="pos-card-header">
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <span class="pos-badge ${isLong ? 'long' : 'short'}">${p.side}</span>
+                  <b>${p.symbol}</b> • ${Number(p.lots).toFixed(2)} lots • <span class="dex-tag">#${p.ticket}</span>
+                </div>
+                <div class="pos-pnl-live" style="color:${pnl >= 0 ? 'var(--bull)' : 'var(--bear)'}">
+                  ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}
+                </div>
+              </div>
+              <div class="pos-info-grid">
+                <div>Entry: <b>${fmtPrice(p.entryPrice, assetKey)}</b></div>
+                <div>Mark: <b>${fmtPrice(p.currentPrice, assetKey)}</b></div>
+                <div>SL / TP: <b>${p.sl > 0 ? fmtPrice(p.sl, assetKey) : '--'} / ${p.tp > 0 ? fmtPrice(p.tp, assetKey) : '--'}</b></div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:4px;">
+                <button type="button" class="btn-pos-act" onclick="mt5BridgePositionAction('MODIFY_SLTP', ${Number(p.ticket)})">🛡️ BE</button>
+                <button type="button" class="btn-pos-act" onclick="mt5BridgePositionAction('PARTIAL_CLOSE', ${Number(p.ticket)}, 0.25)">✂️ 25%</button>
+                <button type="button" class="btn-pos-act" onclick="mt5BridgePositionAction('PARTIAL_CLOSE', ${Number(p.ticket)}, 0.5)">✂️ 50%</button>
+                <button type="button" class="btn-pos-act close-all" onclick="mt5BridgePositionAction('CLOSE', ${Number(p.ticket)})">✕ CLOSE</button>
+              </div>
+            </div>`;
+        }).join('');
+        return;
+      }
       if (deltaTradingMode === 'live' || isDeltaSignedApiReady()) {
         if (!isDeltaSignedApiReady()) {
           container.innerHTML = `<div class="empty-state-card">Real Live Mode: Add your Delta India API Key &amp; Secret in Settings to view live positions.</div>`;
@@ -6477,14 +6822,33 @@
     }
 
     function toggleAutoTradeGlobal() {
-      if (deltaTradingMode === 'mt5') {
+      if (deltaTradingMode === 'mt5' && !isMt5BridgeActive()) {
         isAutoTradeGlobalOn = false;
         localStorage.setItem('neuro_auto_trade_enabled', '0');
         updateAutoTradeUI(false);
-        showToast('ℹ️ Auto-Trade Bot is locked in MT5 Copilot mode — copy signals manually into MetaTrader 5.');
+        showToast('ℹ️ Auto-Trade Bot is locked in standalone MT5 Copilot — connect Oracle MT5 Bridge in Settings or copy signals manually.');
         return;
       }
       const next = !isAutoTradeGlobalOn;
+      if (next && deltaTradingMode === 'mt5' && isMt5BridgeActive() && !liveMt5BridgeState.isDemo) {
+        openActionConfirmModal({
+          title: '⚡ MT5 ORACLE LIVE AUTO-TRADE',
+          subtitle: 'Enabling auto-execution on <b style="color:var(--bear)">MTrading REAL MT5 account</b> via Oracle Bridge:',
+          confirmLabel: 'ENABLE MT5 AUTO',
+          confirmClass: 'buy',
+          cells: [
+            { label: 'ACCOUNT', value: `#${liveMt5BridgeState.login || 'MT5'}`, color: 'var(--bear)' },
+            { label: 'BRIDGE', value: 'Oracle E2.1.Micro' }
+          ],
+          onConfirm: () => {
+            isAutoTradeGlobalOn = true;
+            localStorage.setItem('neuro_auto_trade_enabled', '1');
+            updateAutoTradeUI(true);
+            showToast('🟢 MT5 ORACLE AUTO-TRADE ON');
+          }
+        });
+        return;
+      }
       if (next && deltaTradingMode === 'live') {
         openActionConfirmModal({
           title: '⚡ REAL LIVE AUTO-TRADE WARNING',
@@ -6520,6 +6884,17 @@
       const tt = document.getElementById('autoToggleText');
       const dm = document.getElementById('displayTradeMode');
       if (deltaTradingMode === 'mt5') {
+        if (isMt5BridgeActive()) {
+          if (hp) hp.className = isOn ? 'auto-trade-header-pill on' : 'auto-trade-header-pill';
+          if (ht) ht.textContent = isOn ? 'MT5 AUTO' : 'BRIDGE';
+          if (bt) bt.className = isOn ? 'btn-auto-toggle on' : 'btn-auto-toggle';
+          if (tt) tt.textContent = isOn ? 'MT5 AUTO: ON' : 'MT5 AUTO: OFF';
+          if (dm) {
+            dm.textContent = isOn ? 'MT5 Auto' : 'MT5 Bridge';
+            dm.style.color = isOn ? 'var(--bull)' : 'var(--gold)';
+          }
+          return;
+        }
         if (hp) hp.className = 'auto-trade-header-pill';
         if (ht) ht.textContent = 'COPILOT';
         if (bt) bt.className = 'btn-auto-toggle';
@@ -6591,6 +6966,10 @@
       setV('cfgMt5BtcSym', mt5Config.btcSym || 'BTCUSD');
       setV('cfgMt5GoldMult', mt5Config.goldUnitMult || 100);
       setV('cfgMt5BtcMult', mt5Config.btcUnitMult || 1);
+      const be = document.getElementById('cfgMt5BridgeEnabled');
+      if (be) be.checked = Boolean(mt5Config.bridgeEnabled);
+      setV('cfgMt5BridgeUrl', mt5Config.bridgeUrl || '');
+      setV('cfgMt5BridgeSecret', mt5Config.bridgeSecret || '');
     }
 
     function saveMt5Settings() {
@@ -6600,12 +6979,18 @@
       mt5Config.btcSym = (document.getElementById('cfgMt5BtcSym')?.value || 'BTCUSD').trim().toUpperCase();
       mt5Config.goldUnitMult = Math.max(1, parseFloat(document.getElementById('cfgMt5GoldMult')?.value) || 100);
       mt5Config.btcUnitMult = Math.max(0.01, parseFloat(document.getElementById('cfgMt5BtcMult')?.value) || 1);
+      mt5Config.bridgeEnabled = Boolean(document.getElementById('cfgMt5BridgeEnabled')?.checked);
+      mt5Config.bridgeUrl = String(document.getElementById('cfgMt5BridgeUrl')?.value || '').trim().replace(/\/+$/, '');
+      mt5Config.bridgeSecret = String(document.getElementById('cfgMt5BridgeSecret')?.value || '').trim();
       saveMt5Config();
       if (deltaTradingMode === 'mt5' && mt5Config.defaultChart !== chartRenderMode) {
         setChartFeedMode('spot', mt5Config.defaultChart);
       } else {
         updateChartSourceUI();
       }
+      updateAutoTradeUI(isAutoTradeGlobalOn);
+      updateExecutionRouteLabels();
+      if (isMt5BridgeActive()) syncMt5BridgeState(false);
       renderAccountAndTradesUI();
       showToast(`✓ Saved MT5 Config ($${mt5Config.balance} • ${mt5Config.goldSym}/${mt5Config.btcSym})`);
     }
@@ -7286,14 +7671,14 @@
       toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
     }
 
-    const WEB_UI_VERSION = '1.2';
+    const WEB_UI_VERSION = '1.3';
     let latestApkMeta = {
-      versionCode: 3,
-      versionName: '1.2',
-      tag: 'v1.2',
-      apkName: 'NEUROTRADE_v1.2.apk',
-      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.2.apk',
-      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.2/NEUROTRADE_v1.2.apk',
+      versionCode: 4,
+      versionName: '1.3',
+      tag: 'v1.3',
+      apkName: 'NEUROTRADE_v1.3.apk',
+      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.3.apk',
+      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.3/NEUROTRADE_v1.3.apk',
       notes: ''
     };
 
@@ -7555,7 +7940,8 @@
         : { demo: { apiKey: '', apiSecret: '' }, live: { apiKey: '', apiSecret: '' } };
       mt5Config = Object.assign({
         balance: 1000, goldSym: 'XAUUSD', btcSym: 'BTCUSD', goldUnitMult: 100, btcUnitMult: 1,
-        basisOffset: { BTCUSD: 0, XAUTUSD: 0 }, defaultChart: 'engine', tpMode: 'profile'
+        basisOffset: { BTCUSD: 0, XAUTUSD: 0 }, defaultChart: 'engine', tpMode: 'profile',
+        bridgeEnabled: false, bridgeUrl: '', bridgeSecret: ''
       }, parseJ(map.neuro_mt5_config, {}));
       if (!mt5Config.basisOffset) mt5Config.basisOffset = { BTCUSD: 0, XAUTUSD: 0 };
       if (!['1.8r', 'profile', '3.2r'].includes(mt5Config.tpMode)) mt5Config.tpMode = 'profile';
@@ -7657,7 +8043,9 @@
         fetchAdvanceSnapshotForAsset(bgAsset);
       }, 20000);
       setInterval(() => { if (isDeltaSignedApiReady()) syncDeltaAccount(false); }, 10000);
+      setInterval(() => { if (isMt5BridgeActive()) syncMt5BridgeState(false); }, 2000);
       setInterval(() => fetchLiveMarketNews(false), 120000);
+      if (isMt5BridgeActive()) syncMt5BridgeState(false);
     })();
   </script>
 </body>

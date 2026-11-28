@@ -1,0 +1,311 @@
+//+------------------------------------------------------------------+
+//|                                            NeuroTradeBridge.mq5  |
+//|     Localhost HTTP Bridge EA for Oracle E2.1.Micro + NEUROTRADE  |
+//+------------------------------------------------------------------+
+#property copyright "NEUROTRADE"
+#property version   "1.30"
+#property strict
+
+#include <Trade\Trade.mqh>
+
+input string InpRelayUrl          = "http://127.0.0.1:8787";
+input string InpBridgeSecret      = "";
+input int    InpPollMs            = 1000;
+input ulong  InpMagic             = 202611;
+input string InpGoldSym           = "XAUUSD";
+input string InpBtcSym            = "BTCUSD";
+input bool   InpAllowLiveTrading  = false;   // Keep false while testing on Demo
+input double InpMaxLot            = 0.10;
+input int    InpMaxOpenPositions  = 3;
+input int    InpDeviationPts      = 35;
+
+CTrade trade;
+string g_seenCmdIds[32];
+int    g_seenIdx = 0;
+
+bool WasCmdProcessed(const string cmdId) {
+   if(cmdId == "") return false;
+   for(int i = 0; i < 32; i++) {
+      if(g_seenCmdIds[i] == cmdId) return true;
+   }
+   return false;
+}
+
+void MarkCmdProcessed(const string cmdId) {
+   if(cmdId == "") return;
+   g_seenCmdIds[g_seenIdx % 32] = cmdId;
+   g_seenIdx++;
+}
+
+string JsonEscape(const string s) {
+   string out = s;
+   StringReplace(out, "\\", "\\\\");
+   StringReplace(out, "\"", "\\\"");
+   StringReplace(out, "\r", " ");
+   StringReplace(out, "\n", " ");
+   return out;
+}
+
+string GetJsonStr(const string obj, const string key) {
+   string pat = "\"" + key + "\":\"";
+   int p = StringFind(obj, pat);
+   if(p < 0) return "";
+   int start = p + StringLen(pat);
+   int end = StringFind(obj, "\"", start);
+   if(end < 0) return "";
+   return StringSubstr(obj, start, end - start);
+}
+
+double GetJsonNum(const string obj, const string key) {
+   string pat = "\"" + key + "\":";
+   int p = StringFind(obj, pat);
+   if(p < 0) return 0.0;
+   int start = p + StringLen(pat);
+   if(StringSubstr(obj, start, 1) == "\"") start++;
+   int i = start;
+   int len = StringLen(obj);
+   while(i < len) {
+      ushort ch = StringGetCharacter(obj, i);
+      bool ok = (ch >= '0' && ch <= '9') || ch == '.' || ch == '-';
+      if(!ok) break;
+      i++;
+   }
+   if(i <= start) return 0.0;
+   return StringToDouble(StringSubstr(obj, start, i - start));
+}
+
+double NormalizeLots(const string sym, const double lots) {
+   double minV = SymbolInfoDouble(sym, SYMBOL_VOLUME_MIN);
+   double maxV = MathMin(SymbolInfoDouble(sym, SYMBOL_VOLUME_MAX), InpMaxLot);
+   double step = SymbolInfoDouble(sym, SYMBOL_VOLUME_STEP);
+   if(step <= 0) step = 0.01;
+   double clamped = MathMax(minV, MathMin(maxV, lots));
+   double stepped = MathFloor((clamped + step * 0.5) / step) * step;
+   return NormalizeDouble(stepped, 2);
+}
+
+void SendAck(const string cmdId, const string status, const ulong ticket, const double fillPrice, const string msg) {
+   string json = StringFormat(
+      "{\"cmdId\":\"%s\",\"status\":\"%s\",\"ticket\":%I64u,\"fillPrice\":%.5f,\"message\":\"%s\"}",
+      JsonEscape(cmdId), JsonEscape(status), ticket, fillPrice, JsonEscape(msg)
+   );
+   uchar data[];
+   uchar result[];
+   string respHeaders;
+   StringToCharArray(json, data, 0, WHOLE_ARRAY, CP_UTF8);
+   ArrayResize(data, ArraySize(data) - 1);
+   string hdrs = "Content-Type: application/json\r\nX-Bridge-Secret: " + InpBridgeSecret + "\r\n";
+   WebRequest("POST", InpRelayUrl + "/ea/ack", hdrs, 3000, data, result, respHeaders);
+}
+
+void ExecuteCommandObj(const string obj) {
+   string cmdId = GetJsonStr(obj, "cmdId");
+   string action = GetJsonStr(obj, "action");
+   string sym = GetJsonStr(obj, "symbol");
+   double vol = GetJsonNum(obj, "volume");
+   ulong ticket = (ulong)GetJsonNum(obj, "ticket");
+   double sl = GetJsonNum(obj, "sl");
+   double tp = GetJsonNum(obj, "tp");
+   string comment = GetJsonStr(obj, "comment");
+   if(comment == "") comment = "NeuroTrade";
+
+   if(cmdId == "" || WasCmdProcessed(cmdId)) return;
+   MarkCmdProcessed(cmdId);
+
+   if(action == "PING") {
+      SendAck(cmdId, "OK", 0, 0.0, "Pong");
+      return;
+   }
+
+   bool isReal = AccountInfoInteger(ACCOUNT_TRADE_MODE) == ACCOUNT_TRADE_MODE_REAL;
+   if(isReal && !InpAllowLiveTrading) {
+      SendAck(cmdId, "BLOCKED", 0, 0.0, "Live trading blocked: set InpAllowLiveTrading=true after Demo verification");
+      return;
+   }
+
+   if(action == "BUY" || action == "SELL") {
+      if(PositionsTotal() >= InpMaxOpenPositions) {
+         SendAck(cmdId, "REJECTED", 0, 0.0, "Max open positions limit reached");
+         return;
+      }
+      SymbolSelect(sym, true);
+      int digits = (int)SymbolInfoInteger(sym, SYMBOL_DIGITS);
+      double normVol = NormalizeLots(sym, vol);
+      double normSl = (sl > 0) ? NormalizeDouble(sl, digits) : 0.0;
+      double normTp = (tp > 0) ? NormalizeDouble(tp, digits) : 0.0;
+      trade.SetExpertMagicNumber(InpMagic);
+      trade.SetDeviationInPoints(InpDeviationPts);
+      bool ok = (action == "BUY")
+         ? trade.Buy(normVol, sym, 0.0, normSl, normTp, comment)
+         : trade.Sell(normVol, sym, 0.0, normSl, normTp, comment);
+      ulong dealTicket = trade.ResultOrder();
+      double fillPx = trade.ResultPrice();
+      SendAck(cmdId, ok ? "FILLED" : "REJECTED", dealTicket, fillPx, trade.ResultRetcodeDescription());
+      return;
+   }
+
+   if(action == "CLOSE" && ticket > 0) {
+      bool ok = trade.PositionClose(ticket, InpDeviationPts);
+      SendAck(cmdId, ok ? "CLOSED" : "REJECTED", ticket, trade.ResultPrice(), trade.ResultRetcodeDescription());
+      return;
+   }
+
+   if(action == "PARTIAL_CLOSE" && ticket > 0) {
+      if(!PositionSelectByTicket(ticket)) {
+         SendAck(cmdId, "REJECTED", ticket, 0.0, "Position ticket not found");
+         return;
+      }
+      string posSym = PositionGetString(POSITION_SYMBOL);
+      double normVol = NormalizeLots(posSym, vol);
+      bool ok = trade.PositionClosePartial(ticket, normVol, InpDeviationPts);
+      SendAck(cmdId, ok ? "PARTIAL_CLOSED" : "REJECTED", ticket, trade.ResultPrice(), trade.ResultRetcodeDescription());
+      return;
+   }
+
+   if(action == "MODIFY_SLTP" && ticket > 0) {
+      if(!PositionSelectByTicket(ticket)) {
+         SendAck(cmdId, "REJECTED", ticket, 0.0, "Position ticket not found");
+         return;
+      }
+      string posSym = PositionGetString(POSITION_SYMBOL);
+      int digits = (int)SymbolInfoInteger(posSym, SYMBOL_DIGITS);
+      double normSl = (sl > 0) ? NormalizeDouble(sl, digits) : 0.0;
+      double normTp = (tp > 0) ? NormalizeDouble(tp, digits) : 0.0;
+      bool ok = trade.PositionModify(ticket, normSl, normTp);
+      SendAck(cmdId, ok ? "MODIFIED" : "REJECTED", ticket, 0.0, trade.ResultRetcodeDescription());
+      return;
+   }
+
+   if(action == "CLOSE_ALL") {
+      int closed = 0;
+      for(int i = PositionsTotal() - 1; i >= 0; i--) {
+         ulong tk = PositionGetTicket(i);
+         if(tk > 0 && trade.PositionClose(tk, InpDeviationPts)) closed++;
+      }
+      SendAck(cmdId, "CLOSED_ALL", 0, 0.0, StringFormat("Closed %d position(s)", closed));
+      return;
+   }
+
+   SendAck(cmdId, "IGNORED", ticket, 0.0, "Unhandled command: " + action);
+}
+
+void ProcessPollResponse(const string respText) {
+   int arrStart = StringFind(respText, "\"commands\":[");
+   if(arrStart < 0) return;
+   int i = arrStart + StringLen("\"commands\":[");
+   int len = StringLen(respText);
+   while(i < len) {
+      int objStart = StringFind(respText, "{", i);
+      if(objStart < 0) break;
+      int objEnd = StringFind(respText, "}", objStart);
+      if(objEnd < 0) break;
+      string obj = StringSubstr(respText, objStart, objEnd - objStart + 1);
+      ExecuteCommandObj(obj);
+      i = objEnd + 1;
+      string nextCh = StringSubstr(respText, i, 1);
+      if(nextCh == "]") break;
+   }
+}
+
+string BuildStateJson() {
+   long login = AccountInfoInteger(ACCOUNT_LOGIN);
+   string srv = AccountInfoString(ACCOUNT_SERVER);
+   string comp = AccountInfoString(ACCOUNT_COMPANY);
+   string curr = AccountInfoString(ACCOUNT_CURRENCY);
+   bool isDemo = AccountInfoInteger(ACCOUNT_TRADE_MODE) != ACCOUNT_TRADE_MODE_REAL;
+   double bal = AccountInfoDouble(ACCOUNT_BALANCE);
+   double eq  = AccountInfoDouble(ACCOUNT_EQUITY);
+   double fm  = AccountInfoDouble(ACCOUNT_MARGIN_FREE);
+   double mgn = AccountInfoDouble(ACCOUNT_MARGIN);
+   double pfl = AccountInfoDouble(ACCOUNT_PROFIT);
+
+   string posJson = "[";
+   int pTot = PositionsTotal();
+   bool firstPos = true;
+   for(int i = 0; i < pTot; i++) {
+      ulong tk = PositionGetTicket(i);
+      if(tk == 0) continue;
+      if(!firstPos) posJson += ",";
+      firstPos = false;
+      string pSym = PositionGetString(POSITION_SYMBOL);
+      long pType = PositionGetInteger(POSITION_TYPE);
+      string side = (pType == POSITION_TYPE_BUY) ? "LONG" : "SHORT";
+      double lots = PositionGetDouble(POSITION_VOLUME);
+      double opPx = PositionGetDouble(POSITION_PRICE_OPEN);
+      double curPx = PositionGetDouble(POSITION_PRICE_CURRENT);
+      double pSl = PositionGetDouble(POSITION_SL);
+      double pTp = PositionGetDouble(POSITION_TP);
+      double pPf = PositionGetDouble(POSITION_PROFIT);
+      long pTime = PositionGetInteger(POSITION_TIME);
+      posJson += StringFormat(
+         "{\"ticket\":%I64u,\"symbol\":\"%s\",\"side\":\"%s\",\"lots\":%.2f,\"entryPrice\":%.5f,\"currentPrice\":%.5f,\"sl\":%.5f,\"tp\":%.5f,\"profit\":%.2f,\"time\":%I64d}",
+         tk, JsonEscape(pSym), side, lots, opPx, curPx, pSl, pTp, pPf, pTime
+      );
+   }
+   posJson += "]";
+
+   string quotesJson = "{";
+   string syms[2];
+   syms[0] = InpGoldSym;
+   syms[1] = InpBtcSym;
+   bool firstQ = true;
+   for(int j = 0; j < 2; j++) {
+      string qs = syms[j];
+      if(qs == "") continue;
+      SymbolSelect(qs, true);
+      double bid = SymbolInfoDouble(qs, SYMBOL_BID);
+      double ask = SymbolInfoDouble(qs, SYMBOL_ASK);
+      int dig = (int)SymbolInfoInteger(qs, SYMBOL_DIGITS);
+      if(bid > 0) {
+         if(!firstQ) quotesJson += ",";
+         firstQ = false;
+         quotesJson += StringFormat("\"%s\":{\"bid\":%.*f,\"ask\":%.*f,\"digits\":%d}",
+            JsonEscape(qs), dig, bid, dig, ask, dig);
+      }
+   }
+   quotesJson += "}";
+
+   return StringFormat(
+      "{\"login\":\"%I64d\",\"server\":\"%s\",\"company\":\"%s\",\"currency\":\"%s\",\"isDemo\":%s,\"balance\":%.2f,\"equity\":%.2f,\"freeMargin\":%.2f,\"margin\":%.2f,\"profit\":%.2f,\"positions\":%s,\"quotes\":%s}",
+      login, JsonEscape(srv), JsonEscape(comp), JsonEscape(curr), (isDemo ? "true" : "false"),
+      bal, eq, fm, mgn, pfl, posJson, quotesJson
+   );
+}
+
+int OnInit() {
+   if(StringLen(InpBridgeSecret) < 12) {
+      Print("[NeuroTradeBridge] ERROR: Set InpBridgeSecret (at least 12 chars matching /etc/neurotrade-bridge.env).");
+      return(INIT_PARAMETERS_INCORRECT);
+   }
+   SymbolSelect(InpGoldSym, true);
+   SymbolSelect(InpBtcSym, true);
+   EventSetMillisecondTimer(MathMax(500, InpPollMs));
+   Print("[NeuroTradeBridge] Started polling ", InpRelayUrl, "/ea/poll every ", MathMax(500, InpPollMs), "ms");
+   return(INIT_SUCCEEDED);
+}
+
+void OnDeinit(const int reason) {
+   EventKillTimer();
+}
+
+void OnTimer() {
+   string payload = BuildStateJson();
+   uchar data[];
+   uchar result[];
+   string respHeaders;
+   StringToCharArray(payload, data, 0, WHOLE_ARRAY, CP_UTF8);
+   ArrayResize(data, ArraySize(data) - 1);
+   string hdrs = "Content-Type: application/json\r\nX-Bridge-Secret: " + InpBridgeSecret + "\r\n";
+
+   ResetLastError();
+   int status = WebRequest("POST", InpRelayUrl + "/ea/poll", hdrs, 3000, data, result, respHeaders);
+   if(status == -1) {
+      int err = GetLastError();
+      PrintFormat("[NeuroTradeBridge] WebRequest error %d (Tools -> Options -> Expert Advisors -> Allow WebRequest for %s)", err, InpRelayUrl);
+      return;
+   }
+   if(status == 200) {
+      string respText = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
+      ProcessPollResponse(respText);
+   }
+}

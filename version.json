@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
-  "tag": "v1.2",
-  "apkName": "NEUROTRADE_v1.2.apk",
-  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.2.apk",
-  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.2/NEUROTRADE_v1.2.apk",
-  "notes": "In-app automatic APK downloader & Android installer, MT5 Copilot Settings & multi-asset hardening"
+  "versionCode": 4,
+  "versionName": "1.3",
+  "tag": "v1.3",
+  "apkName": "NEUROTRADE_v1.3.apk",
+  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.3.apk",
+  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.3/NEUROTRADE_v1.3.apk",
+  "notes": "Oracle Always Free E2.1.Micro MT5 Bridge + Auto-Trade routing + in-app APK updater"
 }

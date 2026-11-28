@@ -1,0 +1,169 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# NEUROTRADE MT5 Bridge Setup for Oracle Cloud Always Free (VM.Standard.E2.1.Micro - Ubuntu x86_64)
+# Usage: bash oracle_setup_mt5.sh [--mt5-url=<custom_broker_mt5_installer_url>]
+
+if [[ "$(uname -m)" != "x86_64" ]]; then
+  echo "ERROR: MetaTrader 5 under Wine requires an x86_64 Ubuntu VM (e.g., Oracle VM.Standard.E2.1.Micro). Detected: $(uname -m)"
+  exit 1
+fi
+
+MT5_URL="https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe"
+for arg in "$@"; do
+  case "$arg" in
+    --mt5-url=*) MT5_URL="${arg#*=}" ;;
+  esac
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP_USER="${SUDO_USER:-$USER}"
+APP_HOME="$(eval echo "~${APP_USER}")"
+
+echo "[1/7] Adding 4 GB swapfile (essential for 1 GB RAM E2.1.Micro)..."
+if [[ "$(swapon --show --noheadings | wc -l)" -eq 0 ]] && [[ ! -f /swapfile ]]; then
+  sudo fallocate -l 4G /swapfile
+  sudo chmod 600 /swapfile
+  sudo mkswap /swapfile
+  sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+  echo 'vm.swappiness=20' | sudo tee /etc/sysctl.d/99-neurotrade-swap.conf >/dev/null
+  sudo sysctl -p /etc/sysctl.d/99-neurotrade-swap.conf >/dev/null || true
+fi
+
+echo "[2/7] Installing minimal headless display + WineHQ Stable..."
+sudo dpkg --add-architecture i386
+sudo apt-get update -y
+sudo apt-get install -y ca-certificates curl wget gnupg software-properties-common xvfb fluxbox x11vnc openssl ufw
+
+if ! command -v wine >/dev/null 2>&1; then
+  CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
+  sudo mkdir -pm755 /etc/apt/keyrings
+  sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+  sudo wget -qNP /etc/apt/sources.list.d/ "https://dl.winehq.org/wine-builds/ubuntu/dists/${CODENAME}/winehq-${CODENAME}.sources"
+  sudo apt-get update -y
+  sudo apt-get install -y --install-recommends winehq-stable
+fi
+
+echo "[3/7] Installing Node.js 20 LTS (if missing)..."
+if ! command -v node >/dev/null 2>&1 || [[ "$(node -v | sed 's/v//' | cut -d. -f1)" -lt 18 ]]; then
+  curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+  sudo apt-get install -y nodejs
+fi
+
+echo "[4/7] Downloading MetaTrader 5 installer & initializing Wine prefix..."
+mkdir -p "${APP_HOME}/mt5-bridge" "${APP_HOME}/mt5-installer"
+cp -r "${SCRIPT_DIR}/relay" "${APP_HOME}/mt5-bridge/"
+cp -r "${SCRIPT_DIR}/mt5-ea" "${APP_HOME}/mt5-bridge/"
+chown -R "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge" "${APP_HOME}/mt5-installer"
+
+if [[ ! -f "${APP_HOME}/mt5-installer/mt5setup.exe" ]]; then
+  wget -O "${APP_HOME}/mt5-installer/mt5setup.exe" "${MT5_URL}"
+fi
+
+echo "[5/7] Generating Bridge Secret & /etc/neurotrade-bridge.env..."
+if [[ ! -f /etc/neurotrade-bridge.env ]]; then
+  SECRET="$(openssl rand -hex 20)"
+  sudo tee /etc/neurotrade-bridge.env >/dev/null <<EOF
+PORT=8787
+BIND_HOST=0.0.0.0
+BRIDGE_SECRET=${SECRET}
+MAX_LOT_GOLD=0.10
+MAX_LOT_BTC=0.20
+MAX_OPEN_POSITIONS=3
+EOF
+  sudo chmod 600 /etc/neurotrade-bridge.env
+fi
+BRIDGE_SECRET="$(sudo grep '^BRIDGE_SECRET=' /etc/neurotrade-bridge.env | cut -d= -f2-)"
+
+echo "[6/7] Creating systemd services (neurotrade-relay & neurotrade-mt5-xvfb)..."
+sudo tee /etc/systemd/system/neurotrade-relay.service >/dev/null <<EOF
+[Unit]
+Description=NEUROTRADE MT5 Relay API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=${APP_USER}
+EnvironmentFile=/etc/neurotrade-bridge.env
+WorkingDirectory=${APP_HOME}/mt5-bridge/relay
+ExecStart=/usr/bin/node ${APP_HOME}/mt5-bridge/relay/server.mjs
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo tee "${APP_HOME}/mt5-bridge/run-mt5.sh" >/dev/null <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+export DISPLAY=:99
+Xvfb :99 -screen 0 1024x768x16 &
+XVFB_PID=$!
+sleep 2
+fluxbox >/dev/null 2>&1 &
+TERM_EXE="$HOME/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
+if [[ ! -f "$TERM_EXE" ]]; then
+  echo "MT5 not installed yet under Wine. Connect via SSH VNC tunnel and run: DISPLAY=:99 wine ~/mt5-installer/mt5setup.exe"
+  wait $XVFB_PID
+  exit 0
+fi
+wine "$TERM_EXE" /portable
+wait $XVFB_PID || true
+EOF
+chmod +x "${APP_HOME}/mt5-bridge/run-mt5.sh"
+chown "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge/run-mt5.sh"
+
+sudo tee /etc/systemd/system/neurotrade-mt5-xvfb.service >/dev/null <<EOF
+[Unit]
+Description=Headless Wine + Xvfb MetaTrader 5 Service
+After=neurotrade-relay.service
+
+[Service]
+Type=simple
+User=${APP_USER}
+WorkingDirectory=${APP_HOME}/mt5-bridge
+ExecStart=/usr/bin/env bash ${APP_HOME}/mt5-bridge/run-mt5.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now neurotrade-relay.service
+sudo systemctl enable --now neurotrade-mt5-xvfb.service
+
+echo "[7/7] Opening firewall ports (22 SSH, 8787 Relay)..."
+if sudo ufw status | grep -q "Status: active"; then
+  sudo ufw allow 8787/tcp
+fi
+if command -v iptables >/dev/null 2>&1 && ! sudo iptables -C INPUT -p tcp --dport 8787 -j ACCEPT >/dev/null 2>&1; then
+  sudo iptables -I INPUT 1 -m state --state NEW -p tcp --dport 8787 -j ACCEPT || true
+  if command -v netfilter-persistent >/dev/null 2>&1; then
+    sudo netfilter-persistent save || true
+  fi
+fi
+
+PUB_IP="$(curl -fsS --max-time 4 https://ifconfig.me || echo '<YOUR_ORACLE_PUBLIC_IP>')"
+echo ""
+echo "=================================================================="
+echo " NEUROTRADE ORACLE E2.1.Micro BRIDGE READY"
+echo "------------------------------------------------------------------"
+echo " Bridge URL   : http://${PUB_IP}:8787"
+echo " Bridge Secret: ${BRIDGE_SECRET}"
+echo " EA Source    : ${APP_HOME}/mt5-bridge/mt5-ea/NeuroTradeBridge.mq5"
+echo "------------------------------------------------------------------"
+echo " NEXT ONE-TIME SETUP STEPS:"
+echo " 1. In Oracle Cloud Console -> Subnet Security List: Add Ingress Rule TCP port 8787"
+echo " 2. Tunnel temporary VNC over SSH to install/login MTrading MT5:"
+echo "    ssh -L 5900:127.0.0.1:5900 ${APP_USER}@${PUB_IP} 'x11vnc -display :99 -localhost -nopw -once'"
+echo "    (Open VNC viewer -> 127.0.0.1:5900 -> run: DISPLAY=:99 wine ~/mt5-installer/mt5setup.exe)"
+echo " 3. In MT5: login to MTrading Demo, open Tools -> Options -> Expert Advisors,"
+echo "    check 'Allow algorithmic trading' & 'Allow WebRequest for': http://127.0.0.1:8787"
+echo " 4. Copy NeuroTradeBridge.mq5 into MQL5/Experts, compile (F7), attach to 1 chart"
+echo "    with InpBridgeSecret=${BRIDGE_SECRET}, then restart: sudo systemctl restart neurotrade-mt5-xvfb"
+echo "=================================================================="
