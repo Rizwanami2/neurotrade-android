@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -80,9 +81,10 @@ class MainActivity : ComponentActivity() {
         s.databaseEnabled = true
         s.allowFileAccess = true
         s.allowContentAccess = true
-        s.cacheMode = WebSettings.LOAD_DEFAULT
+        s.cacheMode = WebSettings.LOAD_NO_CACHE
 
         webView.addJavascriptInterface(AndroidHttpBridge(), "AndroidHttpBridge")
+        webView.webChromeClient = WebChromeClient()
 
         webView.webViewClient = object : WebViewClient() {
             override fun onReceivedError(
@@ -97,7 +99,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        webView.loadUrl(REMOTE_URL)
+        webView.loadUrl("$REMOTE_URL?v=${System.currentTimeMillis()}")
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
