@@ -38,21 +38,21 @@ sudo apt-get install -y ca-certificates curl wget gnupg software-properties-comm
 
 if ! command -v wine >/dev/null 2>&1; then
   CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
-  if [[ "${CODENAME}" == "noble" ]]; then
-    # Ubuntu 24.04 built-in universe ships Wine 9.0 cleanly (avoids Wine 10/11 MT5 anti-debugger false positive)
-    sudo apt-get install -y wine wine64 wine32
+  sudo mkdir -pm755 /etc/apt/keyrings
+  sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+  sudo wget -qNP /etc/apt/sources.list.d/ "https://dl.winehq.org/wine-builds/ubuntu/dists/${CODENAME}/winehq-${CODENAME}.sources"
+  sudo apt-get update -y
+  WINE10_VER="$(apt-cache madison winehq-stable 2>/dev/null | awk -F'|' '$2 ~ /^[[:space:]]*10\.0\./ {gsub(/[[:space:]]/, "", $2); print $2; exit}')"
+  if [[ -n "${WINE10_VER}" ]]; then
+    # Pin Wine 10.0: Wine 11 (and some 9.0 setups) trigger MT5's "A debugger has been found" false positive
+    sudo apt-get install -y --install-recommends \
+      "winehq-stable=${WINE10_VER}" \
+      "wine-stable=${WINE10_VER}" \
+      "wine-stable-amd64=${WINE10_VER}" \
+      "wine-stable-i386:i386=${WINE10_VER}"
+    sudo apt-mark hold winehq-stable wine-stable wine-stable-amd64 wine-stable-i386
   else
-    sudo mkdir -pm755 /etc/apt/keyrings
-    sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
-    sudo wget -qNP /etc/apt/sources.list.d/ "https://dl.winehq.org/wine-builds/ubuntu/dists/${CODENAME}/winehq-${CODENAME}.sources"
-    sudo apt-get update -y
-    WINE9_VER="$(apt-cache madison winehq-stable 2>/dev/null | awk '/ 9\.0/{print $3; exit}')"
-    if [[ -n "${WINE9_VER}" ]]; then
-      WINE9_BASE="$(apt-cache madison wine-stable 2>/dev/null | awk '/ 9\.0/{print $3; exit}')"
-      sudo apt-get install -y --install-recommends "winehq-stable=${WINE9_VER}" "wine-stable=${WINE9_BASE:-$WINE9_VER}" "wine-stable-amd64=${WINE9_BASE:-$WINE9_VER}" "wine-stable-i386=${WINE9_BASE:-$WINE9_VER}"
-    else
-      sudo apt-get install -y --install-recommends winehq-stable
-    fi
+    sudo apt-get install -y --install-recommends winehq-stable
   fi
 fi
 
@@ -70,6 +70,9 @@ sudo chown -R "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge" "${APP_HOME}/mt
 
 if [[ ! -f "${APP_HOME}/mt5-installer/mt5setup.exe" ]]; then
   wget -O "${APP_HOME}/mt5-installer/mt5setup.exe" "${MT5_URL}"
+fi
+if [[ ! -d "${APP_HOME}/.wine" ]]; then
+  sudo -u "${APP_USER}" env HOME="${APP_HOME}" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine reg add 'HKEY_CURRENT_USER\Software\Wine' /v Version /t REG_SZ /d win10 /f >/dev/null 2>&1 || true
 fi
 
 echo "[5/7] Generating Bridge Secret & /etc/neurotrade-bridge.env..."
@@ -111,6 +114,7 @@ sudo tee "${APP_HOME}/mt5-bridge/run-mt5.sh" >/dev/null <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 export DISPLAY=:99
+export WINEDEBUG=-all
 rm -f /tmp/.X99-lock /tmp/.X11-unix/X99
 Xvfb :99 -screen 0 1024x768x16 -nolisten tcp -ac &
 XVFB_PID=$!
@@ -118,7 +122,7 @@ sleep 2
 fluxbox >/dev/null 2>&1 &
 TERM_EXE="$HOME/.wine/drive_c/Program Files/MetaTrader 5/terminal64.exe"
 if [[ ! -f "$TERM_EXE" ]]; then
-  echo "MT5 not installed yet under Wine. Connect via SSH VNC tunnel and run: DISPLAY=:99 wine ~/mt5-installer/mt5setup.exe"
+  echo "MT5 not installed yet under Wine. Connect via SSH VNC tunnel and run: DISPLAY=:99 WINEDEBUG=-all wine ~/mt5-installer/mt5setup.exe"
   wait $XVFB_PID
   exit 0
 fi
@@ -137,6 +141,7 @@ After=neurotrade-relay.service
 Type=simple
 User=${APP_USER}
 Environment=HOME=${APP_HOME}
+Environment=WINEDEBUG=-all
 WorkingDirectory=${APP_HOME}/mt5-bridge
 ExecStart=/usr/bin/env bash ${APP_HOME}/mt5-bridge/run-mt5.sh
 Restart=on-failure
@@ -174,7 +179,7 @@ echo " NEXT ONE-TIME SETUP STEPS:"
 echo " 1. In Oracle Cloud Console -> Subnet Security List: Add Ingress Rule TCP port 8787"
 echo " 2. Tunnel temporary VNC over SSH to install/login MTrading MT5:"
 echo "    ssh -L 5900:127.0.0.1:5900 ${APP_USER}@${PUB_IP} 'x11vnc -display :99 -localhost -nopw -once'"
-echo "    (Open VNC viewer -> 127.0.0.1:5900 -> run: DISPLAY=:99 wine ~/mt5-installer/mt5setup.exe)"
+echo "    (Open VNC viewer -> 127.0.0.1:5900 -> run: DISPLAY=:99 WINEDEBUG=-all wine ~/mt5-installer/mt5setup.exe)"
 echo " 3. In MT5: login to MTrading Demo, open Tools -> Options -> Expert Advisors,"
 echo "    check 'Allow algorithmic trading' & 'Allow WebRequest for': http://127.0.0.1:8787"
 echo " 4. Copy NeuroTradeBridge.mq5 into MQL5/Experts, compile (F7), attach to 1 chart"
