@@ -2501,7 +2501,10 @@
         <div class="memory-stat-card">
           <div class="memory-stat-header">
             <span>NEURAL MEMORY &amp; WEIGHTS</span>
-            <span class="dex-tag">CONTINUOUS RL</span>
+            <div style="display:flex; gap:5px; align-items:center;">
+              <span class="dex-tag">CONTINUOUS RL</span>
+              <button type="button" class="ind-pill" onclick="resetRlWeightsToProfile()" title="Reset RL weights to profile defaults">↺ RESET RL</button>
+            </div>
           </div>
           <div class="memory-stat-grid">
             <div><span>EPOCH</span><b id="valEpoch">24</b></div>
@@ -2511,9 +2514,10 @@
           <div class="weights-container">
             <div class="weight-row"><span>SMART$ (SMC/OB)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbSmart" style="width:70%"></div></div><b id="wvSmart">1.15x</b></div>
             <div class="weight-row"><span>SIGNAL (RSI2/DT)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbSignal" style="width:85%"></div></div><b id="wvSignal">1.35x</b></div>
-            <div class="weight-row"><span>TREND (EMA/Turtle)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbTrend" style="width:65%"></div></div><b id="wvTrend">1.08x</b></div>
+            <div class="weight-row"><span>TREND (EMA/ADX)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbTrend" style="width:65%"></div></div><b id="wvTrend">1.08x</b></div>
             <div class="weight-row"><span>RISK (Gatekeeper)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbRisk" style="width:95%"></div></div><b id="wvRisk">1.50x</b></div>
             <div class="weight-row"><span>NEWS (Macro Live)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbNews" style="width:75%"></div></div><b id="wvNews">1.20x</b></div>
+            <div class="weight-row"><span>LIVE AI (LLM Vote)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbAi" style="width:62%"></div></div><b id="wvAi">1.25x</b></div>
             <div class="weight-row"><span>EXEC (Delta Route)</span><div class="weight-bar-wrap"><div class="weight-bar-fill" id="wbExec" style="width:60%"></div></div><b id="wvExec">1.02x</b></div>
           </div>
         </div>
@@ -3272,9 +3276,16 @@
       epoch: 24,
       learningRate: 0.05,
       retentionScore: 98.4,
-      weights: { smart: 1.15, signal: 1.35, trend: 1.08, risk: 1.50, news: 1.20, exec: 1.02 },
+      rlAdapted: false,
+      weights: { smart: 1.15, signal: 1.35, trend: 1.08, risk: 1.50, news: 1.20, ai: 1.25, exec: 1.02 },
+      agentStats: { smart: { w: 0, l: 0 }, signal: { w: 0, l: 0 }, trend: { w: 0, l: 0 }, ai: { w: 0, l: 0 } },
+      assetWeights: {},
       postmortems: []
     };
+    if (!neuralMemory.weights) neuralMemory.weights = { smart: 1.15, signal: 1.35, trend: 1.08, risk: 1.50, news: 1.20, ai: 1.25, exec: 1.02 };
+    if (!neuralMemory.weights.ai) neuralMemory.weights.ai = 1.25;
+    if (!neuralMemory.agentStats) neuralMemory.agentStats = { smart: { w: 0, l: 0 }, signal: { w: 0, l: 0 }, trend: { w: 0, l: 0 }, ai: { w: 0, l: 0 } };
+    if (!neuralMemory.assetWeights) neuralMemory.assetWeights = {};
 
     const strategyProfiles = {
       scalp: { name: '⚡ Scalp (1M-5M)', leverage: 15, lot: 0.05, riskPct: 1.5, tpRatio: 1.5, slAtrMult: 0.8, dailyHalt: -4.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 80, preferredTf: '5m', agentWeights: { smart: 1.6, signal: 1.8, trend: 0.8, news: 0.6, risk: 1.4, exec: 1.2 } },
@@ -3348,7 +3359,7 @@
     }
     function shiftCandlesByBasis(candles, shift) {
       if (!shift) return candles;
-      return candles.map(c => ({ time: c.time, open: c.open + shift, high: c.high + shift, low: c.low + shift, close: c.close + shift }));
+      return candles.map(c => ({ time: c.time, open: c.open + shift, high: c.high + shift, low: c.low + shift, close: c.close + shift, volume: c.volume || 0 }));
     }
 
     let isAutoTradeGlobalOn = localStorage.getItem('neuro_auto_trade_enabled') === '1';
@@ -3364,9 +3375,24 @@
 
     let liveAiVerdict = {
       verdict: '',
+      vote: 'HOLD',
+      asset: 'BTCUSD',
       summary: 'Ready — Add AI key in Settings or tap Consult AI',
       timestamp: 0
     };
+    let lastConsensusVotes = { asset: 'BTCUSD', smart: 'HOLD', signal: 'HOLD', trend: 'HOLD', ai: 'HOLD', adx: 25, rvol: 1.0 };
+
+    function computeAutoTp1Price(isLong, entryPrice, slPrice, tpPrice) {
+      const risk = Math.abs(entryPrice - slPrice);
+      const reward = Math.abs(tpPrice - entryPrice);
+      if (!(risk > 0) || !(reward > risk * 1.85)) return 0;
+      return isLong ? (entryPrice + risk * 1.8) : (entryPrice - risk * 1.8);
+    }
+
+    function getTradeAgentVotes(symbol) {
+      if (lastConsensusVotes.asset !== symbol) return null;
+      return { smart: lastConsensusVotes.smart, signal: lastConsensusVotes.signal, trend: lastConsensusVotes.trend, ai: lastConsensusVotes.ai };
+    }
 
     // =========================================================================
     // 3. CHART INITIALIZATION WITH CDN FALLBACK + RESIZEOBSERVER
@@ -3620,6 +3646,53 @@
       return sum / period;
     }
 
+    function calculateADX(data, period = 14) {
+      if (!data || data.length < period * 2 + 1) return { adx: 25, pdi: 25, ndi: 25 };
+      const trs = [], pdms = [], ndms = [];
+      for (let i = 1; i < data.length; i++) {
+        const upMove = data[i].high - data[i - 1].high;
+        const downMove = data[i - 1].low - data[i].low;
+        pdms.push(upMove > downMove && upMove > 0 ? upMove : 0);
+        ndms.push(downMove > upMove && downMove > 0 ? downMove : 0);
+        trs.push(Math.max(
+          data[i].high - data[i].low,
+          Math.abs(data[i].high - data[i - 1].close),
+          Math.abs(data[i].low - data[i - 1].close)
+        ));
+      }
+      let tr14 = 0, pdm14 = 0, ndm14 = 0;
+      for (let i = 0; i < period; i++) { tr14 += trs[i]; pdm14 += pdms[i]; ndm14 += ndms[i]; }
+      const dxArr = [];
+      let pdi = 0, ndi = 0;
+      for (let i = period; i < trs.length; i++) {
+        if (i > period) {
+          tr14 = tr14 - (tr14 / period) + trs[i];
+          pdm14 = pdm14 - (pdm14 / period) + pdms[i];
+          ndm14 = ndm14 - (ndm14 / period) + ndms[i];
+        }
+        pdi = tr14 > 0 ? (pdm14 / tr14) * 100 : 0;
+        ndi = tr14 > 0 ? (ndm14 / tr14) * 100 : 0;
+        const sumDi = pdi + ndi;
+        dxArr.push(sumDi > 0 ? (Math.abs(pdi - ndi) / sumDi) * 100 : 0);
+      }
+      if (!dxArr.length) return { adx: 25, pdi, ndi };
+      let adx = dxArr.slice(0, Math.min(period, dxArr.length)).reduce((a, b) => a + b, 0) / Math.min(period, dxArr.length);
+      for (let i = period; i < dxArr.length; i++) {
+        adx = ((adx * (period - 1)) + dxArr[i]) / period;
+      }
+      return { adx, pdi, ndi };
+    }
+
+    function calculateRVOL(data, period = 20) {
+      if (!data || data.length < 3) return 1.0;
+      const slice = data.slice(-Math.min(period + 1, data.length));
+      const curVol = parseFloat(slice[slice.length - 1]?.volume) || 0;
+      const hist = slice.slice(0, -1).map(c => parseFloat(c.volume) || 0).filter(v => v > 0);
+      if (!hist.length || curVol <= 0) return 1.0;
+      const avg = hist.reduce((a, b) => a + b, 0) / hist.length;
+      return avg > 0 ? (curVol / avg) : 1.0;
+    }
+
     function getDeltaRestBase(mode = deltaTradingMode) {
       // Market price charts always use Delta India live market data; authenticated orders route per environment
       return mode === 'live' ? 'https://api.india.delta.exchange' : 'https://cdn-ind.testnet.deltaex.org';
@@ -3710,7 +3783,8 @@
         open: parseFloat(k[1]),
         high: parseFloat(k[2]),
         low: parseFloat(k[3]),
-        close: parseFloat(k[4])
+        close: parseFloat(k[4]),
+        volume: parseFloat(k[5]) || 0
       }));
     }
 
@@ -3798,7 +3872,8 @@
               open: parseFloat(c.open),
               high: parseFloat(c.high),
               low: parseFloat(c.low),
-              close: parseFloat(c.close)
+              close: parseFloat(c.close),
+              volume: parseFloat(c.volume) || 0
             })).sort((a, b) => a.time - b.time);
           }
         }
@@ -3949,7 +4024,8 @@
           open: parseFloat(k.o) + sh,
           high: parseFloat(k.h) + sh,
           low: parseFloat(k.l) + sh,
-          close: parseFloat(k.c) + sh
+          close: parseFloat(k.c) + sh,
+          volume: parseFloat(k.v) || 0
         };
         if (!isNaN(bar.close) && bar.time > 0 && candleSeries) {
           candleSeries.update(bar);
@@ -4054,7 +4130,8 @@
                 open: parseFloat(msg.open),
                 high: parseFloat(msg.high),
                 low: parseFloat(msg.low),
-                close: parseFloat(msg.close)
+                close: parseFloat(msg.close),
+                volume: parseFloat(msg.volume) || 0
               };
               if (!isNaN(bar.close) && bar.time > 0) {
                 candleSeries.update(bar);
@@ -4179,6 +4256,8 @@
       const bsl = swingHighs.length ? swingHighs[swingHighs.length - 1].price : last.close + 2 * effectiveAtr;
       const ssl = swingLows.length ? swingLows[swingLows.length - 1].price : last.close - 2 * effectiveAtr;
 
+      const rvol = calculateRVOL(cd, 20);
+      const hasVolData = cd.slice(-5).some(c => (c.volume || 0) > 0);
       let recentSweep = null;
       for (const c of cd.slice(-5)) {
         if (c.low < ssl && c.close > ssl) {
@@ -4195,16 +4274,23 @@
       const isTestingBearOb = last.close >= activeBearOb.bottom && last.close <= activeBearOb.top;
 
       let smcVerdict = 'HOLD', smcReason = '';
-      if (recentSweep?.type === 'SSL_SWEEP') { smcVerdict = 'BUY'; smcReason = recentSweep.text; }
-      else if (recentSweep?.type === 'BSL_SWEEP') { smcVerdict = 'SELL'; smcReason = recentSweep.text; }
-      else if (isTestingBullOb) { smcVerdict = 'BUY'; smcReason = `Testing Bull OB ${fmtPrice(activeBullOb.bottom, symbol)}`; }
+      if (recentSweep && hasVolData && rvol < 0.55) {
+        smcVerdict = 'HOLD';
+        smcReason = `Low-vol sweep ignored (RVOL ${rvol.toFixed(2)}x)`;
+      } else if (recentSweep?.type === 'SSL_SWEEP') {
+        smcVerdict = 'BUY';
+        smcReason = hasVolData && rvol >= 1.25 ? `${recentSweep.text} [Vol ${rvol.toFixed(1)}x]` : recentSweep.text;
+      } else if (recentSweep?.type === 'BSL_SWEEP') {
+        smcVerdict = 'SELL';
+        smcReason = hasVolData && rvol >= 1.25 ? `${recentSweep.text} [Vol ${rvol.toFixed(1)}x]` : recentSweep.text;
+      } else if (isTestingBullOb) { smcVerdict = 'BUY'; smcReason = `Testing Bull OB ${fmtPrice(activeBullOb.bottom, symbol)}`; }
       else if (isTestingBearOb) { smcVerdict = 'SELL'; smcReason = `Testing Bear OB ${fmtPrice(activeBearOb.top, symbol)}`; }
       else {
         smcVerdict = 'HOLD';
         smcReason = `Mid-Range (${fmtPrice(activeBullOb.bottom, symbol)} - ${fmtPrice(activeBearOb.top, symbol)})`;
       }
 
-      const res = { symbol, bullishOB: activeBullOb, bearishOB: activeBearOb, bsl, ssl, recentSweep, isTestingBullOb, isTestingBearOb, smcVerdict, smcReason };
+      const res = { symbol, bullishOB: activeBullOb, bearishOB: activeBearOb, bsl, ssl, recentSweep, rvol, isTestingBullOb, isTestingBearOb, smcVerdict, smcReason };
       smcData[symbol] = res;
       renderSmcMatrixUI(res);
       return res;
@@ -4257,7 +4343,7 @@
           const res = await fetch(`https://api.india.delta.exchange/v2/history/candles?symbol=${asset}&resolution=15m&start=${start}&end=${now}`);
           const json = await res.json();
           if (json.success && json.result?.length) {
-            sorted = json.result.map(c => ({ time: Number(c.time), open: +c.open, high: +c.high, low: +c.low, close: +c.close })).sort((a, b) => a.time - b.time);
+            sorted = json.result.map(c => ({ time: Number(c.time), open: +c.open, high: +c.high, low: +c.low, close: +c.close, volume: parseFloat(c.volume) || 0 })).sort((a, b) => a.time - b.time);
           }
         }
         if (sorted.length) {
@@ -4388,27 +4474,36 @@
       const localBull = last.close > sma && sma > ema;
       const localBear = last.close < sma && sma < ema;
 
-      // 1H EMA200 macro alignment
+      // 1H EMA200 macro alignment + ADX(14) trend strength + RVOL volume check
       const htf = htfRegimeCache[currentAsset];
       const useHtf = (prof.htfFilter !== false) && htf && htf.bias && htf.bias !== 'NEUTRAL';
       const macroDir = useHtf ? htf.bias : (localBull ? 'BULL' : localBear ? 'BEAR' : 'NEUTRAL');
+      const adxInfo = calculateADX(candles, 14);
+      const rvol = calculateRVOL(candles, 20);
+      const isChopRegime = adxInfo.adx < 18;
 
       let voteTrend = 'HOLD';
-      if (useHtf) {
-        if (localBull && htf.bias === 'BULL') voteTrend = 'BUY';
-        else if (localBear && htf.bias === 'BEAR') voteTrend = 'SELL';
-      } else {
-        voteTrend = localBull ? 'BUY' : localBear ? 'SELL' : 'HOLD';
+      if (!isChopRegime) {
+        if (useHtf) {
+          if (localBull && htf.bias === 'BULL') voteTrend = 'BUY';
+          else if (localBear && htf.bias === 'BEAR') voteTrend = 'SELL';
+        } else {
+          voteTrend = localBull ? 'BUY' : localBear ? 'SELL' : 'HOLD';
+        }
       }
 
-      // Wire real DualThrust breakout bounds + asset-aware with-trend RSI(2)
+      // Wire real DualThrust breakout bounds + ADX chop filter + asset-aware with-trend RSI(2)
       const dt = dtData || calculateDualThrust(candles, 20);
       const dtU = dt.uppers?.length ? dt.uppers[dt.uppers.length - 1].value : Infinity;
       const dtL = dt.lowers?.length ? dt.lowers[dt.lowers.length - 1].value : -Infinity;
-      const dtBreak = last.close > dtU ? 'BUY' : last.close < dtL ? 'SELL' : 'HOLD';
+      const hasVolData = candles.slice(-5).some(c => (c.volume || 0) > 0);
+      const dtVolOk = !hasVolData || rvol >= 0.85;
+      const dtBreak = (!isChopRegime && dtVolOk)
+        ? (last.close > dtU ? 'BUY' : last.close < dtL ? 'SELL' : 'HOLD')
+        : 'HOLD';
 
       let voteSignal = 'HOLD';
-      let sigTag = 'Mid DT • Wait';
+      let sigTag = isChopRegime ? `Chop ADX(${adxInfo.adx.toFixed(0)}) • Wait` : 'Mid DT • Wait';
       if (currentAsset === 'XAUTUSD') {
         if (macroDir !== 'BEAR' && rsi2 < 20) { voteSignal = 'BUY'; sigTag = 'With-Trend RSI2 Pullback'; }
         else if (macroDir !== 'BULL' && rsi2 > 80) { voteSignal = 'SELL'; sigTag = 'With-Trend RSI2 Fade'; }
@@ -4425,33 +4520,71 @@
       const voteSmart = currentSmc ? currentSmc.smcVerdict : 'HOLD';
       const w = neuralMemory.weights;
 
+      // Active Live AI Consult Vote (15-min TTL, matching currentAsset)
+      const aiValid = liveAiVerdict.verdict === 'OK' && liveAiVerdict.asset === currentAsset && (Date.now() - liveAiVerdict.timestamp) < 900000;
+      const aiVote = aiValid ? (liveAiVerdict.vote || 'HOLD') : 'HOLD';
+
       let buyW = 0, sellW = 0;
-      const totalW = w.smart + w.signal + w.trend + (w.news || 1.2);
+      const applyCryptoNews = currentAsset === 'BTCUSD';
+      const techTotalW = w.smart + w.signal + w.trend + (applyCryptoNews ? (w.news || 1.2) : 0);
       if (voteSmart === 'BUY') buyW += w.smart; else if (voteSmart === 'SELL') sellW += w.smart;
       if (voteSignal === 'BUY') buyW += w.signal; else if (voteSignal === 'SELL') sellW += w.signal;
       if (voteTrend === 'BUY') buyW += w.trend; else if (voteTrend === 'SELL') sellW += w.trend;
-      if (liveNewsState.score > 0.1) buyW += (w.news || 1.2) * 0.5;
-      else if (liveNewsState.score < -0.2) sellW += (w.news || 1.2) * 0.5;
+      if (applyCryptoNews) {
+        if (liveNewsState.score > 0.1) buyW += (w.news || 1.2) * 0.5;
+        else if (liveNewsState.score < -0.2) sellW += (w.news || 1.2) * 0.5;
+      }
+      const wAi = (aiValid && aiVote !== 'HOLD') ? (w.ai || 1.25) : 0;
+      const techDir = buyW > sellW ? 'BUY' : sellW > buyW ? 'SELL' : 'HOLD';
+      const totalW = techTotalW + ((aiValid && aiVote === techDir) ? wAi : 0);
+      if (aiValid && aiVote === techDir) {
+        if (aiVote === 'BUY') buyW += wAi;
+        else if (aiVote === 'SELL') sellW += wAi;
+      }
 
+      const assetMult = Math.max(0.85, Math.min(1.15, neuralMemory.assetWeights?.[currentAsset]?.mult || 1.0));
       let masterVerdict = 'SAFETY HOLD';
-      let convictionScore = Math.min(98, Math.round((Math.max(buyW, sellW) / totalW) * 100));
+      let convictionScore = Math.min(98, Math.round(((Math.max(buyW, sellW) * assetMult) / Math.max(0.1, totalW)) * 100));
       let masterReason = '';
       const dispSym = getDisplaySymbol(currentAsset);
       const feedLbl = chartFeedSource === 'spot' ? 'Spot' : 'Delta';
 
       if (buyW > sellW && convictionScore >= 60) {
-        masterVerdict = convictionScore >= 85 ? 'STRONG BUY' : 'MODERATE BUY';
-        masterReason = `Bullish ${feedLbl} confluence on ${dispSym} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, 1H: ${macroDir}).`;
+        if (aiValid && (aiVote === 'SELL' || aiVote === 'WAIT')) {
+          convictionScore = Math.min(55, convictionScore);
+          masterReason = `AI Consult (${aiVote}) vetoed technical BUY on ${dispSym}. Enforcing HOLD.`;
+        } else {
+          masterVerdict = convictionScore >= 85 ? 'STRONG BUY' : 'MODERATE BUY';
+          masterReason = `Bullish ${feedLbl} confluence on ${dispSym} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, ADX:${adxInfo.adx.toFixed(0)}, 1H:${macroDir}).`;
+        }
       } else if (sellW > buyW && convictionScore >= 60) {
-        masterVerdict = convictionScore >= 85 ? 'STRONG SELL' : 'MODERATE SELL';
-        masterReason = `Bearish breakdown confluence on ${dispSym} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, 1H: ${macroDir}).`;
+        if (aiValid && (aiVote === 'BUY' || aiVote === 'WAIT')) {
+          convictionScore = Math.min(55, convictionScore);
+          masterReason = `AI Consult (${aiVote}) vetoed technical SELL on ${dispSym}. Enforcing HOLD.`;
+        } else {
+          masterVerdict = convictionScore >= 85 ? 'STRONG SELL' : 'MODERATE SELL';
+          masterReason = `Bearish breakdown confluence on ${dispSym} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, ADX:${adxInfo.adx.toFixed(0)}, 1H:${macroDir}).`;
+        }
       } else {
         convictionScore = Math.max(45, convictionScore);
-        masterReason = `Neutral closed-bar confluence on ${dispSym} (${sigTag}, 1H: ${macroDir}). Enforcing capital HOLD.`;
+        masterReason = `Neutral closed-bar confluence on ${dispSym} (${sigTag}, ADX:${adxInfo.adx.toFixed(0)}, 1H:${macroDir}). Enforcing capital HOLD.`;
       }
 
-      if (liveAiVerdict.verdict) {
-        masterReason += ` | AI (${aiConfig.modelName}): ${liveAiVerdict.summary}`;
+      lastConsensusVotes = { asset: currentAsset, smart: voteSmart, signal: voteSignal, trend: voteTrend, ai: aiVote, adx: adxInfo.adx, rvol };
+
+      if (liveAiVerdict.verdict && liveAiVerdict.asset === currentAsset) {
+        masterReason += ` | AI [${aiVote}] (${aiConfig.modelName}): ${liveAiVerdict.summary}`;
+      }
+
+      // Sync NEWS badge dynamically per asset (isolate Crypto F&G to BTCUSD only)
+      const dnEl = document.getElementById('descNews');
+      const vnEl = document.getElementById('voteNews');
+      if (currentAsset === 'XAUTUSD') {
+        if (dnEl) dnEl.textContent = 'Gold macro neutral (Crypto F&G applies to BTC only)';
+        if (vnEl) { vnEl.textContent = 'NEUT'; vnEl.className = 'agent-vote hold'; }
+      } else {
+        if (dnEl) dnEl.textContent = `F&G ${liveNewsState.fearGreedVal} (${liveNewsState.fearGreedClass}) • ${liveNewsState.headline.slice(0, 30)}...`;
+        if (vnEl) { vnEl.textContent = liveNewsState.verdict; vnEl.className = 'agent-vote ' + (liveNewsState.fearGreedVal >= 45 ? 'buy' : 'hold'); }
       }
 
       const isLong = masterVerdict.includes('BUY');
@@ -4480,10 +4613,12 @@
       document.getElementById('descSmart').textContent = `${currentSmc ? currentSmc.smcReason : 'Orderflow check'} • ${w.smart.toFixed(2)}x`;
       document.getElementById('voteSmart').textContent = voteSmart;
       document.getElementById('voteSmart').className = 'agent-vote ' + (voteSmart === 'BUY' ? 'buy' : voteSmart === 'SELL' ? 'sell' : 'hold');
-      document.getElementById('descSignal').textContent = `RSI2(${rsi2.toFixed(1)}) • ${sigTag} • ${w.signal.toFixed(2)}x`;
+      document.getElementById('descSignal').textContent = `RSI2(${rsi2.toFixed(1)}) • RVOL:${rvol.toFixed(1)}x • ${sigTag} • ${w.signal.toFixed(2)}x`;
       document.getElementById('voteSignal').textContent = voteSignal;
       document.getElementById('voteSignal').className = 'agent-vote ' + (voteSignal === 'BUY' ? 'buy' : voteSignal === 'SELL' ? 'sell' : 'hold');
-      document.getElementById('descTrend').textContent = `EMA20/50 ${localBull ? 'Bull' : localBear ? 'Bear' : 'Flat'} • 1H:${macroDir} • ${w.trend.toFixed(2)}x`;
+      document.getElementById('descTrend').textContent = isChopRegime
+        ? `Chop ADX(${adxInfo.adx.toFixed(0)}) < 18 • 1H:${macroDir} • ${w.trend.toFixed(2)}x`
+        : `EMA20/50 ${localBull ? 'Bull' : localBear ? 'Bear' : 'Flat'} • ADX:${adxInfo.adx.toFixed(0)} • 1H:${macroDir} • ${w.trend.toFixed(2)}x`;
       document.getElementById('voteTrend').textContent = voteTrend;
       document.getElementById('voteTrend').className = 'agent-vote ' + (voteTrend === 'BUY' ? 'buy' : voteTrend === 'SELL' ? 'sell' : 'hold');
 
@@ -5002,7 +5137,9 @@
         symbol: currentAsset,
         side: isLong ? 'LONG' : 'SHORT',
         entryPrice: price,
-        sl, tp, lots, leverage: lev,
+        sl, tp1: roundTick(computeAutoTp1Price(isLong, price, sl, tp), currentAsset), tp,
+        lots, leverage: lev,
+        agentVotes: getTradeAgentVotes(currentAsset),
         openTime: new Date().toLocaleTimeString(),
         type: 'MASTER_SIGNAL'
       });
@@ -5053,7 +5190,9 @@
           id: 'AT-' + Date.now().toString().slice(-5),
           symbol: currentAsset,
           side: isLong ? 'LONG' : 'SHORT',
-          entryPrice: price, sl, tp, lots, leverage: lev,
+          entryPrice: price, sl, tp1: roundTick(computeAutoTp1Price(isLong, price, sl, tp), currentAsset), tp,
+          lots, leverage: lev,
+          agentVotes: getTradeAgentVotes(currentAsset),
           openTime: new Date().toLocaleTimeString(),
           type: 'AUTO_BOT'
         });
@@ -5134,6 +5273,7 @@
           id: 'LM-' + Date.now().toString().slice(-5),
           symbol: asset, side: isBuy ? 'BUY' : 'SELL', limitPrice: refPrice,
           postOnly, lots: lot, leverage: manualLev, sl: slPrice, tp: tpPrice,
+          agentVotes: getTradeAgentVotes(asset),
           placedTime: new Date().toLocaleTimeString()
         });
         localStorage.setItem('neuro_pending_orders', JSON.stringify(pendingLimitOrders));
@@ -5144,7 +5284,9 @@
         runningTrades.unshift({
           id: 'MN-' + Date.now().toString().slice(-5),
           symbol: asset, side: isBuy ? 'LONG' : 'SHORT', entryPrice: price,
-          sl: slPrice, tp: tpPrice, lots: lot, leverage: manualLev,
+          sl: slPrice, tp1: roundTick(computeAutoTp1Price(isBuy, price, slPrice, tpPrice), asset), tp: tpPrice,
+          lots: lot, leverage: manualLev,
+          agentVotes: getTradeAgentVotes(asset),
           openTime: new Date().toLocaleTimeString(), type: 'MANUAL'
         });
         saveRunningTrades();
@@ -5342,10 +5484,12 @@
         side: p.side === 'BUY' ? 'LONG' : 'SHORT',
         entryPrice: p.entryNum,
         sl: roundTick(p.slNum, currentAsset),
+        tp1: roundTick(computeAutoTp1Price(p.side === 'BUY', p.entryNum, p.slNum, p.tpNum), currentAsset),
         tp: roundTick(p.tpNum, currentAsset),
         lots: parseFloat(p.mt5Lot),
         unitMult: p.unitMult,
         leverage: 1,
+        agentVotes: getTradeAgentVotes(currentAsset),
         openTime: new Date().toLocaleTimeString(),
         type: 'MT5_COPILOT'
       });
@@ -5664,7 +5808,8 @@
         if ((o.side === 'BUY' && cp <= o.limitPrice) || (o.side === 'SELL' && cp >= o.limitPrice)) {
           runningTrades.unshift({
             id: o.id.replace('LM', 'FL'), symbol: o.symbol, side: o.side === 'BUY' ? 'LONG' : 'SHORT',
-            entryPrice: o.limitPrice, sl: o.sl, tp: o.tp, lots: o.lots, leverage: o.leverage,
+            entryPrice: o.limitPrice, sl: o.sl, tp1: roundTick(computeAutoTp1Price(o.side === 'BUY', o.limitPrice, o.sl, o.tp), o.symbol), tp: o.tp,
+            lots: o.lots, leverage: o.leverage, agentVotes: o.agentVotes || null,
             openTime: new Date().toLocaleTimeString(), type: 'LIMIT_FILL'
           });
           pendingLimitOrders.splice(i, 1);
@@ -5681,6 +5826,22 @@
         if (t.type === 'MT5_COPILOT' && chartFeedSource !== 'spot') continue;
         const cp = liveMarketData[t.symbol]?.mark;
         if (!cp) continue;
+        // Auto partial take-profit (50% scale-out at 1.8R TP1 + lock BE) when final TP > 1.85R
+        const minHalveLot = t.type === 'MT5_COPILOT' ? 0.02 : 0.002;
+        if (!t.tp1Hit && t.tp1 > 0 && t.lots >= minHalveLot) {
+          const hitTp1 = (t.side === 'LONG' && cp >= t.tp1) || (t.side === 'SHORT' && cp <= t.tp1);
+          if (hitTp1) {
+            t.tp1Hit = true;
+            const bePrice = computeFeeCoveredBe(t.symbol, t.entryPrice, t.side);
+            if ((t.side === 'LONG' && t.sl < bePrice) || (t.side === 'SHORT' && t.sl > bePrice)) {
+              t.sl = bePrice;
+              t.feeBeLocked = true;
+            }
+            beChanged = true;
+            partialCloseFraction(i, 0.5, 'TP1_PARTIAL');
+            if (!runningTrades[i]) continue;
+          }
+        }
         // Auto-move to fee-covered breakeven once open paper trade reaches +1.5R
         const initRiskDist = Math.abs(t.entryPrice - (t.sl || t.entryPrice));
         const moveFav = t.side === 'LONG' ? (cp - t.entryPrice) : (t.entryPrice - cp);
@@ -5753,12 +5914,14 @@
       showToast(`🛡️ Fee-Covered BE Set (${fmtPrice(t.sl, t.symbol)})`);
     }
 
-    function partialCloseFraction(idx, fraction) {
+    function partialCloseFraction(idx, fraction, reason = 'PARTIAL_CLOSE') {
       const t = runningTrades[idx];
       if (!t) return;
       const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
-      const closeLots = parseFloat((t.lots * fraction).toFixed(4));
-      const pnl = calcPaperTradePnl({ ...t, lots: closeLots }, mark);
+      const stepLots = t.type === 'MT5_COPILOT'
+        ? Math.max(0.01, Math.min(t.lots, Number((t.lots * fraction).toFixed(2))))
+        : Math.max(0.001, Math.min(t.lots, parseFloat((t.lots * fraction).toFixed(4))));
+      const pnl = calcPaperTradePnl({ ...t, lots: stepLots }, mark);
       if (t.type === 'MT5_COPILOT') {
         mt5Config.balance = Number(((parseFloat(mt5Config.balance) || 1000) + pnl).toFixed(2));
         saveMt5Config();
@@ -5766,10 +5929,23 @@
         paperBalance += pnl;
         localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
       }
-      t.lots = parseFloat((t.lots - closeLots).toFixed(4));
-      if (t.lots <= 0.0005) runningTrades.splice(idx, 1);
+      const riskPerR = t.type === 'MT5_COPILOT'
+        ? Math.max(1, Math.abs(t.entryPrice - (t.sl || t.entryPrice * 0.99)) * stepLots * (t.unitMult || (t.symbol === 'XAUTUSD' ? 100 : 1)))
+        : Math.max(1, Math.abs(t.entryPrice - (t.sl || t.entryPrice * 0.99)) * stepLots * (t.leverage || 5));
+      dailyStats.realizedPnlDollars += pnl;
+      dailyStats.realizedR += pnl / riskPerR;
+      saveDailyStats();
+      const closedPart = { ...t, lots: stepLots, exitPrice: mark, pnlDollars: pnl, exitReason: reason, closeTime: new Date().toLocaleTimeString() };
+      tradeHistory.unshift(closedPart);
+      localStorage.setItem('neuro_trade_history', JSON.stringify(tradeHistory));
+      performReinforcementLearning(closedPart);
+      t.lots = t.type === 'MT5_COPILOT' ? Number((t.lots - stepLots).toFixed(2)) : parseFloat((t.lots - stepLots).toFixed(4));
+      if (t.lots <= (t.type === 'MT5_COPILOT' ? 0.005 : 0.0005)) runningTrades.splice(idx, 1);
       saveRunningTrades();
-      showToast(`✂️ Closed ${(fraction * 100)}% (${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)})`);
+      renderTradeJournal();
+      showToast(reason === 'TP1_PARTIAL'
+        ? `🎯 Auto TP1: Closed 50% (${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}) & BE Locked`
+        : `✂️ Closed ${(fraction * 100)}% (${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)})`);
     }
 
     function trailingStop1R(idx) {
@@ -5969,26 +6145,66 @@
     // =========================================================================
     function performReinforcementLearning(trade) {
       neuralMemory.epoch += 1;
-      const lr = neuralMemory.learningRate;
+      const lr = neuralMemory.learningRate || 0.05;
       const win = trade.pnlDollars > 0;
-      if (win) {
-        neuralMemory.weights.signal = Math.min(2.0, neuralMemory.weights.signal + lr * 0.8);
-        neuralMemory.weights.trend = Math.min(2.0, neuralMemory.weights.trend + lr * 0.5);
-        neuralMemory.weights.smart = Math.min(2.0, neuralMemory.weights.smart + lr * 0.6);
-      } else {
-        neuralMemory.weights.signal = Math.max(0.5, neuralMemory.weights.signal - lr * 0.5);
-        neuralMemory.weights.risk = Math.min(2.5, neuralMemory.weights.risk + lr * 0.8);
+      const tradeDir = trade.side === 'LONG' ? 'BUY' : 'SELL';
+      if (!neuralMemory.agentStats) neuralMemory.agentStats = { smart: { w: 0, l: 0 }, signal: { w: 0, l: 0 }, trend: { w: 0, l: 0 }, ai: { w: 0, l: 0 } };
+      if (!neuralMemory.assetWeights) neuralMemory.assetWeights = {};
+
+      const credited = [];
+      if (trade.agentVotes && typeof trade.agentVotes === 'object') {
+        ['smart', 'signal', 'trend', 'ai'].forEach(k => {
+          if (trade.agentVotes[k] === tradeDir) {
+            if (!neuralMemory.agentStats[k]) neuralMemory.agentStats[k] = { w: 0, l: 0 };
+            if (win) {
+              neuralMemory.agentStats[k].w += 1;
+              neuralMemory.weights[k] = Math.min(2.2, Number(((neuralMemory.weights[k] || 1.1) + lr * 1.1).toFixed(3)));
+            } else {
+              neuralMemory.agentStats[k].l += 1;
+              neuralMemory.weights[k] = Math.max(0.45, Number(((neuralMemory.weights[k] || 1.1) - lr * 0.9).toFixed(3)));
+            }
+            credited.push(k.toUpperCase());
+          }
+        });
       }
+      if (!credited.length) {
+        if (win) {
+          neuralMemory.weights.signal = Math.min(2.0, neuralMemory.weights.signal + lr * 0.8);
+          neuralMemory.weights.trend = Math.min(2.0, neuralMemory.weights.trend + lr * 0.5);
+          neuralMemory.weights.smart = Math.min(2.0, neuralMemory.weights.smart + lr * 0.6);
+        } else {
+          neuralMemory.weights.signal = Math.max(0.5, neuralMemory.weights.signal - lr * 0.5);
+          neuralMemory.weights.risk = Math.min(2.5, neuralMemory.weights.risk + lr * 0.8);
+        }
+      }
+
+      // Per-asset RL multiplier
+      const aw = neuralMemory.assetWeights[trade.symbol] || { wins: 0, losses: 0, mult: 1.0 };
+      if (win) { aw.wins += 1; aw.mult = Math.min(1.15, Number((aw.mult + 0.02).toFixed(3))); }
+      else { aw.losses += 1; aw.mult = Math.max(0.85, Number((aw.mult - 0.025).toFixed(3))); }
+      neuralMemory.assetWeights[trade.symbol] = aw;
+      neuralMemory.rlAdapted = true;
+
       neuralMemory.postmortems = neuralMemory.postmortems || [];
       neuralMemory.postmortems.unshift({
-        epoch: neuralMemory.epoch, symbol: trade.symbol, side: trade.side,
+        epoch: neuralMemory.epoch, symbol: trade.displaySymbol || trade.symbol, side: trade.side,
         pnlDollars: trade.pnlDollars,
-        diagnosis: `${win ? 'REWARD' : 'ADAPT'}: ${trade.side} ${trade.symbol} (${trade.exitReason}). Weights adjusted.`,
+        diagnosis: `${win ? 'REWARD' : 'ADAPT'}: ${trade.side} ${trade.displaySymbol || trade.symbol} (${trade.exitReason}). ${credited.length ? 'Attributed: ' + credited.join('+') : 'Baseline adjust'} (${aw.mult.toFixed(2)}x asset mult).`,
         time: new Date().toLocaleTimeString()
       });
       if (neuralMemory.postmortems.length > 20) neuralMemory.postmortems.pop();
       localStorage.setItem('neuro_memory', JSON.stringify(neuralMemory));
       updateLearningUI();
+    }
+
+    function resetRlWeightsToProfile() {
+      const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+      neuralMemory.rlAdapted = false;
+      neuralMemory.weights = Object.assign({ smart: 1.15, signal: 1.35, trend: 1.08, risk: 1.50, news: 1.20, ai: 1.25, exec: 1.02 }, prof.agentWeights || {});
+      neuralMemory.assetWeights = {};
+      localStorage.setItem('neuro_memory', JSON.stringify(neuralMemory));
+      updateLearningUI();
+      showToast(`↺ Reset RL weights to ${prof.name} defaults`);
     }
 
     function updateLearningUI() {
@@ -5998,14 +6214,17 @@
       document.getElementById('valRetention').textContent = neuralMemory.retentionScore.toFixed(1) + '%';
       const w = neuralMemory.weights;
       const upd = (idV, idB, val, max) => {
-        document.getElementById(idV).textContent = val.toFixed(2) + 'x';
-        document.getElementById(idB).style.width = Math.min(100, (val / max) * 100) + '%';
+        const elV = document.getElementById(idV);
+        const elB = document.getElementById(idB);
+        if (elV) elV.textContent = val.toFixed(2) + 'x';
+        if (elB) elB.style.width = Math.min(100, (val / max) * 100) + '%';
       };
-      upd('wvSmart', 'wbSmart', w.smart, 2.0);
-      upd('wvSignal', 'wbSignal', w.signal, 2.0);
-      upd('wvTrend', 'wbTrend', w.trend, 2.0);
-      upd('wvRisk', 'wbRisk', w.risk, 2.5);
+      upd('wvSmart', 'wbSmart', w.smart || 1.15, 2.2);
+      upd('wvSignal', 'wbSignal', w.signal || 1.35, 2.2);
+      upd('wvTrend', 'wbTrend', w.trend || 1.08, 2.2);
+      upd('wvRisk', 'wbRisk', w.risk || 1.50, 2.5);
       upd('wvNews', 'wbNews', w.news || 1.2, 2.0);
+      upd('wvAi', 'wbAi', w.ai || 1.25, 2.2);
       upd('wvExec', 'wbExec', w.exec || 1.02, 2.0);
       if (neuralMemory.postmortems?.length) {
         document.getElementById('pmLogList').innerHTML = neuralMemory.postmortems.map(p => `
@@ -6028,7 +6247,7 @@
       savedProfiles[key] = prof;
       localStorage.setItem('neuro_profiles', JSON.stringify(savedProfiles));
 
-      if (prof.agentWeights) {
+      if (prof.agentWeights && !neuralMemory.rlAdapted) {
         neuralMemory.weights = Object.assign({}, neuralMemory.weights, prof.agentWeights);
         localStorage.setItem('neuro_memory', JSON.stringify(neuralMemory));
         updateLearningUI();
@@ -6676,16 +6895,23 @@
       const price = liveMarketData[currentAsset].mark || currentCandles[currentCandles.length - 1].close;
       const rsi = document.getElementById('valRsi').textContent;
       const smc = smcData[currentAsset];
-      const prompt = `Asset: ${currentAsset} TF:${currentTf} Price:$${price} RSI2:${rsi} SMC:${smc?.smcVerdict || 'N/A'} (${smc?.smcReason || ''}) FearGreed:${liveNewsState.fearGreedVal}. Give concise 1-line trading bias BUY/SELL/WAIT with reason.`;
+      const prompt = `Asset:${getDisplaySymbol(currentAsset)} TF:${currentTf} Price:$${price} RSI2:${rsi} ADX14:${lastConsensusVotes.adx.toFixed(0)} RVOL:${lastConsensusVotes.rvol.toFixed(1)}x SMC:${smc?.smcVerdict || 'N/A'} (${smc?.smcReason || ''}) ${currentAsset === 'BTCUSD' ? 'FearGreed:' + liveNewsState.fearGreedVal : 'MacroGold'}. Reply starting strictly with BUY:, SELL:, or WAIT: followed by short reason.`;
       try {
         const text = await callLiveAiPrompt(prompt, 70);
-        liveAiVerdict = { verdict: 'OK', summary: text.replace(/\s+/g, ' ').slice(0, 120), timestamp: Date.now() };
+        const clean = text.replace(/\s+/g, ' ').slice(0, 120);
+        const vm = clean.match(/^\s*(BUY|SELL|WAIT|HOLD)\b|\b(STRONG\s+BUY|BUY|STRONG\s+SELL|SELL|WAIT|HOLD)\b/i);
+        const tok = (vm?.[1] || vm?.[2] || 'WAIT').toUpperCase();
+        const aiVote = tok.includes('BUY') ? 'BUY' : tok.includes('SELL') ? 'SELL' : 'WAIT';
+        liveAiVerdict = { verdict: 'OK', vote: aiVote, asset: currentAsset, summary: clean, timestamp: Date.now() };
         if (outEl) {
-          outEl.textContent = `AI (${aiConfig.modelName}): ${liveAiVerdict.summary}`;
-          outEl.style.color = '#93c5fd';
+          outEl.textContent = `[${aiVote}] ${aiConfig.modelName}: ${liveAiVerdict.summary}`;
+          outEl.style.color = aiVote === 'BUY' ? 'var(--bull)' : aiVote === 'SELL' ? 'var(--bear)' : '#93c5fd';
         }
-        document.getElementById('masterReason').textContent += ` | AI: ${liveAiVerdict.summary}`;
-        if (userInitiated) showToast(`🧠 Live ${aiConfig.modelName} Consult Complete!`);
+        if (currentCandles.length > 5) {
+          const evalC = getClosedAnalysisCandles(currentCandles);
+          runMultiAgentConsensus(evalC, calculateSMA(evalC, 20), calculateEMA(evalC, 50), calculateRSI(evalC, 2), calculateATR(evalC, 14), calculateDualThrust(evalC, 20));
+        }
+        if (userInitiated) showToast(`🧠 Live AI [${aiVote}] integrated into Consensus!`);
       } catch (e) {
         if (outEl) outEl.textContent = `AI Note: ${e.message.slice(0, 50)}`;
       } finally {
@@ -6790,17 +7016,19 @@
           <div class="telemetry-row"><span>Bearish OB:</span><b>${smc ? fmtPrice(smc.bearishOB.bottom, currentAsset) + ' - ' + fmtPrice(smc.bearishOB.top, currentAsset) : '--'}</b></div>
           <div class="telemetry-row"><span>Verdict:</span><b>${smc?.smcVerdict || 'WAIT'}</b></div>`;
       } else if (agentKey === 'signal') {
-        title.textContent = 'SIGNAL • DUALTHRUST & RSI(2)';
+        title.textContent = 'SIGNAL • DUALTHRUST, RSI(2) & RVOL';
         content.innerHTML = `
           <div class="telemetry-row"><span>RSI(2) Closed:</span><b>${document.getElementById('valRsi').textContent}</b></div>
           <div class="telemetry-row"><span>ATR(14) Closed:</span><b>${document.getElementById('valAtr').textContent}</b></div>
+          <div class="telemetry-row"><span>Rel Volume (RVOL):</span><b>${(lastConsensusVotes.rvol || 1).toFixed(2)}x avg(20)</b></div>
           <div class="telemetry-row"><span>Strategy Bias:</span><b>${currentAsset === 'XAUTUSD' ? 'With-Trend RSI2 + DT' : 'DT Breakout + Deep Pullback'}</b></div>`;
       } else if (agentKey === 'trend') {
         const htf = htfRegimeCache[currentAsset];
-        title.textContent = 'TREND • EMA20/50 & 1H EMA200';
+        const adxV = lastConsensusVotes.adx || 25;
+        title.textContent = 'TREND • EMA20/50, ADX(14) & 1H EMA200';
         content.innerHTML = `
-          <div class="telemetry-row"><span>SMA20:</span><b>${document.getElementById('overlaySma').textContent}</b></div>
-          <div class="telemetry-row"><span>EMA50:</span><b>${document.getElementById('overlayEma').textContent}</b></div>
+          <div class="telemetry-row"><span>SMA20 / EMA50:</span><b>${document.getElementById('overlaySma').textContent} / ${document.getElementById('overlayEma').textContent}</b></div>
+          <div class="telemetry-row"><span>ADX(14) Strength:</span><b style="color:${adxV < 18 ? 'var(--gold)' : 'var(--bull)'}">${adxV.toFixed(1)} (${adxV < 18 ? 'CHOP PAUSE' : 'TRENDING'})</b></div>
           <div class="telemetry-row"><span>1H EMA200 Bias:</span><b>${htf?.bias || 'SYNCING'} (${htf?.ema200 ? fmtPrice(htf.ema200, currentAsset) : '--'})</b></div>
           <div class="telemetry-row"><span>24h High / Low:</span><b>${document.getElementById('high24').textContent} / ${document.getElementById('low24').textContent}</b></div>`;
       } else if (agentKey === 'risk') {
@@ -6815,16 +7043,17 @@
         content.innerHTML = `
           <div class="telemetry-row"><span>Active Mark:</span><b>${fmtPrice(mark, currentAsset)}</b></div>
           <div class="telemetry-row"><span>SL Multiplier:</span><b>${prof.slAtrMult || 1.5}x ATR (${fmtPrice(slDist, currentAsset)} dist)</b></div>
-          <div class="telemetry-row"><span>Delta Fee Load:</span><b style="color:${fg.passed ? 'var(--bull)' : 'var(--bear)'}">${fg.costPctOfSl.toFixed(1)}% of 1R (${fg.passed ? 'OK' : 'VETO'})</b></div>
+          <div class="telemetry-row"><span>${fg.isMt5 ? 'MT5 Spread Load' : 'Delta Fee Load'}:</span><b style="color:${fg.passed ? 'var(--bull)' : 'var(--bear)'}">${fg.costPctOfSl.toFixed(1)}% of 1R (${fg.passed ? 'OK' : 'VETO'})</b></div>
           <div class="telemetry-row"><span>UTC Session (07-20):</span><b style="color:${sessOk ? 'var(--bull)' : 'var(--gold)'}">${sessOk ? 'LIQUID OPEN' : 'OFF-HOURS PAUSED'}</b></div>
           <div class="telemetry-row"><span>Today Realized:</span><b>${effDaily.realizedR >= 0 ? '+' : ''}${effDaily.realizedR.toFixed(2)}R ($${effDaily.realizedPnlDollars.toFixed(2)})</b></div>
           <div class="telemetry-row"><span>Gate Status:</span><b style="color:${(halted || !fg.passed) ? 'var(--bear)' : 'var(--bull)'}">${halted ? 'DAILY HALT VETO' : !fg.passed ? 'FEE GATE VETO' : 'APPROVED'}</b></div>`;
       } else if (agentKey === 'news') {
         title.textContent = 'NEWS • LIVE SENTIMENT SENTINEL';
         content.innerHTML = `
+          <div class="telemetry-row"><span>Scope Rule:</span><b>${currentAsset === 'XAUTUSD' ? 'Gold Macro Neutral (F&G Excluded)' : 'BTCUSD Crypto Sentiment Active'}</b></div>
           <div class="telemetry-row"><span>Fear &amp; Greed:</span><b>${liveNewsState.fearGreedVal} (${liveNewsState.fearGreedClass})</b></div>
           <div class="telemetry-row"><span>Top Headline:</span><b>${liveNewsState.headline}</b></div>
-          <div class="telemetry-row"><span>Funding Rate:</span><b>${document.getElementById('valFunding').textContent}</b></div>`;
+          <div class="telemetry-row"><span>Funding / Spot:</span><b>${document.getElementById('valFunding').textContent}</b></div>`;
       } else {
         title.textContent = deltaTradingMode === 'mt5' ? 'EXEC • MT5 COPILOT ROUTING' : 'EXEC • DELTA INDIA ROUTING';
         content.innerHTML = `
