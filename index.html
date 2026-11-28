@@ -1626,6 +1626,46 @@
     }
     .telemetry-row span { color: var(--text-muted); }
     .telemetry-row b { color: #fff; text-align: right; }
+
+    .btn-panic-close {
+      background: var(--bear-bg);
+      border: 1px solid var(--bear-border);
+      color: var(--bear);
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-panic-close:active { background: var(--bear); color: #fff; }
+    .btn-ai-consult.on {
+      background: var(--bull-bg);
+      border-color: var(--bull);
+      color: var(--bull);
+    }
+    .confirm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .confirm-cell {
+      background: #080a0f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-family: var(--mono);
+    }
+    .confirm-cell span { display: block; font-size: 8.5px; color: var(--text-dim); margin-bottom: 2px; }
+    .confirm-cell b { font-size: 11px; color: #fff; }
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+    .agent-vote.halt { background: var(--bear-bg); color: var(--bear); border: 1px solid var(--bear); }
   </style>
 </head>
 <body>
@@ -1743,6 +1783,7 @@
             <button type="button" class="ind-pill active" id="indSma" onclick="toggleIndicator('sma')">SMA</button>
             <button type="button" class="ind-pill active" id="indEma" onclick="toggleIndicator('ema')">EMA</button>
             <button type="button" class="ind-pill active" id="indDt" onclick="toggleIndicator('dt')">DT</button>
+            <button type="button" class="ind-pill active" id="indLevels" onclick="toggleIndicator('levels')">LVLS</button>
             <button type="button" class="ind-pill" onclick="fitChartView()" title="Reset Chart Zoom">FIT</button>
           </div>
         </div>
@@ -1903,8 +1944,11 @@
         </div>
 
         <div class="ai-consult-bar">
-          <span id="aiLiveVerdictText" style="color:var(--text-muted)">AI Consult: Ready (Add AI Key in Settings)</span>
-          <button type="button" class="btn-ai-consult" id="btnConsultAi" onclick="runLiveAiConsult(true)">🤖 CONSULT AI</button>
+          <span id="aiLiveVerdictText" style="color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;">AI Consult: Ready</span>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button type="button" class="btn-ai-consult" id="btnAutoAiToggle" onclick="toggleAutoAiConsult()" title="Auto-Consult AI on candle open/close">AUTO AI: OFF</button>
+            <button type="button" class="btn-ai-consult" id="btnConsultAi" onclick="runLiveAiConsult(true)">🤖 CONSULT</button>
+          </div>
         </div>
 
         <div class="auto-trade-master-row">
@@ -2041,6 +2085,7 @@
             <div style="display:flex; align-items:center; gap:5px;">
               <span class="dex-tag" style="color:var(--bull); font-size:9px;" id="accMarginLevelTag">SAFE</span>
               <button type="button" class="ind-pill" onclick="syncDeltaAccount(true)">↻ SYNC</button>
+              <button type="button" class="btn-panic-close" onclick="panicCloseAllPositions()" title="Close All Open Positions Immediately">🚨 CLOSE ALL</button>
             </div>
           </div>
           <div class="margin-ribbon-metrics">
@@ -2112,10 +2157,10 @@
             <div class="fitted-lot-input-wrap">
               <input type="number" id="mOrderLot" value="0.05" step="0.001" min="0.001" oninput="updateManualPreview()">
               <div class="fitted-pct-chips">
+                <button type="button" class="pct-chip" onclick="setLotByRiskPct()" style="border-color:var(--brand); color:#38bdf8;" title="Size Lot from Profile Risk %">🎯 Risk</button>
                 <button type="button" class="pct-chip" onclick="setLotPercent(10)">10%</button>
                 <button type="button" class="pct-chip" onclick="setLotPercent(25)">25%</button>
                 <button type="button" class="pct-chip" onclick="setLotPercent(50)">50%</button>
-                <button type="button" class="pct-chip" onclick="setLotPercent(100)">100%</button>
               </div>
             </div>
           </div>
@@ -2477,6 +2522,7 @@
           </div>
 
           <button type="button" class="btn-save-settings" onclick="saveActiveProfile()">SAVE PROFILE CONFIGURATION</button>
+          <button type="button" class="btn-pos-act" style="width:100%; margin-top:6px;" onclick="resetDailyHalt()">🛡️ RESET TODAY'S DAILY LOSS HALT (<span id="lblDailyRStatus">0.00R</span>)</button>
         </div>
 
         <!-- SAFE GITHUB UPDATER -->
@@ -2532,6 +2578,24 @@
         <button type="button" class="modal-close" onclick="document.getElementById('agentModal').classList.remove('open')">✕</button>
       </div>
       <div id="mAgentContent"></div>
+    </div>
+  </div>
+
+  <!-- REAL LIVE ORDER SAFETY CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="confirmOrderModal" onclick="cancelLiveOrderConfirm()">
+    <div class="modal-sheet" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" style="color:var(--gold);">⚡ CONFIRM REAL LIVE ORDER</div>
+        <button type="button" class="modal-close" onclick="cancelLiveOrderConfirm()">✕</button>
+      </div>
+      <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted); line-height:1.4;">
+        Real funds on <b style="color:var(--bull)">Delta Exchange India</b> will be committed:
+      </div>
+      <div class="confirm-grid" id="confirmOrderGrid"></div>
+      <div class="confirm-actions">
+        <button type="button" class="btn-pos-act" style="padding:10px;" onclick="cancelLiveOrderConfirm()">CANCEL</button>
+        <button type="button" class="btn-submit-fitted buy" id="btnConfirmLiveExec" onclick="proceedLiveOrderConfirm()">CONFIRM LIVE ORDER</button>
+      </div>
     </div>
   </div>
 
@@ -2648,7 +2712,51 @@
       return Number(rounded.toFixed(dec));
     }
 
-    let showSma = true, showEma = true, showDt = true;
+    let showSma = true, showEma = true, showDt = true, showLevels = true;
+    let chartPriceLines = [];
+    let deltaClockOffsetSec = 0;
+    let liveDeltaFills = [];
+    let pendingLiveConfirmCb = null;
+    let isAutoAiConsultOn = localStorage.getItem('neuro_auto_ai_enabled') === '1';
+    let lastAutoAiCandleTime = 0;
+    let lastAutoAiCallMs = 0;
+
+    function getTodayDateStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    let dailyStats = (() => {
+      const saved = JSON.parse(localStorage.getItem('neuro_daily_stats') || 'null');
+      const today = getTodayDateStr();
+      return (saved && saved.date === today) ? saved : { date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false };
+    })();
+    function saveDailyStats() {
+      localStorage.setItem('neuro_daily_stats', JSON.stringify(dailyStats));
+      const lbl = document.getElementById('lblDailyRStatus');
+      if (lbl) lbl.textContent = `${dailyStats.realizedR >= 0 ? '+' : ''}${dailyStats.realizedR.toFixed(2)}R ($${dailyStats.realizedPnlDollars.toFixed(2)})`;
+    }
+    function isDailyHaltTriggered() {
+      if (dailyStats.date !== getTodayDateStr()) {
+        dailyStats = { date: getTodayDateStr(), realizedPnlDollars: 0, realizedR: 0, manualOverride: false };
+        saveDailyStats();
+      }
+      if (dailyStats.manualOverride) return false;
+      const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+      const haltR = parseFloat(prof.dailyHalt) || -3.0;
+      return dailyStats.realizedR <= haltR;
+    }
+    function resetDailyHalt() {
+      dailyStats.manualOverride = true;
+      dailyStats.realizedR = 0;
+      dailyStats.realizedPnlDollars = 0;
+      saveDailyStats();
+      const vrEl = document.getElementById('voteRisk');
+      if (vrEl) { vrEl.textContent = 'PASS'; vrEl.className = 'agent-vote buy'; }
+      if (currentCandles.length > 5) {
+        const sma = calculateSMA(currentCandles, 20), ema = calculateEMA(currentCandles, 50);
+        runMultiAgentConsensus(currentCandles, sma, ema, calculateRSI(currentCandles, 2), calculateATR(currentCandles, 14));
+      }
+      showToast('🛡️ Daily loss halt reset for today.');
+    }
 
     let paperBalance = parseFloat(localStorage.getItem('neuro_paper_balance')) || 10000.00;
     let runningTrades = JSON.parse(localStorage.getItem('neuro_running_trades') || '[]');
@@ -2840,6 +2948,45 @@
         document.getElementById('indDt').classList.toggle('active', showDt);
         if (dtUpperSeries) dtUpperSeries.applyOptions({ visible: showDt });
         if (dtLowerSeries) dtLowerSeries.applyOptions({ visible: showDt });
+      } else if (ind === 'levels') {
+        showLevels = !showLevels;
+        const lvBtn = document.getElementById('indLevels');
+        if (lvBtn) lvBtn.classList.toggle('active', showLevels);
+        updateChartPriceLines();
+      }
+    }
+
+    function updateChartPriceLines() {
+      if (!candleSeries) return;
+      while (chartPriceLines.length > 0) {
+        try { candleSeries.removePriceLine(chartPriceLines.pop()); } catch (e) {}
+      }
+      if (!showLevels) return;
+
+      const smc = smcData[currentAsset];
+      if (smc) {
+        const addLn = (price, title, color, style = 2) => {
+          if (!price || isNaN(price)) return;
+          chartPriceLines.push(candleSeries.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }));
+        };
+        addLn(smc.bullishOB?.bottom, 'Bull OB', '#10b981', 2);
+        addLn(smc.bearishOB?.top, 'Bear OB', '#ef4444', 2);
+        addLn(smc.bsl, 'BSL', '#38bdf8', 3);
+        addLn(smc.ssl, 'SSL', '#f59e0b', 3);
+      }
+
+      // Active positions entry/SL/TP lines for currentAsset
+      if (isDeltaSignedApiReady() && liveDeltaPositions.length) {
+        liveDeltaPositions.filter(p => p.product_symbol === currentAsset).forEach(p => {
+          const entry = parseFloat(p.entry_price);
+          if (entry > 0) chartPriceLines.push(candleSeries.createPriceLine({ price: entry, color: '#ffffff', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: 'LIVE ENTRY' }));
+        });
+      } else {
+        runningTrades.filter(t => t.symbol === currentAsset).forEach(t => {
+          chartPriceLines.push(candleSeries.createPriceLine({ price: t.entryPrice, color: '#ffffff', lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: `${t.side}` }));
+          if (t.sl) chartPriceLines.push(candleSeries.createPriceLine({ price: t.sl, color: '#ef4444', lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: 'SL' }));
+          if (t.tp) chartPriceLines.push(candleSeries.createPriceLine({ price: t.tp, color: '#10b981', lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: 'TP' }));
+        });
       }
     }
 
@@ -3044,6 +3191,13 @@
           detectOrderBlocksAndLiquidity(currentAsset, sorted, atrVal);
           computeAdvanceSetups(currentAsset, sorted, smaData, emaData, rsiVal, atrVal);
           runMultiAgentConsensus(sorted, smaData, emaData, rsiVal, atrVal);
+          updateChartPriceLines();
+
+          if (isAutoAiConsultOn && latest.time !== lastAutoAiCandleTime && (Date.now() - lastAutoAiCallMs >= 60000)) {
+            lastAutoAiCandleTime = latest.time;
+            lastAutoAiCallMs = Date.now();
+            runLiveAiConsult(false);
+          }
 
           updateRunningPositions();
           updateManualPreview();
@@ -3095,6 +3249,9 @@
         deltaWs.onmessage = (evt) => {
           try {
             const msg = JSON.parse(evt.data);
+            if (msg.timestamp && Number(msg.timestamp) > 1e14) {
+              deltaClockOffsetSec = Math.floor(Number(msg.timestamp) / 1e6) - Math.floor(Date.now() / 1000);
+            }
             if (msg.type === 'v2/ticker' && msg.symbol) {
               const p = parseFloat(msg.mark_price || msg.close || msg.spot_price || 0);
               if (p > 0) {
@@ -3505,6 +3662,22 @@
       signals += 1;
       document.getElementById('signalsCounter').textContent = `${signals} signals`;
 
+      // Enforce Daily Loss Halt Gatekeeper
+      const halted = isDailyHaltTriggered();
+      const vrEl = document.getElementById('voteRisk');
+      const drEl = document.getElementById('descRisk');
+      if (halted) {
+        if (vrEl) { vrEl.textContent = 'HALT'; vrEl.className = 'agent-vote halt'; }
+        if (drEl) drEl.textContent = `DAILY HALT (${dailyStats.realizedR.toFixed(2)}R) — Auto Blocked`;
+        document.getElementById('masterActionText').textContent = 'SAFETY HALT';
+        actionEl.className = 'master-action hold';
+        document.getElementById('masterReason').textContent = `🛡️ Daily drawdown limit reached (${dailyStats.realizedR.toFixed(2)}R). Auto-trade paused to protect capital.`;
+        return;
+      } else {
+        if (vrEl) { vrEl.textContent = 'PASS'; vrEl.className = 'agent-vote buy'; }
+        if (drEl) drEl.textContent = `Risk ${prof.riskPct || 1}% • Halt ${prof.dailyHalt || -3}R (Today: ${dailyStats.realizedR.toFixed(2)}R)`;
+      }
+
       if (isAutoTradeGlobalOn) {
         const threshold = parseInt(prof.conviction, 10) || 85;
         if (convictionScore >= threshold && masterVerdict !== 'SAFETY HOLD') {
@@ -3525,13 +3698,13 @@
       return Boolean(k && k.apiKey && k.apiSecret);
     }
 
-    async function deltaSignedRequest(method, path, bodyObj = null, forceMode = deltaTradingMode) {
+    async function deltaSignedRequest(method, path, bodyObj = null, forceMode = deltaTradingMode, retryAttempt = false) {
       const creds = savedDeltaKeys[forceMode];
       if (!creds || !creds.apiKey || !creds.apiSecret) {
         throw new Error(`Missing Delta ${forceMode.toUpperCase()} API Key/Secret`);
       }
       const base = getDeltaRestBase(forceMode);
-      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const timestamp = (Math.floor(Date.now() / 1000) + deltaClockOffsetSec).toString();
       const [purePath, qsPart] = path.split('?');
       const queryStr = qsPart ? ('?' + qsPart) : '';
       const payloadStr = bodyObj ? JSON.stringify(bodyObj) : '';
@@ -3552,7 +3725,15 @@
       const resp = await fetch(`${base}${path}`, fetchOpts);
       const data = await resp.json();
       if (!data.success) {
-        const errMsg = data.error?.message || data.error?.code || JSON.stringify(data.error) || 'Delta API rejected request';
+        const code = data.error?.code || '';
+        const srvTime = data.error?.context?.server_time;
+        if (!retryAttempt && (code === 'expired_signature' || srvTime)) {
+          if (srvTime) {
+            deltaClockOffsetSec = Math.floor(Number(srvTime)) - Math.floor(Date.now() / 1000);
+          }
+          return deltaSignedRequest(method, path, bodyObj, forceMode, true);
+        }
+        const errMsg = data.error?.message || code || JSON.stringify(data.error) || 'Delta API rejected request';
         throw new Error(errMsg);
       }
       return data.result;
@@ -3562,7 +3743,9 @@
       updateExecutionRouteLabels();
       if (!isDeltaSignedApiReady()) {
         liveDeltaWallet.synced = false;
+        liveDeltaFills = [];
         renderAccountAndTradesUI();
+        renderTradeJournal();
         if (showFeedback && deltaTradingMode === 'live') {
           showToast('⚠️ Enter your Delta Real Live API Key & Secret in Settings first.');
         }
@@ -3571,10 +3754,11 @@
 
       try {
         await fetchDeltaProductsMeta(deltaTradingMode);
-        const [balances, positions, orders] = await Promise.all([
+        const [balances, positions, orders, fillsRes] = await Promise.all([
           deltaSignedRequest('GET', '/v2/wallet/balances'),
           deltaSignedRequest('GET', '/v2/positions/margined'),
-          deltaSignedRequest('GET', '/v2/orders?state=open')
+          deltaSignedRequest('GET', '/v2/orders?state=open'),
+          deltaSignedRequest('GET', '/v2/fills?page_size=30').catch(() => [])
         ]);
 
         const primary = (balances || []).find(b => b.asset_symbol === 'USD')
@@ -3593,8 +3777,11 @@
         }
         liveDeltaPositions = Array.isArray(positions) ? positions.filter(p => Number(p.size) !== 0) : [];
         liveDeltaOrders = Array.isArray(orders) ? orders : [];
+        liveDeltaFills = Array.isArray(fillsRes) ? fillsRes : [];
 
         renderAccountAndTradesUI();
+        renderTradeJournal();
+        updateChartPriceLines();
         if (showFeedback) showToast(`✅ Synced ${deltaTradingMode.toUpperCase()} Delta Account! Bal: $${liveDeltaWallet.balance.toFixed(2)}`);
         return true;
       } catch (err) {
@@ -3698,6 +3885,54 @@
       if (descEx) descEx.textContent = `Route: ${lbl} • Delta India v2`;
     }
 
+    function openLiveOrderConfirmModal(details, onConfirmFn) {
+      pendingLiveConfirmCb = onConfirmFn;
+      const grid = document.getElementById('confirmOrderGrid');
+      const btn = document.getElementById('btnConfirmLiveExec');
+      if (btn) btn.className = 'btn-submit-fitted ' + (details.side === 'BUY' ? 'buy' : 'sell');
+      grid.innerHTML = `
+        <div class="confirm-cell"><span>SYMBOL</span><b>${details.symbol}</b></div>
+        <div class="confirm-cell"><span>SIDE / TYPE</span><b style="color:${details.side === 'BUY' ? 'var(--bull)' : 'var(--bear)'}">${details.side} ${details.orderType}</b></div>
+        <div class="confirm-cell"><span>SIZE</span><b>${details.contracts} cts (${details.lots} lots)</b></div>
+        <div class="confirm-cell"><span>LEVERAGE</span><b>${details.leverage}x</b></div>
+        <div class="confirm-cell"><span>ENTRY / REF</span><b>${fmtPrice(details.refPrice, details.symbol)}</b></div>
+        <div class="confirm-cell"><span>EST MARGIN</span><b>$${details.estMargin.toFixed(2)}</b></div>
+        <div class="confirm-cell"><span>STOP LOSS</span><b style="color:var(--bear)">${fmtPrice(details.slPrice, details.symbol)}</b></div>
+        <div class="confirm-cell"><span>TAKE PROFIT</span><b style="color:var(--bull)">${fmtPrice(details.tpPrice, details.symbol)}</b></div>
+      `;
+      document.getElementById('confirmOrderModal').classList.add('open');
+    }
+
+    function cancelLiveOrderConfirm() {
+      pendingLiveConfirmCb = null;
+      document.getElementById('confirmOrderModal').classList.remove('open');
+    }
+
+    async function proceedLiveOrderConfirm() {
+      const fn = pendingLiveConfirmCb;
+      cancelLiveOrderConfirm();
+      if (typeof fn === 'function') await fn();
+    }
+
+    async function panicCloseAllPositions() {
+      if (deltaTradingMode === 'live' || isDeltaSignedApiReady()) {
+        if (!isDeltaSignedApiReady()) return showToast('ℹ️ No live Delta positions configured.');
+        if (liveDeltaPositions.length === 0) return showToast('ℹ️ No open Delta positions to close.');
+        if (!confirm(`🚨 PANIC CLOSE ALL:\nImmediately market-close all ${liveDeltaPositions.length} open ${deltaTradingMode.toUpperCase()} position(s) on Delta Exchange India?`)) return;
+        for (const p of liveDeltaPositions) {
+          await closeRealDeltaPosition(p.product_id, p.size, 1);
+        }
+        return;
+      }
+
+      if (runningTrades.length === 0) return showToast('ℹ️ No open paper positions.');
+      if (!confirm(`🚨 Close all ${runningTrades.length} open paper position(s) immediately?`)) return;
+      for (let i = runningTrades.length - 1; i >= 0; i--) {
+        closePositionByIdx(i, 'PANIC_CLOSE_ALL');
+      }
+      showToast('🚨 All open positions closed.');
+    }
+
     async function executeMasterTrade() {
       const price = liveMarketData[currentAsset].mark || currentCandles[currentCandles.length - 1]?.close;
       if (!price) return showToast('⚠️ Waiting for live price...');
@@ -3719,16 +3954,28 @@
       }
 
       if (isDeltaSignedApiReady()) {
-        try {
-          showToast(`⏳ Sending ${deltaTradingMode.toUpperCase()} Order to Delta...`);
-          await placeDeltaRealOrder({ symbol: currentAsset, side: isLong ? 'buy' : 'sell', orderType: 'MARKET', lots, leverage: lev, slPrice: sl, tpPrice: tp });
-          showToast(`✅ ${deltaTradingMode.toUpperCase()} MASTER ORDER FILLED on Delta!`);
-          switchNavTab('trades');
-          return;
-        } catch (err) {
-          showToast(`❌ Delta Order Rejected: ${err.message}`);
+        const execFn = async () => {
+          try {
+            showToast(`⏳ Sending ${deltaTradingMode.toUpperCase()} Order to Delta...`);
+            await placeDeltaRealOrder({ symbol: currentAsset, side: isLong ? 'buy' : 'sell', orderType: 'MARKET', lots, leverage: lev, slPrice: sl, tpPrice: tp });
+            showToast(`✅ ${deltaTradingMode.toUpperCase()} MASTER ORDER FILLED on Delta!`);
+            switchNavTab('trades');
+          } catch (err) {
+            showToast(`❌ Delta Order Rejected: ${err.message}`);
+          }
+        };
+
+        if (deltaTradingMode === 'live') {
+          const cts = Math.max(1, Math.round(lots / 0.001));
+          openLiveOrderConfirmModal({
+            symbol: currentAsset, side: isLong ? 'BUY' : 'SELL', orderType: 'MARKET',
+            contracts: cts, lots, leverage: lev, refPrice: price,
+            estMargin: (lots * price) / lev, slPrice: sl, tpPrice: tp
+          }, execFn);
           return;
         }
+        await execFn();
+        return;
       }
 
       // Paper Online Simulation
@@ -3743,11 +3990,13 @@
       });
       saveRunningTrades();
       renderAccountAndTradesUI();
+      updateChartPriceLines();
       showToast(`⚡ Paper ${isLong ? 'LONG' : 'SHORT'} Opened @ ${fmtPrice(price, currentAsset)}`);
       switchNavTab('trades');
     }
 
     async function autoExecuteTrade(side, price, slDist, tpDist) {
+      if (isDailyHaltTriggered()) return;
       const isLong = side === 'BUY';
       const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
       const lots = parseFloat(prof.lot) || 0.05;
@@ -3778,6 +4027,7 @@
       });
       saveRunningTrades();
       renderAccountAndTradesUI();
+      updateChartPriceLines();
       showToast(`🤖 Auto-Executed Paper ${side} ${currentAsset} @ ${fmtPrice(price, currentAsset)}`);
     }
 
@@ -3805,25 +4055,37 @@
       }
 
       if (isDeltaSignedApiReady()) {
-        try {
-          showToast(`⏳ Placing ${orderExecType} order on Delta (${deltaTradingMode.toUpperCase()})...`);
-          await placeDeltaRealOrder({
-            symbol: asset,
-            side: isBuy ? 'buy' : 'sell',
-            orderType: orderExecType,
-            lots: lot,
-            leverage: manualLev,
-            limitPrice: refPrice,
-            slPrice,
-            tpPrice
-          });
-          showToast(`✅ Delta ${orderExecType} Order Submitted: ${asset} ${manualSide}`);
-          switchTradeSubTab(orderExecType === 'LIMIT' ? 'orders' : 'positions');
-          return;
-        } catch (err) {
-          showToast(`❌ Delta API Error: ${err.message}`);
+        const execFn = async () => {
+          try {
+            showToast(`⏳ Placing ${orderExecType} order on Delta (${deltaTradingMode.toUpperCase()})...`);
+            await placeDeltaRealOrder({
+              symbol: asset,
+              side: isBuy ? 'buy' : 'sell',
+              orderType: orderExecType,
+              lots: lot,
+              leverage: manualLev,
+              limitPrice: refPrice,
+              slPrice,
+              tpPrice
+            });
+            showToast(`✅ Delta ${orderExecType} Order Submitted: ${asset} ${manualSide}`);
+            switchTradeSubTab(orderExecType === 'LIMIT' ? 'orders' : 'positions');
+          } catch (err) {
+            showToast(`❌ Delta API Error: ${err.message}`);
+          }
+        };
+
+        if (deltaTradingMode === 'live') {
+          const cts = Math.max(1, Math.round(lot / 0.001));
+          openLiveOrderConfirmModal({
+            symbol: asset, side: isBuy ? 'BUY' : 'SELL', orderType: orderExecType,
+            contracts: cts, lots: lot, leverage: manualLev, refPrice,
+            estMargin: (lot * refPrice) / manualLev, slPrice, tpPrice
+          }, execFn);
           return;
         }
+        await execFn();
+        return;
       }
 
       // Paper Online Order
@@ -4088,6 +4350,11 @@
       const pnlDollars = (diff / t.entryPrice) * (t.lots * t.entryPrice * lev);
       paperBalance += pnlDollars;
       localStorage.setItem('neuro_paper_balance', paperBalance.toFixed(2));
+      const riskPerR = Math.max(1, Math.abs(t.entryPrice - (t.sl || t.entryPrice * 0.99)) * t.lots * lev);
+      const tradeR = pnlDollars / riskPerR;
+      dailyStats.realizedPnlDollars += pnlDollars;
+      dailyStats.realizedR += tradeR;
+      saveDailyStats();
       const closed = { ...t, exitPrice: mark, pnlDollars, exitReason: reason, closeTime: new Date().toLocaleTimeString() };
       tradeHistory.unshift(closed);
       localStorage.setItem('neuro_trade_history', JSON.stringify(tradeHistory));
@@ -4140,6 +4407,38 @@
 
     function renderTradeJournal() {
       const container = document.getElementById('journalTradeList');
+      if (isDeltaSignedApiReady()) {
+        const fills = liveDeltaFills || [];
+        document.getElementById('jSubTradeCount').textContent = fills.length;
+        const realizedFills = fills.filter(f => parseFloat(f.realized_pnl || 0) !== 0);
+        const wins = realizedFills.filter(f => parseFloat(f.realized_pnl || 0) > 0);
+        document.getElementById('jSubWinRate').textContent = (realizedFills.length ? ((wins.length / realizedFills.length) * 100).toFixed(1) : 0) + '%';
+        const totalPnl = fills.reduce((acc, f) => acc + parseFloat(f.realized_pnl || 0), 0);
+        const pnlEl = document.getElementById('jSubNetPnl');
+        pnlEl.textContent = `${totalPnl >= 0 ? '+' : ''}$${totalPnl.toFixed(2)}`;
+        pnlEl.style.color = totalPnl >= 0 ? 'var(--bull)' : 'var(--bear)';
+
+        if (!fills.length) {
+          container.innerHTML = `<div style="color:var(--text-muted); font-size:10px; text-align:center; padding:12px;">No Delta ${deltaTradingMode.toUpperCase()} fills found yet.</div>`;
+          return;
+        }
+        const prodMap = {};
+        Object.entries(deltaProductsCache[deltaTradingMode] || {}).forEach(([sym, m]) => { prodMap[m.id] = sym; });
+        container.innerHTML = fills.map(f => {
+          const sym = f.product_symbol || prodMap[f.product_id] || `#${f.product_id}`;
+          const pnl = parseFloat(f.realized_pnl || 0);
+          const fee = parseFloat(f.fee || 0);
+          const tsMs = f.created_at ? Math.floor(Number(f.created_at) / 1000) : Date.now();
+          const tStr = new Date(tsMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          return `
+            <div style="background:#080a0f; border:1px solid var(--border); padding:7px 9px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; font-size:9.5px;">
+              <div><b style="color:${f.side === 'buy' ? 'var(--bull)' : 'var(--bear)'}">${f.side.toUpperCase()}</b> ${sym} (${f.size} cts)<div style="color:var(--text-dim)">@ $${parseFloat(f.price || 0).toFixed(sym === 'XAUTUSD' ? 2 : 1)} • Fee $${fee.toFixed(3)} • ${tStr}</div></div>
+              <div style="text-align:right;"><b style="color:${pnl >= 0 ? 'var(--bull)' : 'var(--bear)'}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</b><div style="font-size:8px; color:var(--text-dim)">${f.liquidity || 'FILL'}</div></div>
+            </div>`;
+        }).join('');
+        return;
+      }
+
       document.getElementById('jSubTradeCount').textContent = tradeHistory.length;
       const wins = tradeHistory.filter(t => t.pnlDollars > 0);
       document.getElementById('jSubWinRate').textContent = (tradeHistory.length ? ((wins.length / tradeHistory.length) * 100).toFixed(1) : 0) + '%';
@@ -4225,6 +4524,23 @@
       manualLev = Math.max(1, parseFloat(val) || 1);
       document.getElementById('mOrderLevInput').value = manualLev;
       updateManualPreview();
+    }
+
+    function setLotByRiskPct() {
+      const asset = document.getElementById('mOrderAsset').value;
+      const mark = liveMarketData[asset].mark || currentCandles[currentCandles.length - 1]?.close;
+      if (!mark) return;
+      const baseBal = (isDeltaSignedApiReady() && liveDeltaWallet.synced && liveDeltaWallet.available > 0) ? liveDeltaWallet.available : paperBalance;
+      const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+      const riskPct = parseFloat(prof.riskPct) || 1.0;
+      const riskDollars = baseBal * (riskPct / 100);
+      const customSl = parseFloat(document.getElementById('mOrderCustomSl').value);
+      const atr = parseFloat(document.getElementById('valAtr').textContent) || (asset === 'BTCUSD' ? 250 : 3);
+      const slDist = customSl ? Math.abs(mark - customSl) : (asset === 'BTCUSD' ? Math.max(atr * 1.5, 300) : Math.max(atr * 1.5, 3.0));
+      const riskLot = Math.max(0.001, parseFloat((riskDollars / (slDist || 1)).toFixed(3)));
+      document.getElementById('mOrderLot').value = riskLot;
+      updateManualPreview();
+      showToast(`🎯 Risk Lot (${riskPct}% = $${riskDollars.toFixed(2)}): ${riskLot} lots`);
     }
 
     function setLotPercent(pct) {
@@ -4392,7 +4708,13 @@
     }
 
     function toggleAutoTradeGlobal() {
-      isAutoTradeGlobalOn = !isAutoTradeGlobalOn;
+      const next = !isAutoTradeGlobalOn;
+      if (next && deltaTradingMode === 'live') {
+        if (!confirm('⚡ REAL LIVE AUTO-TRADE WARNING:\n\nEnabling AUTO-TRADE in REAL LIVE mode allows the bot to place REAL MONEY leveraged orders on Delta Exchange India automatically.\n\nConfirm enabling Live Auto-Trade?')) {
+          return;
+        }
+      }
+      isAutoTradeGlobalOn = next;
       localStorage.setItem('neuro_auto_trade_enabled', isAutoTradeGlobalOn ? '1' : '0');
       updateAutoTradeUI(isAutoTradeGlobalOn);
       showToast(isAutoTradeGlobalOn ? '🟢 AUTO-TRADE BOT ON' : '⏸️ AUTO-TRADE PAUSED (MANUAL)');
@@ -4648,6 +4970,43 @@
       document.getElementById('mqAiModel2').textContent = name;
     }
 
+    function updateAutoAiUI() {
+      const btn = document.getElementById('btnAutoAiToggle');
+      if (btn) {
+        btn.className = isAutoAiConsultOn ? 'btn-ai-consult on' : 'btn-ai-consult';
+        btn.textContent = isAutoAiConsultOn ? 'AUTO AI: ON' : 'AUTO AI: OFF';
+      }
+    }
+
+    function toggleAutoAiConsult() {
+      isAutoAiConsultOn = !isAutoAiConsultOn;
+      localStorage.setItem('neuro_auto_ai_enabled', isAutoAiConsultOn ? '1' : '0');
+      updateAutoAiUI();
+      showToast(isAutoAiConsultOn
+        ? '🤖 Auto AI Review ON (runs cleanly on candle close / switch, ≥60s cooldown)'
+        : '⏸️ Auto AI Review OFF');
+      if (isAutoAiConsultOn && (Date.now() - lastAutoAiCallMs >= 60000)) {
+        lastAutoAiCallMs = Date.now();
+        runLiveAiConsult(false);
+      }
+    }
+
+    async function smartFetchJson(url, fetchOpts = {}) {
+      if (url.includes('integrate.api.nvidia.com') && window.AndroidHttpBridge && typeof window.AndroidHttpBridge.request === 'function') {
+        const resStr = window.AndroidHttpBridge.request(
+          url,
+          fetchOpts.method || 'GET',
+          JSON.stringify(fetchOpts.headers || {}),
+          fetchOpts.body || ''
+        );
+        const parsed = JSON.parse(resStr);
+        if (parsed.error) throw new Error(parsed.error);
+        return JSON.parse(parsed.body || '{}');
+      }
+      const r = await fetch(url, fetchOpts);
+      return await r.json();
+    }
+
     async function callLiveAiPrompt(promptText, maxTokens = 80) {
       const provider = aiConfig.provider;
       const model = aiConfig.modelName;
@@ -4657,7 +5016,7 @@
 
       if (provider === 'gemini') {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-        const r = await fetch(url, {
+        const d = await smartFetchJson(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -4665,13 +5024,12 @@
             generationConfig: { maxOutputTokens: maxTokens }
           })
         });
-        const d = await r.json();
         if (d.candidates?.[0]?.content?.parts?.[0]?.text) return d.candidates[0].content.parts[0].text.trim();
         throw new Error(d.error?.message || 'Gemini rejected request');
       }
 
       if (provider === 'claude') {
-        const r = await fetch('https://api.anthropic.com/v1/messages', {
+        const d = await smartFetchJson('https://api.anthropic.com/v1/messages', {
           method: 'POST',
           headers: {
             'x-api-key': key,
@@ -4681,7 +5039,6 @@
           },
           body: JSON.stringify({ model: model || 'claude-3-7-sonnet-20250219', max_tokens: maxTokens, messages: [{ role: 'user', content: promptText }] })
         });
-        const d = await r.json();
         if (d.content?.[0]?.text) return d.content[0].text.trim();
         throw new Error(d.error?.message || 'Claude rejected request');
       }
@@ -4694,12 +5051,11 @@
       };
       const ep = endpoints[provider];
       if (!ep) throw new Error('Unsupported provider');
-      const r = await fetch(ep, {
+      const d = await smartFetchJson(ep, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ model, messages: [{ role: 'user', content: promptText }], max_tokens: maxTokens })
       });
-      const d = await r.json();
       if (d.choices?.[0]?.message?.content) return d.choices[0].message.content.trim();
       throw new Error(d.error?.message || `${provider} rejected request`);
     }
@@ -4748,7 +5104,7 @@
       } catch (e) {
         if (outEl) outEl.textContent = `AI Note: ${e.message.slice(0, 50)}`;
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '🤖 CONSULT AI'; }
+        if (btn) { btn.disabled = false; btn.textContent = '🤖 CONSULT'; }
       }
     }
 
@@ -4846,11 +5202,14 @@
           <div class="telemetry-row"><span>EMA50:</span><b>${document.getElementById('overlayEma').textContent}</b></div>
           <div class="telemetry-row"><span>24h High / Low:</span><b>${document.getElementById('high24').textContent} / ${document.getElementById('low24').textContent}</b></div>`;
       } else if (agentKey === 'risk') {
+        const halted = isDailyHaltTriggered();
         title.textContent = 'RISK • POSITION SIZING';
         content.innerHTML = `
           <div class="telemetry-row"><span>Active Mark:</span><b>${fmtPrice(mark, currentAsset)}</b></div>
+          <div class="telemetry-row"><span>Risk / Trade:</span><b>${savedProfiles[activeProfileKey]?.riskPct || 1}%</b></div>
           <div class="telemetry-row"><span>Leverage:</span><b>${savedProfiles[activeProfileKey]?.leverage || 5}x</b></div>
-          <div class="telemetry-row"><span>Gate Status:</span><b style="color:var(--bull)">APPROVED</b></div>`;
+          <div class="telemetry-row"><span>Today Realized:</span><b>${dailyStats.realizedR.toFixed(2)}R ($${dailyStats.realizedPnlDollars.toFixed(2)})</b></div>
+          <div class="telemetry-row"><span>Gate Status:</span><b style="color:${halted ? 'var(--bear)' : 'var(--bull)'}">${halted ? 'DAILY HALT VETO' : 'APPROVED'}</b></div>`;
       } else if (agentKey === 'news') {
         title.textContent = 'NEWS • LIVE SENTIMENT SENTINEL';
         content.innerHTML = `
@@ -4914,6 +5273,8 @@
     // 15. BOOTSTRAP INITIALIZATION
     // =========================================================================
     (async function bootstrapApp() {
+      saveDailyStats();
+      updateAutoAiUI();
       updateAutoTradeUI(isAutoTradeGlobalOn);
       switchGlobalStrategyProfile(activeProfileKey, true);
       onAiProviderChange(true);
