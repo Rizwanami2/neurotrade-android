@@ -55,7 +55,7 @@ echo "[4/7] Downloading MetaTrader 5 installer & initializing Wine prefix..."
 mkdir -p "${APP_HOME}/mt5-bridge" "${APP_HOME}/mt5-installer"
 cp -r "${SCRIPT_DIR}/relay" "${APP_HOME}/mt5-bridge/"
 cp -r "${SCRIPT_DIR}/mt5-ea" "${APP_HOME}/mt5-bridge/"
-chown -R "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge" "${APP_HOME}/mt5-installer"
+sudo chown -R "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge" "${APP_HOME}/mt5-installer"
 
 if [[ ! -f "${APP_HOME}/mt5-installer/mt5setup.exe" ]]; then
   wget -O "${APP_HOME}/mt5-installer/mt5setup.exe" "${MT5_URL}"
@@ -100,7 +100,8 @@ sudo tee "${APP_HOME}/mt5-bridge/run-mt5.sh" >/dev/null <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 export DISPLAY=:99
-Xvfb :99 -screen 0 1024x768x16 &
+rm -f /tmp/.X99-lock /tmp/.X11-unix/X99
+Xvfb :99 -screen 0 1024x768x16 -nolisten tcp -ac &
 XVFB_PID=$!
 sleep 2
 fluxbox >/dev/null 2>&1 &
@@ -113,8 +114,8 @@ fi
 wine "$TERM_EXE" /portable
 wait $XVFB_PID || true
 EOF
-chmod +x "${APP_HOME}/mt5-bridge/run-mt5.sh"
-chown "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge/run-mt5.sh"
+sudo chmod +x "${APP_HOME}/mt5-bridge/run-mt5.sh"
+sudo chown "${APP_USER}:${APP_USER}" "${APP_HOME}/mt5-bridge/run-mt5.sh"
 
 sudo tee /etc/systemd/system/neurotrade-mt5-xvfb.service >/dev/null <<EOF
 [Unit]
@@ -124,6 +125,7 @@ After=neurotrade-relay.service
 [Service]
 Type=simple
 User=${APP_USER}
+Environment=HOME=${APP_HOME}
 WorkingDirectory=${APP_HOME}/mt5-bridge
 ExecStart=/usr/bin/env bash ${APP_HOME}/mt5-bridge/run-mt5.sh
 Restart=on-failure
