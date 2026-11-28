@@ -1,0 +1,9 @@
+{
+  "versionCode": 3,
+  "versionName": "1.2",
+  "tag": "v1.2",
+  "apkName": "NEUROTRADE_v1.2.apk",
+  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.2.apk",
+  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.2/NEUROTRADE_v1.2.apk",
+  "notes": "In-app automatic APK downloader & Android installer, MT5 Copilot Settings & multi-asset hardening"
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>NEUROTRADE AI • BTC & GOLD Delta Terminal v1.1</title>
+  <title>NEUROTRADE AI • BTC & GOLD Delta Terminal v1.2</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -1799,7 +1799,7 @@
     <!-- GitHub Update Notification Banner -->
     <div class="update-banner" id="updateBanner">
       <div id="updateBannerText">⚡ Update ready on GitHub!</div>
-      <button type="button" class="btn-update-now" onclick="safeAppUpdate()">SAFE UPDATE</button>
+      <button type="button" class="btn-update-now" id="btnUpdateBanner" onclick="safeAppUpdate()">SAFE UPDATE</button>
     </div>
 
     <!-- Top Live Marquee -->
@@ -1821,7 +1821,7 @@
     <header>
       <div class="brand-group">
         <div class="brand-icon">Δ</div>
-        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.1</span></div>
+        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.2</span></div>
       </div>
       <div class="header-right">
         <div class="delta-mode-pill demo" id="hdrDeltaModePill" onclick="toggleGlobalDeltaMode()" title="Switch Demo / Real Live">
@@ -2863,10 +2863,10 @@
         <div class="settings-section">
           <div class="settings-title">
             <span>APP UPDATER</span>
-            <span class="dex-tag" id="appVersionTag">v1.1</span>
+            <span class="dex-tag" id="appVersionTag">v1.2</span>
           </div>
           <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-bottom:8px">
-            Syncs latest code from GitHub while preserving all API keys, balances, and trade history.
+            Checks latest Web UI &amp; Android APK release automatically while preserving all API keys, balances, and trade history.
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:8px; margin-bottom:8px; font-family:var(--mono); font-size:9.5px; gap:8px;">
             <div style="min-width:0; flex:1;">
@@ -2874,6 +2874,22 @@
               <b style="color:#fff; display:block; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="ghCommitText">Checking GitHub...</b>
             </div>
             <button type="button" class="btn-test-ai" onclick="checkGitHubUpdate()">Check</button>
+          </div>
+          <div id="apkUpdateBox" style="background:#080a0f; border:1px solid rgba(56, 189, 248, 0.25); border-radius:6px; padding:8px; margin-bottom:8px; font-family:var(--mono); font-size:9.5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+              <span style="color:var(--text-dim);">Android APK:</span>
+              <b id="apkStatusText" style="color:#38bdf8;">Checking APK release...</b>
+            </div>
+            <div id="apkProgressWrap" style="display:none; margin-bottom:6px;">
+              <div style="height:6px; width:100%; background:#161b26; border-radius:4px; overflow:hidden;">
+                <div id="apkProgressBar" style="height:100%; width:0%; background:var(--bull); transition:width 0.2s;"></div>
+              </div>
+              <div id="apkProgressLabel" style="font-size:9px; color:var(--text-muted); margin-top:4px; word-break:break-word;">Preparing APK download...</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-test-ai" id="btnAutoApkUpdate" style="flex:1; min-width:140px; padding:8px; border-color:rgba(16,185,129,0.45); color:#fff; background:rgba(16,185,129,0.14);" onclick="triggerAutoApkUpdate()">📲 DOWNLOAD APK</button>
+              <button type="button" class="btn-test-ai" id="btnCopyApkLink" style="padding:8px 10px;" onclick="copyLatestApkLink()">📋 COPY LINK</button>
+            </div>
           </div>
           <button type="button" class="btn-pos-act" style="width:100%; padding:9px;" onclick="safeAppUpdate()">
             🔄 SAFE UPDATE &amp; RELOAD (DATA PRESERVED)
@@ -7139,6 +7155,7 @@
         loadMt5SettingsToUI();
         setGlobalDeltaEnv(deltaTradingMode, true);
         onAiProviderChange(true);
+        renderApkUpdaterUI();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -7269,12 +7286,158 @@
       toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
     }
 
+    const WEB_UI_VERSION = '1.2';
+    let latestApkMeta = {
+      versionCode: 3,
+      versionName: '1.2',
+      tag: 'v1.2',
+      apkName: 'NEUROTRADE_v1.2.apk',
+      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.2.apk',
+      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.2/NEUROTRADE_v1.2.apk',
+      notes: ''
+    };
+
+    function getInstalledApkInfo() {
+      const br = window.AndroidHttpBridge;
+      const isWv = Boolean(br) || /\bwv\b/i.test(navigator.userAgent || '');
+      if (br && typeof br.getAppVersionCode === 'function') {
+        return {
+          isAndroidApk: true,
+          hasNativeUpdater: typeof br.downloadAndInstallApk === 'function',
+          versionCode: Number(br.getAppVersionCode()) || 1,
+          versionName: String(typeof br.getAppVersionName === 'function' ? br.getAppVersionName() : WEB_UI_VERSION)
+        };
+      }
+      return {
+        isAndroidApk: isWv,
+        hasNativeUpdater: false,
+        versionCode: isWv ? 1 : 0,
+        versionName: isWv ? '1.0' : WEB_UI_VERSION
+      };
+    }
+
+    function renderApkUpdaterUI() {
+      const info = getInstalledApkInfo();
+      const verTag = document.getElementById('appVersionTag');
+      const statusEl = document.getElementById('apkStatusText');
+      const btnEl = document.getElementById('btnAutoApkUpdate');
+      const hasApkUpdate = info.isAndroidApk && Number(latestApkMeta.versionCode || 0) > info.versionCode;
+      if (verTag) {
+        verTag.textContent = info.isAndroidApk ? `APK v${info.versionName} • Web v${WEB_UI_VERSION}` : `v${WEB_UI_VERSION}`;
+      }
+      if (statusEl) {
+        if (hasApkUpdate) {
+          statusEl.textContent = `⬆️ v${latestApkMeta.versionName} Available (Installed: v${info.versionName})`;
+          statusEl.style.color = '#f59e0b';
+        } else if (info.isAndroidApk) {
+          statusEl.textContent = `✓ APK v${info.versionName} Up to Date`;
+          statusEl.style.color = 'var(--bull)';
+        } else {
+          statusEl.textContent = `📦 APK v${latestApkMeta.versionName} Available`;
+          statusEl.style.color = '#38bdf8';
+        }
+      }
+      if (btnEl && !btnEl.disabled) {
+        btnEl.textContent = hasApkUpdate
+          ? (info.hasNativeUpdater ? `📲 AUTO INSTALL v${latestApkMeta.versionName}` : `📲 GET APK v${latestApkMeta.versionName} (CHROME)`)
+          : `📲 DOWNLOAD APK v${latestApkMeta.versionName}`;
+      }
+    }
+
+    function onNativeApkProgress(payload) {
+      const wrap = document.getElementById('apkProgressWrap');
+      const bar = document.getElementById('apkProgressBar');
+      const lbl = document.getElementById('apkProgressLabel');
+      const btn = document.getElementById('btnAutoApkUpdate');
+      const status = String(payload?.status || '');
+      const pct = Math.max(0, Math.min(100, Number(payload?.percent) || 0));
+      const msg = String(payload?.message || '');
+      if (wrap) wrap.style.display = 'block';
+      if (bar) {
+        bar.style.width = `${pct}%`;
+        bar.style.background = status === 'error' ? 'var(--bear)' : status === 'permission' ? 'var(--gold)' : 'var(--bull)';
+      }
+      if (lbl) lbl.textContent = msg || status;
+      if (btn) btn.disabled = status === 'downloading';
+      if (status === 'ready' || status === 'permission' || status === 'error') {
+        showToast(status === 'error' ? `❌ ${msg}` : status === 'permission' ? `⚙️ ${msg}` : `✅ ${msg}`);
+        if (status !== 'downloading') renderApkUpdaterUI();
+      }
+    }
+    window.onNativeApkProgress = onNativeApkProgress;
+
+    function triggerAutoApkUpdate() {
+      const info = getInstalledApkInfo();
+      const targetUrl = latestApkMeta.apkUrl || latestApkMeta.releaseUrl;
+      const fileName = latestApkMeta.apkName || 'NEUROTRADE_update.apk';
+      if (window.AndroidHttpBridge && typeof window.AndroidHttpBridge.downloadAndInstallApk === 'function') {
+        try {
+          const rawRes = window.AndroidHttpBridge.downloadAndInstallApk(targetUrl, fileName);
+          const parsed = JSON.parse(rawRes || '{}');
+          if (!parsed.started) {
+            showToast(`⚠️ ${parsed.error || 'Could not start APK download'}`);
+          } else {
+            const btn = document.getElementById('btnAutoApkUpdate');
+            if (btn) btn.disabled = true;
+            onNativeApkProgress({ status: 'downloading', percent: 2, message: `Downloading ${fileName}...` });
+          }
+        } catch (err) {
+          showToast(`❌ APK Updater error: ${err.message}`);
+        }
+        return;
+      }
+
+      if (info.isAndroidApk) {
+        copyTextClip(targetUrl, 'APK Link');
+        onNativeApkProgress({
+          status: 'permission',
+          percent: 100,
+          message: 'Legacy APK WebView cannot self-install — APK link copied! Open Chrome & paste link to download.'
+        });
+      } else {
+        showToast(`📥 Downloading ${fileName}...`);
+      }
+
+      const a = document.createElement('a');
+      a.href = targetUrl;
+      a.download = fileName;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function copyLatestApkLink() {
+      return copyTextClip(latestApkMeta.apkUrl || latestApkMeta.releaseUrl, 'APK Download URL');
+    }
+
     async function checkGitHubUpdate() {
       const el = document.getElementById('ghCommitText');
+      const info = getInstalledApkInfo();
+      try {
+        const verRes = await fetch(`https://rizwanami2.github.io/neurotrade-android/version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (verRes.ok) {
+          const vJson = await verRes.json();
+          if (vJson && Number(vJson.versionCode) > 0) {
+            latestApkMeta = Object.assign({}, latestApkMeta, vJson);
+          }
+        }
+      } catch (e) {}
+
+      const hasApkUpdate = info.isAndroidApk && Number(latestApkMeta.versionCode || 0) > info.versionCode;
+      if (hasApkUpdate) {
+        document.getElementById('updateBannerText').textContent = `📲 APK v${latestApkMeta.versionName} Available (Installed v${info.versionName})`;
+        const bBtn = document.getElementById('btnUpdateBanner');
+        if (bBtn) bBtn.textContent = info.hasNativeUpdater ? 'INSTALL APK' : 'GET APK';
+        document.getElementById('updateBanner').classList.add('visible');
+      }
+
       try {
         const r = await fetch(`https://api.github.com/repos/Rizwanami2/neurotrade-android/commits/main?t=${Date.now()}`, { cache: 'no-store' });
         if (!r.ok) {
           el.textContent = r.status === 403 ? 'GitHub API rate limit (cached)' : `GitHub HTTP ${r.status}`;
+          renderApkUpdaterUI();
           return;
         }
         const json = await r.json();
@@ -7283,8 +7446,10 @@
           const msg = json.commit.message.split('\n')[0];
           el.textContent = `${sha}: ${msg}`;
           const prev = localStorage.getItem('neuro_last_commit_sha');
-          if (prev && prev !== sha) {
+          if (!hasApkUpdate && prev && prev !== sha) {
             document.getElementById('updateBannerText').textContent = `⚡ New Update (${sha}): ${msg.slice(0, 32)}`;
+            const bBtn = document.getElementById('btnUpdateBanner');
+            if (bBtn) bBtn.textContent = 'SAFE UPDATE';
             document.getElementById('updateBanner').classList.add('visible');
           }
           localStorage.setItem('neuro_last_commit_sha', sha);
@@ -7294,9 +7459,16 @@
       } catch (e) {
         el.textContent = 'Synced with GitHub';
       }
+      renderApkUpdaterUI();
     }
 
     function safeAppUpdate() {
+      const info = getInstalledApkInfo();
+      if (info.isAndroidApk && Number(latestApkMeta.versionCode || 0) > info.versionCode) {
+        switchNavTab('settings');
+        triggerAutoApkUpdate();
+        return;
+      }
       const bust = '?v=' + Date.now();
       if (window.location.href.includes('/android_asset/')) {
         window.location.href = 'https://rizwanami2.github.io/neurotrade-android/neurotrade_mobile.html' + bust;
@@ -7404,6 +7576,7 @@
       onAiProviderChange(true);
       setGlobalDeltaEnv(deltaTradingMode, true);
       updateChartSourceUI();
+      renderApkUpdaterUI();
       syncActiveStreamConnection();
       fetchDeltaCandles();
       renderTradeJournal();
@@ -7452,6 +7625,7 @@
       onAiProviderChange(true);
       setGlobalDeltaEnv(deltaTradingMode, true);
       updateChartSourceUI();
+      renderApkUpdaterUI();
 
       const savedSubTab = localStorage.getItem('neuro_trade_subtab');
       if (savedSubTab && ['positions', 'orders', 'history'].includes(savedSubTab)) {
