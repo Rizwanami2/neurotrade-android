@@ -49,8 +49,8 @@ class MainActivity : ComponentActivity() {
                     OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(body) }
                 }
                 val code = conn.responseCode
-                val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
-                val respText = BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { it.readText() }
+                val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                val respText = stream?.let { BufferedReader(InputStreamReader(it, Charsets.UTF_8)).use { r -> r.readText() } } ?: ""
                 JSONObject().apply {
                     put("status", code)
                     put("body", respText)

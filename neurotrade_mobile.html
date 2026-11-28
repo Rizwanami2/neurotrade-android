@@ -2787,6 +2787,11 @@
       const dec = sym === 'XAUTUSD' ? 2 : (tick < 0.5 ? 1 : 1);
       return Number(rounded.toFixed(dec));
     }
+    function getContractCount(sym = currentAsset, lots = 0.001, mode = deltaTradingMode) {
+      const p = deltaProductsCache[mode]?.[sym] || deltaProductsCache.live[sym];
+      const cv = (p && p.contract_value > 0) ? p.contract_value : 0.001;
+      return Math.max(1, Math.round((parseFloat(lots) || 0.001) / cv));
+    }
 
     let showSma = true, showEma = true, showDt = true, showLevels = true;
     let chartPriceLines = [];
@@ -4033,7 +4038,13 @@
       if (payloadStr && method.toUpperCase() !== 'GET') fetchOpts.body = payloadStr;
 
       const resp = await fetch(`${base}${path}`, fetchOpts);
-      const data = await resp.json();
+      const rawText = await resp.text();
+      let data = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error(`Delta HTTP ${resp.status}: ${rawText.slice(0, 100) || 'Invalid response'}`);
+      }
       if (!data.success) {
         const code = data.error?.code || '';
         const srvTime = data.error?.context?.server_time;
@@ -4043,7 +4054,7 @@
           }
           return deltaSignedRequest(method, path, bodyObj, forceMode, true);
         }
-        const errMsg = data.error?.message || code || JSON.stringify(data.error) || 'Delta API rejected request';
+        const errMsg = data.error?.message || code || JSON.stringify(data.error) || `Delta API HTTP ${resp.status}`;
         throw new Error(errMsg);
       }
       return data.result;
@@ -4052,10 +4063,14 @@
     async function syncDeltaAccount(showFeedback = false) {
       updateExecutionRouteLabels();
       if (!isDeltaSignedApiReady()) {
-        liveDeltaWallet.synced = false;
+        liveDeltaWallet = { balance: 0, available: 0, usedMargin: 0, unrealizedPnl: 0, synced: false, error: '' };
+        liveDeltaPositions = [];
+        liveDeltaOrders = [];
         liveDeltaFills = [];
+        saveDailyStats();
         renderAccountAndTradesUI();
         renderTradeJournal();
+        updateChartPriceLines();
         if (showFeedback && deltaTradingMode === 'live') {
           showToast('⚠️ Enter your Delta Real Live API Key & Secret in Settings first.');
         }
@@ -4105,7 +4120,7 @@
 
     async function placeDeltaRealOrder({ symbol, side, orderType, lots, leverage, limitPrice, slPrice, tpPrice, postOnly = false }) {
       const prod = deltaProductsCache[deltaTradingMode]?.[symbol] || deltaProductsCache.live[symbol];
-      const contractSize = Math.max(1, Math.round(lots / (prod.contract_value || 0.001)));
+      const contractSize = getContractCount(symbol, lots);
 
       // 1. Update leverage on Delta product
       try {
@@ -4400,7 +4415,7 @@
         };
 
         if (deltaTradingMode === 'live') {
-          const cts = Math.max(1, Math.round(lots / 0.001));
+          const cts = getContractCount(currentAsset, lots);
           openLiveOrderConfirmModal({
             symbol: currentAsset, side: isLong ? 'BUY' : 'SELL', orderType: 'MARKET',
             contracts: cts, lots, leverage: lev, refPrice: price,
@@ -4532,7 +4547,7 @@
         };
 
         if (deltaTradingMode === 'live') {
-          const cts = Math.max(1, Math.round(lot / 0.001));
+          const cts = getContractCount(asset, lot);
           openLiveOrderConfirmModal({
             symbol: asset, side: isBuy ? 'BUY' : 'SELL', orderType: orderExecType,
             postOnly, contracts: cts, lots: lot, leverage: manualLev, refPrice,
@@ -5042,7 +5057,7 @@
       const mark = liveMarketData[asset].mark || currentCandles[currentCandles.length - 1]?.close;
       if (!mark) return;
       const lot = parseFloat(document.getElementById('mOrderLot').value) || 0.05;
-      const cts = Math.max(1, Math.round(lot / 0.001));
+      const cts = getContractCount(asset, lot);
       const execPrice = orderExecType === 'LIMIT' ? (parseFloat(document.getElementById('mOrderLimitPrice').value) || mark) : mark;
 
       document.getElementById('mOrderMarketPriceDisp').value = fmtPrice(mark, asset);
@@ -5302,7 +5317,14 @@
     }
 
     function setGlobalDeltaEnv(mode) {
-      deltaTradingMode = mode === 'live' ? 'live' : 'demo';
+      const nextMode = mode === 'live' ? 'live' : 'demo';
+      if (deltaTradingMode !== nextMode) {
+        liveDeltaWallet = { balance: 0, available: 0, usedMargin: 0, unrealizedPnl: 0, synced: false, error: '' };
+        liveDeltaPositions = [];
+        liveDeltaOrders = [];
+        liveDeltaFills = [];
+      }
+      deltaTradingMode = nextMode;
       localStorage.setItem('neuro_delta_mode', deltaTradingMode);
 
       // Update Settings toggle buttons
@@ -5525,10 +5547,26 @@
         );
         const parsed = JSON.parse(resStr);
         if (parsed.error) throw new Error(parsed.error);
-        return JSON.parse(parsed.body || '{}');
+        const rawBody = parsed.body || '';
+        let bodyObj = {};
+        try { bodyObj = JSON.parse(rawBody || '{}'); } catch (e) {}
+        if (parsed.status >= 400 && !bodyObj?.error) {
+          throw new Error(`HTTP ${parsed.status}: ${rawBody.slice(0, 120) || 'API error'}`);
+        }
+        return bodyObj;
       }
       const r = await fetch(url, fetchOpts);
-      return await r.json();
+      const raw = await r.text();
+      let data = {};
+      try {
+        data = JSON.parse(raw || '{}');
+      } catch (e) {
+        throw new Error(`HTTP ${r.status}: ${raw.slice(0, 120) || 'Non-JSON response'}`);
+      }
+      if (!r.ok && !data.error) {
+        throw new Error(`HTTP ${r.status}: ${raw.slice(0, 120) || 'Request failed'}`);
+      }
+      return data;
     }
 
     async function callLiveAiPrompt(promptText, maxTokens = 80) {
@@ -5811,7 +5849,12 @@
     }
 
     function safeAppUpdate() {
-      window.location.href = window.location.pathname + '?v=' + Date.now();
+      const bust = '?v=' + Date.now();
+      if (window.location.href.includes('/android_asset/')) {
+        window.location.href = 'https://rizwanami2.github.io/neurotrade-android/neurotrade_mobile.html' + bust;
+      } else {
+        window.location.href = window.location.pathname + bust;
+      }
     }
 
     // =========================================================================
