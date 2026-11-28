@@ -38,11 +38,22 @@ sudo apt-get install -y ca-certificates curl wget gnupg software-properties-comm
 
 if ! command -v wine >/dev/null 2>&1; then
   CODENAME="$(. /etc/os-release && echo "${VERSION_CODENAME}")"
-  sudo mkdir -pm755 /etc/apt/keyrings
-  sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
-  sudo wget -qNP /etc/apt/sources.list.d/ "https://dl.winehq.org/wine-builds/ubuntu/dists/${CODENAME}/winehq-${CODENAME}.sources"
-  sudo apt-get update -y
-  sudo apt-get install -y --install-recommends winehq-stable
+  if [[ "${CODENAME}" == "noble" ]]; then
+    # Ubuntu 24.04 built-in universe ships Wine 9.0 cleanly (avoids Wine 10/11 MT5 anti-debugger false positive)
+    sudo apt-get install -y wine wine64 wine32
+  else
+    sudo mkdir -pm755 /etc/apt/keyrings
+    sudo wget -qO /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+    sudo wget -qNP /etc/apt/sources.list.d/ "https://dl.winehq.org/wine-builds/ubuntu/dists/${CODENAME}/winehq-${CODENAME}.sources"
+    sudo apt-get update -y
+    WINE9_VER="$(apt-cache madison winehq-stable 2>/dev/null | awk '/ 9\.0/{print $3; exit}')"
+    if [[ -n "${WINE9_VER}" ]]; then
+      WINE9_BASE="$(apt-cache madison wine-stable 2>/dev/null | awk '/ 9\.0/{print $3; exit}')"
+      sudo apt-get install -y --install-recommends "winehq-stable=${WINE9_VER}" "wine-stable=${WINE9_BASE:-$WINE9_VER}" "wine-stable-amd64=${WINE9_BASE:-$WINE9_VER}" "wine-stable-i386=${WINE9_BASE:-$WINE9_VER}"
+    else
+      sudo apt-get install -y --install-recommends winehq-stable
+    fi
+  fi
 fi
 
 echo "[3/7] Installing Node.js 20 LTS (if missing)..."
