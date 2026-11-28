@@ -1783,6 +1783,14 @@
       border-color: var(--bear-border);
       color: var(--text-dim);
     }
+    @media (max-width: 359px) {
+      header { padding: 5px 6px; gap: 3px; }
+      .brand-title { font-size: 11px; gap: 3px; }
+      .ver-pill { font-size: 8px; padding: 1px 4px; }
+      .delta-mode-pill, .auto-trade-header-pill, .delta-live-badge { padding: 3px 5px; font-size: 8px; gap: 2px; }
+      .term-env-btn, .chart-src-btn { font-size: 8.5px; }
+      .mt5-copy-cell b { font-size: 10.5px; }
+    }
   </style>
 </head>
 <body>
@@ -2245,12 +2253,16 @@
 
         <!-- MT5 / MTRADING COPILOT CARD (SHOWN IN MT5 MODE) -->
         <div class="mt5-copilot-card" id="mt5CopilotCard">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
             <div>
               <span style="font-size:11px; font-weight:700; color:var(--gold); font-family:var(--mono);">📊 MT5 / MTRADING COPILOT</span>
               <span style="display:block; font-size:8.5px; color:var(--text-muted); font-family:var(--mono);" id="mt5CopilotSub">Zero-VPS Signal &amp; 0.01-Lot Ticket</span>
             </div>
-            <button type="button" class="ind-pill" style="border-color:var(--gold); color:var(--gold);" onclick="openMt5AndroidApp()">📱 OPEN MT5</button>
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              <button type="button" class="ind-pill active" id="mt5AssetBtnBtc" onclick="switchAsset('BTCUSD')">₿ BTC</button>
+              <button type="button" class="ind-pill" id="mt5AssetBtnGold" onclick="switchAsset('XAUTUSD')">🟡 GOLD</button>
+              <button type="button" class="ind-pill" style="border-color:var(--gold); color:var(--gold);" onclick="openMt5AndroidApp()">📱 MT5</button>
+            </div>
           </div>
 
           <div style="display:flex; gap:5px; align-items:center; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:6px 8px;">
@@ -3024,13 +3036,15 @@
       return roundTick(rawBe, symbol);
     }
 
-    function evaluateFeeGate(symbol, price, slDist, prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced) {
-      const feeRate = symbol === 'BTCUSD' ? 0.00118 : 0.00024;
+    function evaluateFeeGate(symbol, price, slDist, prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced, isMt5 = (deltaTradingMode === 'mt5')) {
+      const feeRate = isMt5
+        ? (symbol === 'BTCUSD' ? 0.00025 : 0.00010)
+        : (symbol === 'BTCUSD' ? 0.00118 : 0.00024);
       const roundTripCost = (parseFloat(price) || 0) * feeRate;
       const costPctOfSl = slDist > 0 ? (roundTripCost / slDist) * 100 : 100;
       const enabled = prof?.feeGate !== false;
       const passed = !enabled || roundTripCost <= 0 || slDist >= (roundTripCost * 3.0);
-      return { passed, roundTripCost, costPctOfSl, enabled };
+      return { passed, roundTripCost, costPctOfSl, enabled, isMt5 };
     }
 
     function isWithinLiquidSession() {
@@ -3445,16 +3459,18 @@
           }
         });
       } else {
-        runningTrades.filter(t => t.symbol === currentAsset).forEach(t => {
+        runningTrades.filter(t => t.symbol === currentAsset && isTradeVisibleInCurrentMode(t)).forEach(t => {
           addLn(t.entryPrice, t.side, '#ffffff', 0, 2);
           addLn(t.sl, 'SL', '#ef4444', 0);
           addLn(t.tp, 'TP', '#10b981', 0);
         });
-        pendingLimitOrders.filter(o => o.symbol === currentAsset).forEach(o => {
-          addLn(o.limitPrice, `${o.side} LMT`, '#38bdf8', 1);
-          addLn(o.sl, 'LMT SL', '#ef4444', 2);
-          addLn(o.tp, 'LMT TP', '#10b981', 2);
-        });
+        if (deltaTradingMode !== 'mt5') {
+          pendingLimitOrders.filter(o => o.symbol === currentAsset).forEach(o => {
+            addLn(o.limitPrice, `${o.side} LMT`, '#38bdf8', 1);
+            addLn(o.sl, 'LMT SL', '#ef4444', 2);
+            addLn(o.tp, 'LMT TP', '#10b981', 2);
+          });
+        }
       }
     }
 
@@ -3591,7 +3607,11 @@
         document.getElementById('high24').textContent = fmtPrice(cur.high24, currentAsset);
         document.getElementById('low24').textContent = fmtPrice(cur.low24, currentAsset);
         const frEl = document.getElementById('valFunding');
-        if (frEl) frEl.textContent = (cur.funding >= 0 ? '+' : '') + (cur.funding * 100).toFixed(4) + '%';
+        if (frEl) {
+          frEl.textContent = chartFeedSource === 'spot'
+            ? 'SPOT 0%'
+            : (cur.funding >= 0 ? '+' : '') + (cur.funding * 100).toFixed(4) + '%';
+        }
       }
     }
 
@@ -3764,10 +3784,12 @@
         }
       } catch (err) {
         console.warn('Candle polling error:', err);
-        const badgeEl = document.getElementById('hdrFeedBadge');
-        const statusEl = document.getElementById('feedStatus');
-        if (badgeEl) badgeEl.classList.add('offline');
-        if (statusEl) statusEl.textContent = 'RETRYING';
+        if (chartRenderMode !== 'tradingview') {
+          const badgeEl = document.getElementById('hdrFeedBadge');
+          const statusEl = document.getElementById('feedStatus');
+          if (badgeEl) badgeEl.classList.add('offline');
+          if (statusEl) statusEl.textContent = 'RETRYING';
+        }
       }
     }
 
@@ -4213,16 +4235,18 @@
       let masterVerdict = 'SAFETY HOLD';
       let convictionScore = Math.min(98, Math.round((Math.max(buyW, sellW) / totalW) * 100));
       let masterReason = '';
+      const dispSym = getDisplaySymbol(currentAsset);
+      const feedLbl = chartFeedSource === 'spot' ? 'Spot' : 'Delta';
 
       if (buyW > sellW && convictionScore >= 60) {
         masterVerdict = convictionScore >= 85 ? 'STRONG BUY' : 'MODERATE BUY';
-        masterReason = `Bullish Delta confluence on ${currentAsset} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, 1H: ${macroDir}).`;
+        masterReason = `Bullish ${feedLbl} confluence on ${dispSym} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, 1H: ${macroDir}).`;
       } else if (sellW > buyW && convictionScore >= 60) {
         masterVerdict = convictionScore >= 85 ? 'STRONG SELL' : 'MODERATE SELL';
-        masterReason = `Bearish breakdown confluence on ${currentAsset} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, 1H: ${macroDir}).`;
+        masterReason = `Bearish breakdown confluence on ${dispSym} (${sigTag}, OB: ${voteSmart}, Trend: ${voteTrend}, 1H: ${macroDir}).`;
       } else {
         convictionScore = Math.max(45, convictionScore);
-        masterReason = `Neutral closed-bar confluence on ${currentAsset} (${sigTag}, 1H: ${macroDir}). Enforcing capital HOLD.`;
+        masterReason = `Neutral closed-bar confluence on ${dispSym} (${sigTag}, 1H: ${macroDir}). Enforcing capital HOLD.`;
       }
 
       if (liveAiVerdict.verdict) {
@@ -4283,11 +4307,12 @@
       }
 
       if (!feeGate.passed) {
+        const feeSrcLbl = feeGate.isMt5 ? 'MT5 Spread' : 'Delta fees';
         if (vrEl) { vrEl.textContent = 'FEE VETO'; vrEl.className = 'agent-vote halt'; }
-        if (drEl) drEl.textContent = `Cost ${feeGate.costPctOfSl.toFixed(0)}% of 1R (>33%) • SL too tight for Delta fees`;
+        if (drEl) drEl.textContent = `Cost ${feeGate.costPctOfSl.toFixed(0)}% of 1R (>33%) • SL too tight for ${feeSrcLbl}`;
         document.getElementById('masterActionText').textContent = 'SAFETY HOLD';
         actionEl.className = 'master-action hold';
-        document.getElementById('masterReason').textContent = `💸 Fee Gate Veto: Delta cost (${feeGate.costPctOfSl.toFixed(0)}% of SL) exceeds safety cap. Widen SL or use higher TF.`;
+        document.getElementById('masterReason').textContent = `💸 Fee Gate Veto: ${feeSrcLbl} (${feeGate.costPctOfSl.toFixed(0)}% of SL) exceeds safety cap. Widen SL or use higher TF.`;
         return;
       }
 
@@ -4296,7 +4321,7 @@
         vrEl.className = 'agent-vote ' + (sessionOk ? 'buy' : 'hold');
       }
       if (drEl) {
-        drEl.textContent = `Fee ${feeGate.costPctOfSl.toFixed(0)}% • ${sessionOk ? '07-20U' : 'Off-Hours'} • ${effDaily.realizedR.toFixed(2)}R`;
+        drEl.textContent = `${feeGate.isMt5 ? 'Spread' : 'Fee'} ${feeGate.costPctOfSl.toFixed(0)}% • ${sessionOk ? '07-20U' : 'Off-Hours'} • ${effDaily.realizedR.toFixed(2)}R`;
       }
 
       if (isAutoTradeGlobalOn && sessionOk && deltaTradingMode !== 'mt5') {
@@ -4592,7 +4617,7 @@
         return Math.max(0, liveDeltaWallet.available || liveDeltaWallet.balance || 0);
       }
       let usedMargin = 0, totalPnl = 0;
-      runningTrades.forEach(t => {
+      runningTrades.filter(t => t && t.type !== 'MT5_COPILOT').forEach(t => {
         const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
         const lev = t.leverage || 5;
         const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
@@ -4686,19 +4711,20 @@
         return;
       }
 
-      if (runningTrades.length === 0) return showToast('ℹ️ No open paper positions.');
+      const modeIndices = runningTrades.map((t, idx) => isTradeVisibleInCurrentMode(t) ? idx : -1).filter(idx => idx >= 0);
+      if (modeIndices.length === 0) return showToast(deltaTradingMode === 'mt5' ? 'ℹ️ No open MT5 journal positions.' : 'ℹ️ No open paper positions.');
       openActionConfirmModal({
-        title: '🚨 CLOSE ALL PAPER POSITIONS',
-        subtitle: `Immediately close all <b style="color:var(--bear)">${runningTrades.length} open paper position(s)</b> at market price?`,
-        confirmLabel: 'CLOSE ALL PAPER',
+        title: deltaTradingMode === 'mt5' ? '🚨 CLOSE ALL MT5 JOURNAL TRADES' : '🚨 CLOSE ALL PAPER POSITIONS',
+        subtitle: `Immediately close all <b style="color:var(--bear)">${modeIndices.length} open ${deltaTradingMode === 'mt5' ? 'MT5 journal' : 'paper'} position(s)</b> at market price?`,
+        confirmLabel: deltaTradingMode === 'mt5' ? 'CLOSE ALL MT5' : 'CLOSE ALL PAPER',
         confirmClass: 'sell',
         cells: [
-          { label: 'ENVIRONMENT', value: 'PAPER ONLINE', color: '#38bdf8' },
-          { label: 'POSITIONS', value: `${runningTrades.length} Active` }
+          { label: 'ENVIRONMENT', value: deltaTradingMode === 'mt5' ? 'MT5 JOURNAL' : 'PAPER ONLINE', color: deltaTradingMode === 'mt5' ? 'var(--gold)' : '#38bdf8' },
+          { label: 'POSITIONS', value: `${modeIndices.length} Active` }
         ],
         onConfirm: async () => {
-          for (let i = runningTrades.length - 1; i >= 0; i--) {
-            closePositionByIdx(i, 'PANIC_CLOSE_ALL');
+          for (let k = modeIndices.length - 1; k >= 0; k--) {
+            closePositionByIdx(modeIndices[k], 'PANIC_CLOSE_ALL');
           }
           updateChartPriceLines();
           showToast('🚨 All open positions closed.');
@@ -4922,6 +4948,10 @@
     // =========================================================================
     // 9. TRADES UI RENDERERS (REAL DELTA POSITIONS/ORDERS OR PAPER ONLINE)
     // =========================================================================
+    function isTradeVisibleInCurrentMode(t) {
+      return deltaTradingMode === 'mt5' ? (t && t.type === 'MT5_COPILOT') : (t && t.type !== 'MT5_COPILOT');
+    }
+
     function calcPaperTradePnl(t, mark) {
       const diff = t.side === 'LONG' ? (mark - t.entryPrice) : (t.entryPrice - mark);
       if (t.type === 'MT5_COPILOT') {
@@ -4975,6 +5005,13 @@
     function renderMt5CopilotPanel() {
       const plan = computeMt5CopilotPlan(currentAsset);
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const bb = document.getElementById('mt5AssetBtnBtc');
+      const bg = document.getElementById('mt5AssetBtnGold');
+      if (bb) bb.className = currentAsset === 'BTCUSD' ? 'ind-pill active' : 'ind-pill';
+      if (bg) {
+        bg.className = currentAsset === 'XAUTUSD' ? 'ind-pill active' : 'ind-pill';
+        bg.textContent = `🟡 ${mt5Config.goldSym || 'GOLD'}`;
+      }
       setTxt('mt5CalibSymLabel', plan.displaySym);
       const offSign = plan.offset >= 0 ? '+' : '';
       setTxt('mt5BasisOffsetDisp', `Basis Offset: ${offSign}$${plan.offset.toFixed(plan.dec)} (${chartFeedSource === 'spot' ? 'Spot Active' : 'Switch to MT5 Spot for Basis'})`);
@@ -4992,11 +5029,14 @@
       setTxt('mt5TicBePrice', plan.be);
     }
 
-    function calibrateMt5BasisOffset() {
+    async function calibrateMt5BasisOffset() {
       const inp = document.getElementById('mt5CalibPriceInput');
       const targetPx = parseFloat(inp?.value);
       if (!targetPx || targetPx <= 0) return showToast('⚠️ Enter your current MTrading live price first.');
-      const raw = spotRawMark[currentAsset] || ((liveMarketData[currentAsset]?.mark || 0) - getBasisShift(currentAsset));
+      if (!spotRawMark[currentAsset] || spotRawMark[currentAsset] <= 0) {
+        await fetchSpotTickersBoth();
+      }
+      const raw = spotRawMark[currentAsset];
       if (!raw || raw <= 0) return showToast('⚠️ Waiting for live Spot feed to calibrate against.');
       const dec = currentAsset === 'XAUTUSD' ? 2 : 1;
       mt5Config.basisOffset[currentAsset] = Number((targetPx - raw).toFixed(dec));
@@ -5026,12 +5066,29 @@
     }
 
     async function copyTextClip(txt, label = 'Value') {
+      const str = String(txt);
+      let copied = false;
       try {
-        if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(String(txt));
-        showToast(`📋 Copied ${label}: ${txt}`);
-      } catch (e) {
-        showToast(`📋 ${label}: ${txt}`);
+        if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(str);
+          copied = true;
+        }
+      } catch (e) {}
+      if (!copied) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, str.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
       }
+      showToast(copied ? `📋 Copied ${label}: ${str}` : `⚠️ Copy ${label}: ${str}`);
+      return copied;
     }
 
     function copyMt5Field(field) {
@@ -5044,7 +5101,7 @@
     function copyMt5FullTicket() {
       const p = computeMt5CopilotPlan(currentAsset);
       const msg = `${p.displaySym} ${p.side} | Lot: ${p.mt5Lot} | Entry: ${p.entry} | SL: ${p.sl} | TP: ${p.tp} (BE: ${p.be})`;
-      copyTextClip(msg, 'MT5 Signal');
+      return copyTextClip(msg, 'MT5 Signal');
     }
 
     function logMt5CopilotTrade() {
@@ -5071,15 +5128,28 @@
       showToast(`📝 Tracked ${p.displaySym} ${p.side} (${p.mt5Lot} lot) in Journal!`);
     }
 
-    function openMt5AndroidApp() {
-      showToast('📱 Opening MetaTrader 5 Android (switch manually if your device blocks deep-link)...');
-      try { window.location.href = 'intent://#Intent;package=net.metaquotes.metatrader5;end'; } catch (e) {}
+    async function openMt5AndroidApp() {
+      await copyMt5FullTicket();
+      const ua = navigator.userAgent || '';
+      const isAndroidWv = Boolean(window.AndroidHttpBridge) || /\bwv\b/i.test(ua);
+      if (/Android/i.test(ua) && !isAndroidWv) {
+        const a = document.createElement('a');
+        a.href = 'intent://#Intent;package=net.metaquotes.metatrader5;end';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('📋 MT5 Signal copied & launching MetaTrader 5...');
+      } else {
+        showToast('📋 MT5 Signal copied! Switch to MetaTrader 5 app & paste values.');
+      }
     }
 
     function renderAccountAndTradesUI() {
       const usingDelta = isDeltaSignedApiReady() && liveDeltaWallet.synced;
-      const totalPosCount = isDeltaSignedApiReady() ? liveDeltaPositions.length : runningTrades.length;
-      const totalOrdCount = isDeltaSignedApiReady() ? liveDeltaOrders.length : pendingLimitOrders.length;
+      const modePaperTrades = runningTrades.filter(isTradeVisibleInCurrentMode);
+      const totalPosCount = isDeltaSignedApiReady() ? liveDeltaPositions.length : modePaperTrades.length;
+      const totalOrdCount = isDeltaSignedApiReady() ? liveDeltaOrders.length : (deltaTradingMode === 'mt5' ? 0 : pendingLimitOrders.length);
 
       document.getElementById('navTradesCount').textContent = totalPosCount;
       document.getElementById('tSubPosCount').textContent = totalPosCount;
@@ -5113,7 +5183,7 @@
         pnlEl.style.color = 'var(--text-muted)';
       } else {
         let totalPnl = 0, usedMargin = 0;
-        runningTrades.forEach(t => {
+        modePaperTrades.forEach(t => {
           const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
           totalPnl += calcPaperTradePnl(t, mark);
           usedMargin += t.type === 'MT5_COPILOT' ? 0 : ((t.lots * t.entryPrice) / (t.leverage || 5));
@@ -5185,13 +5255,14 @@
         return;
       }
 
-      if (runningTrades.length === 0) {
+      const modeEntries = runningTrades.map((t, idx) => ({ t, idx })).filter(({ t }) => isTradeVisibleInCurrentMode(t));
+      if (modeEntries.length === 0) {
         container.innerHTML = deltaTradingMode === 'mt5'
           ? `<div class="empty-state-card">No tracked MT5 Copilot trades open. Tap "TRACK IN JOURNAL" above after placing in MT5.</div>`
           : `<div class="empty-state-card">No active paper positions running. Use Order Pad above to open a trade.</div>`;
         return;
       }
-      container.innerHTML = runningTrades.map((t, idx) => {
+      container.innerHTML = modeEntries.map(({ t, idx }) => {
         const mark = liveMarketData[t.symbol]?.mark || t.entryPrice;
         const lev = t.leverage || 5;
         const pnl = calcPaperTradePnl(t, mark);
@@ -5306,6 +5377,7 @@
       let beChanged = false;
       for (let i = runningTrades.length - 1; i >= 0; i--) {
         const t = runningTrades[i];
+        if (t.type === 'MT5_COPILOT' && chartFeedSource !== 'spot') continue;
         const cp = liveMarketData[t.symbol]?.mark;
         if (!cp) continue;
         // Auto-move to fee-covered breakeven once open paper trade reaches +1.5R
@@ -5455,7 +5527,7 @@
       }
       container.innerHTML = tradeHistory.slice(0, 30).map(t => `
         <div style="background:#080a0f; border:1px solid var(--border); padding:7px 9px; border-radius:6px; display:flex; justify-content:space-between; align-items:center; font-size:9.5px;">
-          <div><b style="color:${t.side === 'LONG' ? 'var(--bull)' : 'var(--bear)'}">${t.side}</b> ${t.symbol} <div style="color:var(--text-dim)">${fmtPrice(t.entryPrice, t.symbol)} ➔ ${fmtPrice(t.exitPrice, t.symbol)}</div></div>
+          <div><b style="color:${t.side === 'LONG' ? 'var(--bull)' : 'var(--bear)'}">${t.side}</b> ${t.displaySymbol || t.symbol}${t.type === 'MT5_COPILOT' ? ' <span class="dex-tag" style="color:var(--gold)">MT5</span>' : ''} <div style="color:var(--text-dim)">${fmtPrice(t.entryPrice, t.symbol)} ➔ ${fmtPrice(t.exitPrice, t.symbol)}</div></div>
           <div style="text-align:right;"><b style="color:${t.pnlDollars >= 0 ? 'var(--bull)' : 'var(--bear)'}">${t.pnlDollars >= 0 ? '+' : ''}$${t.pnlDollars.toFixed(2)}</b><div style="font-size:8px; color:var(--text-dim)">${t.exitReason}</div></div>
         </div>`).join('');
     }
@@ -5870,6 +5942,8 @@
 
       const gl = document.getElementById('goldAssetBtnLabel');
       if (gl) gl.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? `🟡 ${mt5Config.goldSym || 'XAUUSD'}` : '🟡 XAUTUSD';
+      const ax = document.getElementById('advAssetXaut');
+      if (ax) ax.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? (mt5Config.goldSym || 'XAUUSD') : 'XAUTUSD';
       const oa = document.getElementById('overlayAsset');
       if (oa) oa.textContent = getDisplaySymbol(currentAsset);
       const ot = document.getElementById('overlayFeedTag');
@@ -5886,10 +5960,12 @@
       const chartEl = document.getElementById('chart');
       const tvEl = document.getElementById('tvChartContainer');
       const ovEl = document.getElementById('chartBadgeOverlay');
+      const ldEl = document.getElementById('chartLoadingOverlay');
       if (chartEl && tvEl) {
         const showTv = chartRenderMode === 'tradingview';
         chartEl.style.display = showTv ? 'none' : 'block';
         if (ovEl) ovEl.style.display = showTv ? 'none' : 'flex';
+        if (ldEl && showTv) ldEl.classList.add('hidden');
         tvEl.style.display = showTv ? 'block' : 'none';
         if (showTv) {
           renderTradingViewWidget();
@@ -6012,10 +6088,11 @@
     async function testDeltaConnection() {
       const resEl = document.getElementById('testDeltaResult');
       saveDeltaKeysExplicitQuiet();
-      const key = savedDeltaKeys[deltaTradingMode]?.apiKey;
-      const sec = savedDeltaKeys[deltaTradingMode]?.apiSecret;
+      const slot = deltaTradingMode === 'live' ? 'live' : 'demo';
+      const key = savedDeltaKeys[slot]?.apiKey;
+      const sec = savedDeltaKeys[slot]?.apiSecret;
 
-      if (deltaTradingMode === 'demo' && (!key || !sec)) {
+      if (slot === 'demo' && (!key || !sec)) {
         resEl.textContent = '⏳ Testing Delta public/testnet stream (Paper Mode)...';
         resEl.style.color = '#38bdf8';
         try {
@@ -6030,16 +6107,21 @@
       }
 
       if (!key || !sec) {
-        resEl.textContent = `❌ Please enter ${deltaTradingMode.toUpperCase()} API Key and Secret`;
+        resEl.textContent = `❌ Please enter ${slot.toUpperCase()} API Key and Secret`;
         resEl.style.color = 'var(--bear)';
         return;
       }
 
-      resEl.textContent = `⏳ Authenticating signed request on Delta ${deltaTradingMode.toUpperCase()}...`;
+      resEl.textContent = `⏳ Authenticating signed request on Delta ${slot.toUpperCase()}...`;
       resEl.style.color = 'var(--text-muted)';
+      if (deltaTradingMode === 'mt5') {
+        resEl.textContent = `✓ ${slot.toUpperCase()} Key Format Stored (Switch to Demo/Live to sync Delta balance)`;
+        resEl.style.color = '#38bdf8';
+        return;
+      }
       const ok = await syncDeltaAccount(false);
       if (ok) {
-        resEl.textContent = `✓ Authenticated on Delta ${deltaTradingMode.toUpperCase()}! Balance: $${liveDeltaWallet.balance.toFixed(2)} USD (Avail: $${liveDeltaWallet.available.toFixed(2)})`;
+        resEl.textContent = `✓ Authenticated on Delta ${slot.toUpperCase()}! Balance: $${liveDeltaWallet.balance.toFixed(2)} USD (Avail: $${liveDeltaWallet.available.toFixed(2)})`;
         resEl.style.color = 'var(--bull)';
       } else {
         resEl.textContent = `❌ Auth Failed: ${liveDeltaWallet.error || 'Check API Key, Secret, permissions, or clock sync'}`;
@@ -6048,9 +6130,10 @@
     }
 
     function saveDeltaKeysExplicitQuiet() {
+      const slot = deltaTradingMode === 'live' ? 'live' : 'demo';
       const k = document.getElementById('cfgDeltaApiKey')?.value.trim() || '';
       const s = document.getElementById('cfgDeltaApiSecret')?.value.trim() || '';
-      savedDeltaKeys[deltaTradingMode] = { apiKey: k, apiSecret: s };
+      savedDeltaKeys[slot] = { apiKey: k, apiSecret: s };
       localStorage.setItem('neuro_saved_delta_keys', JSON.stringify(savedDeltaKeys));
     }
 
