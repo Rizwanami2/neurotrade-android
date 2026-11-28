@@ -201,9 +201,11 @@ if sudo ufw status | grep -q "Status: active"; then
   sudo ufw allow 8787/tcp
 fi
 if command -v iptables >/dev/null 2>&1 && ! sudo iptables -C INPUT -p tcp --dport 8787 -j ACCEPT >/dev/null 2>&1; then
-  sudo iptables -I INPUT 1 -m state --state NEW -p tcp --dport 8787 -j ACCEPT || true
+  sudo iptables -I INPUT 1 -p tcp --dport 8787 -j ACCEPT || true
   if command -v netfilter-persistent >/dev/null 2>&1; then
     sudo netfilter-persistent save || true
+  elif [[ -d /etc/iptables ]]; then
+    sudo iptables-save | sudo tee /etc/iptables/rules.v4 >/dev/null || true
   fi
 fi
 
