@@ -1821,7 +1821,7 @@
     <header>
       <div class="brand-group">
         <div class="brand-icon">Δ</div>
-        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.4</span></div>
+        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.5</span></div>
       </div>
       <div class="header-right">
         <div class="delta-mode-pill demo" id="hdrDeltaModePill" onclick="toggleGlobalDeltaMode()" title="Switch Demo / Real Live">
@@ -2956,7 +2956,7 @@
         <div class="settings-section">
           <div class="settings-title">
             <span>APP UPDATER</span>
-            <span class="dex-tag" id="appVersionTag">v1.4</span>
+            <span class="dex-tag" id="appVersionTag">v1.5</span>
           </div>
           <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-bottom:8px">
             Checks latest Web UI &amp; Android APK release automatically while preserving all API keys, balances, and trade history.
@@ -4818,10 +4818,12 @@
         const baseScore = domCoreCount >= 3 ? 91 : 84;
         const bonus = Math.min(7, Math.round(((domRawW * assetMult) / Math.max(0.1, availPoolW)) * 8));
         convictionScore = Math.min(98, baseScore + bonus);
-      } else if (domCoreCount === 1 && oppCoreCount === 0) {
+      } else if (!isChopRegime && domCoreCount === 1 && oppCoreCount === 0) {
         const share = Math.round(((domRawW * assetMult) / Math.max(0.1, coreSum + maxNewsContrib)) * 24);
         const aiBoost = (aiValid && aiVote === netSide) ? 10 : 0;
         convictionScore = Math.min(82, 56 + share + aiBoost);
+      } else if (isChopRegime && domCoreCount === 1) {
+        convictionScore = 54;
       } else if (domCoreCount > 0 && oppCoreCount > 0) {
         convictionScore = Math.max(45, Math.min(57, Math.round((domRawW / Math.max(0.1, coreSum)) * 75)));
       }
@@ -8636,14 +8638,14 @@
       toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
     }
 
-    const WEB_UI_VERSION = '1.4';
+    const WEB_UI_VERSION = '1.5';
     let latestApkMeta = {
-      versionCode: 5,
-      versionName: '1.4',
-      tag: 'v1.4',
-      apkName: 'NEUROTRADE_v1.4.apk',
-      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.4.apk',
-      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.4/NEUROTRADE_v1.4.apk',
+      versionCode: 6,
+      versionName: '1.5',
+      tag: 'v1.5',
+      apkName: 'NEUROTRADE_v1.5.apk',
+      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.5.apk',
+      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.5/NEUROTRADE_v1.5.apk',
       notes: ''
     };
 

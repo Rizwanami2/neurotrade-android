@@ -1,9 +1,9 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "tag": "v1.4",
-  "apkName": "NEUROTRADE_v1.4.apk",
-  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.4.apk",
-  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.4/NEUROTRADE_v1.4.apk",
-  "notes": "MT5 0.01 standard lot & Manual Buy/Sell separation + Gemini 4, NVIDIA Nemotron 3/3.5, Grok 4.7, GPT-6, Claude 5.5, live model fetch & custom model IDs"
+  "versionCode": 6,
+  "versionName": "1.5",
+  "tag": "v1.5",
+  "apkName": "NEUROTRADE_v1.5.apk",
+  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.5.apk",
+  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.5/NEUROTRADE_v1.5.apk",
+  "notes": "Clean chart defaults, MT5 Entry/SL/TP chart lines, live EA ack feed, Bid/Ask/Spread bar, 0.01 steppers & custom SL/TP, auto-journal & Margin Level %, Auto-Trade confluence fix, AI latency & NVIDIA CORS hint"
 }
