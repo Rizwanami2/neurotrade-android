@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                 conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = method.uppercase()
                     connectTimeout = 15000
-                    readTimeout = 20000
+                    readTimeout = 45000
                     doInput = true
                 }
                 if (headersJson.isNotBlank()) {

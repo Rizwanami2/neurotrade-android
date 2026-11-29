@@ -1808,12 +1808,12 @@
         <div class="dex-pill"><span class="badge" style="background:#f59e0b"></span> BTCUSD <span class="gain" id="mqBtcPrice">--</span> <span class="dex-tag" id="mqBtcTag">Delta Live</span></div>
         <div class="dex-pill"><span class="badge" style="background:#eab308"></span> XAUTUSD <span class="gain" id="mqGoldPrice">--</span> <span class="dex-tag" id="mqGoldTag">Gold Perp</span></div>
         <div class="dex-pill"><span class="badge" style="background:#10b981"></span> F&amp;G <span class="gain" id="mqFearGreed">--</span></div>
-        <div class="dex-pill"><span class="badge" style="background:#3b82f6"></span> AI <span class="gain" id="mqAiModel">gemini-3.8-flash</span></div>
+        <div class="dex-pill"><span class="badge" style="background:#3b82f6"></span> AI <span class="gain" id="mqAiModel">gemini-4-hydrogen</span></div>
         <div class="dex-pill"><span class="badge" style="background:#10b981"></span> RL <span class="gain" id="mqLearningEpoch">Epoch 24</span></div>
         <!-- Duplicate for seamless loop -->
         <div class="dex-pill"><span class="badge" style="background:#f59e0b"></span> BTCUSD <span class="gain" id="mqBtcPrice2">--</span> <span class="dex-tag" id="mqBtcTag2">Delta Live</span></div>
         <div class="dex-pill"><span class="badge" style="background:#eab308"></span> XAUTUSD <span class="gain" id="mqGoldPrice2">--</span> <span class="dex-tag" id="mqGoldTag2">Gold Perp</span></div>
-        <div class="dex-pill"><span class="badge" style="background:#3b82f6"></span> AI <span class="gain" id="mqAiModel2">gemini-3.8-flash</span></div>
+        <div class="dex-pill"><span class="badge" style="background:#3b82f6"></span> AI <span class="gain" id="mqAiModel2">gemini-4-hydrogen</span></div>
       </div>
     </div>
 
@@ -1821,7 +1821,7 @@
     <header>
       <div class="brand-group">
         <div class="brand-icon">Δ</div>
-        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.3</span></div>
+        <div class="brand-title">NEUROTRADE <span class="ver-pill">v1.4</span></div>
       </div>
       <div class="header-right">
         <div class="delta-mode-pill demo" id="hdrDeltaModePill" onclick="toggleGlobalDeltaMode()" title="Switch Demo / Real Live">
@@ -2287,6 +2287,31 @@
             <button type="button" class="chart-src-btn" id="mt5TpBtn2" onclick="setMt5TpMode('3.2r')">🚀 3.2R RUNNER</button>
           </div>
 
+          <div style="background:#080a0f; border:1px solid rgba(245,158,11,0.3); border-radius:7px; padding:7px 8px; display:flex; flex-direction:column; gap:5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+              <span style="font-size:8.5px; color:var(--gold); font-family:var(--mono); font-weight:700;">MT5 STANDARD LOT (0.01 STEP)</span>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="ind-pill active" id="btnMt5LotAuto" onclick="setMt5LotMode('risk_pct')">🎯 Auto Risk</button>
+                <button type="button" class="ind-pill" id="btnMt5LotManual" onclick="setMt5LotMode('manual')">✍️ Manual</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+              <input type="number" id="mMt5ManualLot" value="0.01" step="0.01" min="0.01" oninput="onMt5ManualLotInput(this.value)" onchange="onMt5ManualLotInput(this.value)" style="width:74px; min-width:0; background:#141923; border:1px solid var(--border); color:#fff; padding:5px 6px; border-radius:5px; font-family:var(--mono); font-size:11px; font-weight:700; text-align:center;">
+              <div style="display:flex; gap:4px; flex:1; min-width:0; flex-wrap:wrap;">
+                <button type="button" class="pct-chip" onclick="setQuickMt5Lot(0.01)">0.01</button>
+                <button type="button" class="pct-chip" onclick="setQuickMt5Lot(0.02)">0.02</button>
+                <button type="button" class="pct-chip" onclick="setQuickMt5Lot(0.05)">0.05</button>
+                <button type="button" class="pct-chip" onclick="setQuickMt5Lot(0.10)">0.10</button>
+                <button type="button" class="pct-chip" onclick="setMt5LotMode('risk_pct')" style="border-color:var(--brand); color:#38bdf8;" title="Auto Risk %">🎯 Risk</button>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; font-family:var(--mono); font-size:8.5px; color:var(--text-muted);">
+              <span id="mt5LotExposureDisp">0.01 lot = 1.0 oz ($1.00/$1 move)</span>
+              <span id="mt5LotMarginDisp" style="color:#fff;">Margin ~$-- @ 1:500</span>
+            </div>
+            <div id="mt5LotCapWarn" style="display:none; font-family:var(--mono); font-size:8.5px; color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); border-radius:4px; padding:3px 6px;"></div>
+          </div>
+
           <div class="mt5-copy-grid">
             <div class="mt5-copy-cell" onclick="copyMt5Field('symbol')">
               <span>SYMBOL (TAP COPY) <b>📋</b></span>
@@ -2297,7 +2322,7 @@
               <b id="mt5TicSide" style="color:var(--bull);">BUY</b>
             </div>
             <div class="mt5-copy-cell" onclick="copyMt5Field('lot')">
-              <span>MT5 0.01 LOT SIZE <b>📋</b></span>
+              <span>MT5 LOT (<b id="mt5TicLotTag" style="font-size:8px; color:var(--gold);">AUTO</b>) <b>📋</b></span>
               <b id="mt5TicLot" style="color:#38bdf8;">0.01</b>
             </div>
             <div class="mt5-copy-cell" onclick="copyMt5Field('entry')">
@@ -2317,6 +2342,11 @@
           <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:9px; color:var(--text-muted); padding:2px 2px;">
             <span>Risk: <b id="mt5TicRiskAmt" style="color:#fff">$10.00</b></span>
             <span>MT5 BE: <b id="mt5TicBePrice" style="color:#38bdf8">--</b></span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;" id="mt5ManualExecRow">
+            <button type="button" class="btn-side-fitted buy active" style="padding:8px 6px; font-size:10px;" onclick="executeMt5ManualOrder('BUY')">▲ MANUAL BUY</button>
+            <button type="button" class="btn-side-fitted sell active" style="padding:8px 6px; font-size:10px;" onclick="executeMt5ManualOrder('SELL')">▼ MANUAL SELL</button>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -2373,8 +2403,8 @@
           </label>
 
           <div class="fitted-lot-section">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <label style="font-size:9.5px; color:var(--text-dim);">SIZE (LOTS • <b id="mContractCountDisp" style="color:#38bdf8">50 cts</b>)</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:4px; flex-wrap:wrap;">
+              <label style="font-size:9.5px; color:var(--text-dim);">DELTA LOTS (1 ct = 0.001 • <b id="mContractCountDisp" style="color:#38bdf8">50 cts</b>)</label>
               <span style="font-size:9.5px; color:var(--text-muted)">Notional: <b id="notionalValDisp" style="color:#fff">$0.00</b></span>
             </div>
             <div class="fitted-lot-input-wrap">
@@ -2631,12 +2661,17 @@
               <input type="number" id="cfgMt5Bal" value="1000" step="10" min="10">
             </div>
             <div class="setting-group">
-              <label>DEFAULT CHART IN MT5</label>
-              <select id="cfgMt5DefaultChart">
-                <option value="engine" selected>Spot Engine (Signals)</option>
-                <option value="tradingview">TradingView Forex</option>
-              </select>
+              <label>MT5 LEVERAGE (1:X)</label>
+              <input type="number" id="cfgMt5BrokerLev" value="500" step="50" min="1" max="2000">
             </div>
+          </div>
+
+          <div class="setting-group">
+            <label>DEFAULT CHART IN MT5</label>
+            <select id="cfgMt5DefaultChart">
+              <option value="engine" selected>Spot Engine (Signals)</option>
+              <option value="tradingview">TradingView Forex</option>
+            </select>
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -2690,53 +2725,38 @@
         <!-- MULTI-AI MODEL CONFIGURATION (ALL PROVIDERS LIVE) -->
         <div class="settings-section">
           <div class="settings-title">
-            <span>AI MODEL CONFIGURATION (AUTO-SAVED PER MODEL)</span>
+            <span>AI MODEL CONFIGURATION (LATEST + CUSTOM)</span>
           </div>
 
           <div class="setting-group">
             <label>AI PROVIDER</label>
             <select id="cfgAiProvider" onchange="onAiProviderChange(false)">
-              <option value="gemini" selected>Google Gemini (3.8 Flash / 3.7 / 2.5 / 2.0)</option>
-              <option value="xai">xAI Grok (Grok-2 / Grok-3)</option>
-              <option value="openai">OpenAI (GPT-4o / o3-mini)</option>
-              <option value="claude">Anthropic Claude (Sonnet / Haiku)</option>
-              <option value="deepseek">DeepSeek Direct (V3 / R1)</option>
-              <option value="nvidia">NVIDIA NIM (Llama 3.3 / DeepSeek-R1)</option>
+              <option value="gemini" selected>Google Gemini (4 Hydrogen / Argon / Neon / 3.8)</option>
+              <option value="nvidia">NVIDIA NIM (Nemotron 3.5 / 3 Ultra / DeepSeek)</option>
+              <option value="openai">OpenAI (GPT-6.2 Astra / Sol / 6.1 / oss-120b)</option>
+              <option value="claude">Anthropic Claude (Sonnet 5.5 / Opus 5.5 / Fable 5.2)</option>
+              <option value="xai">xAI Grok (Grok-4.7 / 4.6 / 4.20)</option>
+              <option value="deepseek">DeepSeek Direct (V4 Flash / V4 Pro)</option>
+              <option value="groq">Groq LPU (gpt-oss-120b / qwen3-32b)</option>
+              <option value="openrouter">OpenRouter Gateway (Nemotron / All / :free)</option>
               <option value="autonomous_rl">Autonomous On-Device Quant Core (Free)</option>
             </select>
           </div>
 
-          <div class="setting-group" id="groupGeminiModels">
-            <label>GOOGLE GEMINI MODEL</label>
-            <select id="cfgGeminiModelSelect" onchange="onModelSelectChange()">
-              <option value="gemini-3.8-flash" selected>gemini-3.8-flash (Latest Flagship Speed)</option>
-              <option value="gemini-3.7-flash">gemini-3.7-flash</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-              <option value="gemini-1.5-pro">gemini-1.5-pro</option>
-            </select>
+          <div class="setting-group" id="groupModelSelect">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label style="margin:0" id="lblAiModelPreset">MODEL PRESET</label>
+              <span style="font-size:8.5px; color:var(--text-muted); font-family:var(--mono);" id="lblAiFetchCount">Curated Nov 2026</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select id="cfgAiModelSelect" onchange="onAiPresetSelectChange()" style="flex:1; min-width:0;"></select>
+              <button type="button" class="btn-test-ai" id="btnFetchAiModels" onclick="fetchLiveProviderModels()" style="flex-shrink:0; white-space:nowrap;">↻ FETCH</button>
+            </div>
           </div>
 
-          <div class="setting-group" id="groupXaiModels" style="display:none">
-            <label>xAI GROK MODEL</label>
-            <select id="cfgXaiModelSelect" onchange="onModelSelectChange()">
-              <option value="grok-2-latest" selected>grok-2-latest</option>
-              <option value="grok-2-1212">grok-2-1212</option>
-              <option value="grok-beta">grok-beta</option>
-            </select>
-          </div>
-
-          <div class="setting-group" id="groupNvidiaModels" style="display:none">
-            <label>NVIDIA NIM MODEL</label>
-            <select id="cfgNvidiaModelSelect" onchange="onModelSelectChange()">
-              <option value="meta/llama-3.3-70b-instruct" selected>meta/llama-3.3-70b-instruct</option>
-              <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1</option>
-            </select>
-          </div>
-
-          <div class="setting-group" id="groupCustomModel" style="display:none">
-            <label>MODEL IDENTIFIER</label>
-            <input type="text" id="cfgAiModelName" value="gpt-4o" oninput="onModelSelectChange()" onchange="onModelSelectChange()">
+          <div class="setting-group" id="groupCustomModel">
+            <label>ACTIVE MODEL ID (EDIT OR PASTE ANY CUSTOM MODEL)</label>
+            <input type="text" id="cfgAiModelName" value="gemini-4-hydrogen" placeholder="Type any model ID (e.g. nvidia/nemotron-3.5-lightning-30b-a3b)" oninput="onAiCustomModelInput(this.value)" onchange="onAiCustomModelInput(this.value)">
           </div>
 
           <div class="setting-group" id="groupAiKey">
@@ -2795,13 +2815,18 @@
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <div class="setting-group">
-              <label>DEFAULT LOT SIZE</label>
-              <input type="number" id="cfgDefaultLot" value="0.05" step="0.001">
+              <label>DELTA LOT (0.001 STEP)</label>
+              <input type="number" id="cfgDefaultLot" value="0.05" step="0.001" min="0.001">
             </div>
             <div class="setting-group">
-              <label>RISK PER TRADE (%)</label>
-              <input type="number" id="cfgRiskPct" value="1.0" step="0.1">
+              <label>MT5 FIXED LOT (0.01 STEP)</label>
+              <input type="number" id="cfgDefaultMt5Lot" value="0.01" step="0.01" min="0.01">
             </div>
+          </div>
+
+          <div class="setting-group">
+            <label>RISK PER TRADE (%)</label>
+            <input type="number" id="cfgRiskPct" value="1.0" step="0.1" min="0.1">
           </div>
 
           <div class="setting-group">
@@ -2887,7 +2912,7 @@
         <div class="settings-section">
           <div class="settings-title">
             <span>APP UPDATER</span>
-            <span class="dex-tag" id="appVersionTag">v1.3</span>
+            <span class="dex-tag" id="appVersionTag">v1.4</span>
           </div>
           <div style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-bottom:8px">
             Checks latest Web UI &amp; Android APK release automatically while preserving all API keys, balances, and trade history.
@@ -3345,22 +3370,48 @@
     if (!neuralMemory.assetWeights) neuralMemory.assetWeights = {};
 
     const strategyProfiles = {
-      scalp: { name: '⚡ Scalp (1M-5M)', leverage: 15, lot: 0.05, riskPct: 1.5, tpRatio: 1.5, slAtrMult: 0.8, dailyHalt: -4.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 80, preferredTf: '5m', agentWeights: { smart: 1.6, signal: 1.8, trend: 0.8, news: 0.6, risk: 1.4, exec: 1.2 } },
-      balanced: { name: '⚖️ Balanced (15M)', leverage: 5, lot: 0.05, riskPct: 1.0, tpRatio: 2.2, slAtrMult: 1.5, dailyHalt: -3.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 85, preferredTf: '15m', agentWeights: { smart: 1.2, signal: 1.2, trend: 1.3, news: 1.0, risk: 1.5, exec: 1.02 } },
-      swing: { name: '🌊 Swing (1H-4H)', leverage: 3, lot: 0.03, riskPct: 1.0, tpRatio: 3.5, slAtrMult: 2.0, dailyHalt: -3.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 88, preferredTf: '1h', agentWeights: { smart: 1.0, signal: 0.7, trend: 1.9, news: 1.4, risk: 1.5, exec: 1.0 } },
-      safe: { name: '🛡️ Safe (Capital)', leverage: 2, lot: 0.02, riskPct: 0.5, tpRatio: 2.0, slAtrMult: 1.0, dailyHalt: -1.5, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 92, preferredTf: '15m', agentWeights: { smart: 1.5, signal: 0.9, trend: 1.1, news: 1.8, risk: 2.0, exec: 1.0 } }
+      scalp: { name: '⚡ Scalp (1M-5M)', leverage: 15, lot: 0.05, mt5Lot: 0.01, riskPct: 1.5, tpRatio: 1.5, slAtrMult: 0.8, dailyHalt: -4.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 80, preferredTf: '5m', agentWeights: { smart: 1.6, signal: 1.8, trend: 0.8, news: 0.6, risk: 1.4, exec: 1.2 } },
+      balanced: { name: '⚖️ Balanced (15M)', leverage: 5, lot: 0.05, mt5Lot: 0.01, riskPct: 1.0, tpRatio: 2.2, slAtrMult: 1.5, dailyHalt: -3.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 85, preferredTf: '15m', agentWeights: { smart: 1.2, signal: 1.2, trend: 1.3, news: 1.0, risk: 1.5, exec: 1.02 } },
+      swing: { name: '🌊 Swing (1H-4H)', leverage: 3, lot: 0.03, mt5Lot: 0.01, riskPct: 1.0, tpRatio: 3.5, slAtrMult: 2.0, dailyHalt: -3.0, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 88, preferredTf: '1h', agentWeights: { smart: 1.0, signal: 0.7, trend: 1.9, news: 1.4, risk: 1.5, exec: 1.0 } },
+      safe: { name: '🛡️ Safe (Capital)', leverage: 2, lot: 0.02, mt5Lot: 0.01, riskPct: 0.5, tpRatio: 2.0, slAtrMult: 1.0, dailyHalt: -1.5, autoMode: 'manual', autoLotMode: 'risk_pct', htfFilter: true, sessionFilter: true, feeGate: true, conviction: 92, preferredTf: '15m', agentWeights: { smart: 1.5, signal: 0.9, trend: 1.1, news: 1.8, risk: 2.0, exec: 1.0 } }
     };
 
     let activeProfileKey = localStorage.getItem('neuro_active_profile') || 'balanced';
     if (!strategyProfiles[activeProfileKey]) activeProfileKey = 'balanced';
     let savedProfiles = Object.assign({}, strategyProfiles, JSON.parse(localStorage.getItem('neuro_profiles') || '{}'));
 
+    const STALE_MODEL_MIGRATION = {
+      'gemini-3.7-flash': 'gemini-4-hydrogen',
+      'gemini-2.5-flash': 'gemini-3.5-flash-lite',
+      'gemini-2.5-pro': 'gemini-4-carbon',
+      'gemini-2.0-flash': 'gemini-4-hydrogen',
+      'gemini-1.5-pro': 'gemini-4-carbon',
+      'gpt-4o': 'gpt-6.2-sol',
+      'o3-mini': 'gpt-6.2-astra',
+      'claude-3-7-sonnet-20250219': 'claude-sonnet-5-5',
+      'deepseek-chat': 'deepseek-flash',
+      'deepseek-reasoner': 'deepseek-v4-pro',
+      'grok-2-latest': 'grok-4.7',
+      'grok-2-1212': 'grok-4.6',
+      'grok-beta': 'grok-4.7'
+    };
+
     let aiConfig = JSON.parse(localStorage.getItem('neuro_ai_config') || 'null') || {
       provider: 'gemini',
-      modelName: 'gemini-3.8-flash',
+      modelName: 'gemini-4-hydrogen',
       apiKey: ''
     };
-    let savedAiApiKeys = Object.assign({ gemini:'', xai:'', nvidia:'', openai:'', claude:'', deepseek:'' }, JSON.parse(localStorage.getItem('neuro_saved_ai_keys') || '{}'));
+    if (aiConfig.modelName && STALE_MODEL_MIGRATION[aiConfig.modelName]) {
+      aiConfig.modelName = STALE_MODEL_MIGRATION[aiConfig.modelName];
+      localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
+    }
+    let savedAiApiKeys = Object.assign({ gemini:'', nvidia:'', openai:'', claude:'', xai:'', deepseek:'', groq:'', openrouter:'' }, JSON.parse(localStorage.getItem('neuro_saved_ai_keys') || '{}'));
+    let savedAiModels = Object.assign({}, JSON.parse(localStorage.getItem('neuro_saved_ai_models') || '{}'));
+    if (aiConfig.provider && aiConfig.modelName && !savedAiModels[aiConfig.provider]) {
+      savedAiModels[aiConfig.provider] = aiConfig.modelName;
+      localStorage.setItem('neuro_saved_ai_models', JSON.stringify(savedAiModels));
+    }
+    let dynamicFetchedModels = Object.assign({}, JSON.parse(localStorage.getItem('neuro_fetched_ai_models') || '{}'));
     if (aiConfig.apiKey && aiConfig.provider && !savedAiApiKeys[aiConfig.provider]) {
       savedAiApiKeys[aiConfig.provider] = aiConfig.apiKey;
       localStorage.setItem('neuro_saved_ai_keys', JSON.stringify(savedAiApiKeys));
@@ -3375,10 +3426,13 @@
 
     let mt5Config = Object.assign({
       balance: 1000,
+      brokerLev: 500,
       goldSym: 'XAUUSD',
       btcSym: 'BTCUSD',
       goldUnitMult: 100,
       btcUnitMult: 1,
+      lotMode: 'risk_pct',
+      manualLot: 0.01,
       basisOffset: { BTCUSD: 0, XAUTUSD: 0 },
       defaultChart: 'engine',
       tpMode: 'profile',
@@ -3388,6 +3442,9 @@
     }, JSON.parse(localStorage.getItem('neuro_mt5_config') || '{}'));
     if (!mt5Config.basisOffset) mt5Config.basisOffset = { BTCUSD: 0, XAUTUSD: 0 };
     if (!['1.8r', 'profile', '3.2r'].includes(mt5Config.tpMode)) mt5Config.tpMode = 'profile';
+    if (!['risk_pct', 'manual'].includes(mt5Config.lotMode)) mt5Config.lotMode = 'risk_pct';
+    mt5Config.brokerLev = Math.max(1, parseFloat(mt5Config.brokerLev) || 500);
+    mt5Config.manualLot = Math.max(0.01, parseFloat((Math.round((parseFloat(mt5Config.manualLot) || 0.01) * 100) / 100).toFixed(2)));
     let liveMt5BridgeState = {
       connected: false,
       eaOnline: false,
@@ -5323,6 +5380,74 @@
       }
     }
 
+    function normalizeMt5Lot(val) {
+      const n = parseFloat(val);
+      if (!Number.isFinite(n) || n <= 0) return 0.01;
+      return Math.max(0.01, parseFloat((Math.round(n * 100) / 100).toFixed(2)));
+    }
+
+    function getMt5BridgeLotCap(sym = currentAsset) {
+      return sym === 'BTCUSD' ? 0.20 : 0.10;
+    }
+
+    function setMt5LotMode(mode) {
+      mt5Config.lotMode = mode === 'manual' ? 'manual' : 'risk_pct';
+      saveMt5Config();
+      renderMt5CopilotPanel();
+    }
+
+    function onMt5ManualLotInput(val) {
+      mt5Config.lotMode = 'manual';
+      const parsed = parseFloat(val);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        mt5Config.manualLot = normalizeMt5Lot(parsed);
+        saveMt5Config();
+      }
+      renderMt5CopilotPanel();
+    }
+
+    function setQuickMt5Lot(val) {
+      mt5Config.lotMode = 'manual';
+      mt5Config.manualLot = normalizeMt5Lot(val);
+      saveMt5Config();
+      const inp = document.getElementById('mMt5ManualLot');
+      if (inp) inp.value = mt5Config.manualLot.toFixed(2);
+      renderMt5CopilotPanel();
+    }
+
+    async function executeMt5ManualOrder(side) {
+      const dir = side === 'SELL' ? 'SELL' : 'BUY';
+      if (currentAsset === 'XAUTUSD' && isForexGoldWeekendClosed()) {
+        return showToast('⏸️ MTrading XAUUSD is closed for the weekend (BTCUSD runs 24/7).');
+      }
+      const plan = computeMt5CopilotPlan(currentAsset);
+      if (!plan.entryNum || plan.entryNum <= 0) {
+        return showToast('⚠️ Waiting for live price before placing MT5 order.');
+      }
+      const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+      const atr = getAssetAtr(currentAsset);
+      const slDist = computeDefaultSlDist(currentAsset, atr, prof);
+      const tpDist = slDist * plan.tpMult;
+      const isBuy = dir === 'BUY';
+      const slNum = isBuy ? (plan.entryNum - slDist) : (plan.entryNum + slDist);
+      const tpNum = isBuy ? (plan.entryNum + tpDist) : (plan.entryNum - tpDist);
+      const customPlan = Object.assign({}, plan, {
+        side: dir,
+        isHold: false,
+        verdict: `MANUAL ${dir}`,
+        slNum,
+        tpNum,
+        sl: slNum.toFixed(plan.dec),
+        tp: tpNum.toFixed(plan.dec)
+      });
+
+      if (isMt5BridgeActive() && liveMt5BridgeState.eaOnline) {
+        return executeMt5BridgeOrder(customPlan);
+      }
+      const ticketStr = `${customPlan.displaySym} ${dir} | Lot: ${customPlan.mt5Lot} | Entry: ${customPlan.entry} | SL: ${customPlan.sl} | TP: ${customPlan.tp}`;
+      await copyTextClip(ticketStr, `MT5 Manual ${dir}`);
+    }
+
     async function executeMt5BridgeOrder(customPlan = null) {
       if (!isMt5BridgeActive()) return showToast('⚠️ Enable Oracle MT5 Live Bridge in Settings first.');
       if (!liveMt5BridgeState.eaOnline) return showToast('⚠️ MT5 EA not polling yet — check NeuroTradeBridge.mq5 on Oracle.');
@@ -5330,7 +5455,7 @@
         return showToast('⏸️ MTrading XAUUSD is closed for the weekend.');
       }
       const p = customPlan || computeMt5CopilotPlan(currentAsset);
-      if (p.isHold) return showToast(`🛡️ Blocked: Consensus is ${p.verdict}. Wait for BUY/SELL confirmation.`);
+      if (p.isHold) return showToast(`🛡️ Blocked: Consensus is ${p.verdict}. Wait for BUY/SELL or use MANUAL BUY / SELL.`);
       const sendFn = async () => {
         try {
           showToast(`⏳ Sending ${p.displaySym} ${p.side} (${p.mt5Lot} lot) to Oracle MT5 EA...`);
@@ -5343,7 +5468,7 @@
             comment: 'NeuroTrade'
           });
           triggerSignalFeedback('trade');
-          showToast(`✅ Queued #${res.cmd?.cmdId?.slice(-6) || 'MT5'} for ${p.displaySym} ${p.side}`);
+          showToast(`✅ Queued #${res.cmd?.cmdId?.slice(-6) || 'MT5'} for ${p.displaySym} ${p.side} (${p.mt5Lot})`);
           setTimeout(() => syncMt5BridgeState(false), 1200);
           switchNavTab('trades');
         } catch (err) {
@@ -5570,16 +5695,21 @@
 
         if (isMt5BridgeActive() && liveMt5BridgeState.eaOnline) {
           const plan = computeMt5CopilotPlan(currentAsset);
+          const capLot = getMt5BridgeLotCap(currentAsset);
+          const chosenMt5 = (prof.autoLotMode === 'fixed')
+            ? normalizeMt5Lot(prof.mt5Lot || 0.01)
+            : normalizeMt5Lot(plan.mt5Lot);
+          const safeMt5Lot = Math.min(capLot, chosenMt5).toFixed(2);
           await mt5BridgeRequest('/api/command', 'POST', {
             action: side,
             symbol: getDisplaySymbol(currentAsset),
-            volume: parseFloat(plan.mt5Lot),
+            volume: parseFloat(safeMt5Lot),
             sl: roundTick(sl, currentAsset),
             tp: roundTick(tp, currentAsset),
             comment: 'NeuroAuto'
           });
           triggerSignalFeedback('trade');
-          showToast(`🤖 Auto-Executed MT5 EA ${side}: ${getDisplaySymbol(currentAsset)} (${plan.mt5Lot} lot)`);
+          showToast(`🤖 Auto-Executed MT5 EA ${side}: ${getDisplaySymbol(currentAsset)} (${safeMt5Lot} lot)`);
           setTimeout(() => syncMt5BridgeState(false), 1200);
           return;
         }
@@ -5741,11 +5871,21 @@
       const sl = isLong ? (entry - slDist) : (entry + slDist);
       const tp = isLong ? (entry + tpDist) : (entry - tpDist);
       const unitMult = sym === 'XAUTUSD' ? (parseFloat(mt5Config.goldUnitMult) || 100) : (parseFloat(mt5Config.btcUnitMult) || 1);
-      const cap = Math.max(10, parseFloat(mt5Config.balance) || 1000);
+      const brokerLev = Math.max(1, parseFloat(mt5Config.brokerLev) || 500);
+      const cap = (isMt5BridgeActive() && liveMt5BridgeState.eaOnline && liveMt5BridgeState.balance > 0)
+        ? liveMt5BridgeState.balance
+        : Math.max(10, parseFloat(mt5Config.balance) || 1000);
       const riskPct = parseFloat(prof.riskPct) || 1.0;
-      const riskDollars = cap * (riskPct / 100);
-      const rawLot = (slDist > 0 && unitMult > 0) ? (riskDollars / (slDist * unitMult)) : 0.01;
-      const mt5Lot = Math.max(0.01, parseFloat((Math.round(rawLot * 100) / 100).toFixed(2)));
+      const autoRiskDollars = cap * (riskPct / 100);
+      const rawLot = (slDist > 0 && unitMult > 0) ? (autoRiskDollars / (slDist * unitMult)) : 0.01;
+      const autoMt5Lot = normalizeMt5Lot(rawLot);
+      const isManualLot = mt5Config.lotMode === 'manual';
+      const activeLot = isManualLot ? normalizeMt5Lot(mt5Config.manualLot) : autoMt5Lot;
+      const units = activeLot * unitMult;
+      const slRiskDollars = slDist * units;
+      const estMargin = liveRef > 0 ? ((units * liveRef) / brokerLev) : 0;
+      const capLot = getMt5BridgeLotCap(sym);
+      const overCap = activeLot > capLot;
       const beBuf = sym === 'XAUTUSD' ? 0.35 : 80;
       const be = isLong ? (entry + beBuf) : (entry - beBuf);
       const dec = sym === 'XAUTUSD' ? 2 : 1;
@@ -5757,7 +5897,9 @@
         verdict,
         tpMult,
         tpMode: mt5Config.tpMode || 'profile',
-        mt5Lot: mt5Lot.toFixed(2),
+        lotMode: isManualLot ? 'manual' : 'risk_pct',
+        mt5Lot: activeLot.toFixed(2),
+        autoMt5Lot: autoMt5Lot.toFixed(2),
         entry: entry > 0 ? entry.toFixed(dec) : '--',
         sl: entry > 0 ? sl.toFixed(dec) : '--',
         tp: entry > 0 ? tp.toFixed(dec) : '--',
@@ -5766,7 +5908,12 @@
         slNum: sl,
         tpNum: tp,
         unitMult,
-        riskDollars,
+        units,
+        brokerLev,
+        estMargin,
+        capLot,
+        overCap,
+        riskDollars: slRiskDollars,
         offset: parseFloat(mt5Config.basisOffset?.[sym]) || 0,
         dec
       };
@@ -5790,6 +5937,34 @@
       if (tp1) tp1.className = plan.tpMode === '1.8r' ? 'chart-src-btn active spot' : 'chart-src-btn';
       if (tpp) tpp.className = plan.tpMode === 'profile' ? 'chart-src-btn active spot' : 'chart-src-btn';
       if (tp2) tp2.className = plan.tpMode === '3.2r' ? 'chart-src-btn active spot' : 'chart-src-btn';
+
+      const bAuto = document.getElementById('btnMt5LotAuto');
+      const bMan = document.getElementById('btnMt5LotManual');
+      if (bAuto) bAuto.className = plan.lotMode === 'risk_pct' ? 'ind-pill active' : 'ind-pill';
+      if (bMan) bMan.className = plan.lotMode === 'manual' ? 'ind-pill active' : 'ind-pill';
+      const lotInp = document.getElementById('mMt5ManualLot');
+      if (lotInp && document.activeElement !== lotInp) {
+        lotInp.value = plan.mt5Lot;
+      }
+      const unitSym = currentAsset === 'XAUTUSD' ? 'oz' : 'BTC';
+      const unitDec = currentAsset === 'XAUTUSD' ? (plan.units >= 1 ? 1 : 2) : 2;
+      setTxt('mt5LotExposureDisp', `${plan.mt5Lot} lot = ${plan.units.toFixed(unitDec)} ${unitSym} ($${plan.units.toFixed(2)}/$1 move)`);
+      setTxt('mt5LotMarginDisp', `Margin ~$${plan.estMargin.toFixed(2)} @ 1:${plan.brokerLev}`);
+      const warnEl = document.getElementById('mt5LotCapWarn');
+      if (warnEl) {
+        if (plan.overCap) {
+          warnEl.style.display = 'block';
+          warnEl.textContent = `⚠️ ${plan.mt5Lot} lot exceeds Oracle EA default cap (${plan.capLot.toFixed(2)} max). Raise EA InpMaxLot / relay env or lower lot.`;
+        } else {
+          warnEl.style.display = 'none';
+        }
+      }
+      const tagEl = document.getElementById('mt5TicLotTag');
+      if (tagEl) {
+        tagEl.textContent = plan.lotMode === 'manual' ? 'MANUAL' : 'AUTO';
+        tagEl.style.color = plan.lotMode === 'manual' ? '#38bdf8' : 'var(--gold)';
+      }
+
       setTxt('mt5CalibSymLabel', plan.displaySym);
       const offSign = plan.offset >= 0 ? '+' : '';
       setTxt('mt5BasisOffsetDisp', `Basis Offset: ${offSign}$${plan.offset.toFixed(plan.dec)} (${chartFeedSource === 'spot' ? (spotWsConnected ? 'Spot WS' : 'Spot 3S') : 'Switch to MT5 Spot for Basis'})`);
@@ -6765,6 +6940,8 @@
       document.getElementById('cfgAutoTradeMode').value = prof.autoMode || 'manual';
       document.getElementById('cfgAutoConviction').value = String(prof.conviction || 85);
       document.getElementById('cfgDefaultLot').value = prof.lot || 0.05;
+      const mt5LotEl = document.getElementById('cfgDefaultMt5Lot');
+      if (mt5LotEl) mt5LotEl.value = normalizeMt5Lot(prof.mt5Lot || 0.01).toFixed(2);
       document.getElementById('cfgRiskPct').value = prof.riskPct || 1.0;
       const lmEl = document.getElementById('cfgAutoLotMode');
       if (lmEl) lmEl.value = prof.autoLotMode || 'risk_pct';
@@ -6790,7 +6967,8 @@
       const prof = Object.assign({}, savedProfiles[activeProfileKey] || strategyProfiles[activeProfileKey]);
       prof.autoMode = document.getElementById('cfgAutoTradeMode').value;
       prof.conviction = parseInt(document.getElementById('cfgAutoConviction').value, 10) || 85;
-      prof.lot = parseFloat(document.getElementById('cfgDefaultLot').value) || 0.05;
+      prof.lot = Math.max(0.001, parseFloat(document.getElementById('cfgDefaultLot').value) || 0.05);
+      prof.mt5Lot = normalizeMt5Lot(document.getElementById('cfgDefaultMt5Lot')?.value || prof.mt5Lot || 0.01);
       prof.riskPct = parseFloat(document.getElementById('cfgRiskPct').value) || 1.0;
       const lmEl = document.getElementById('cfgAutoLotMode');
       if (lmEl) prof.autoLotMode = lmEl.value || 'risk_pct';
@@ -6961,6 +7139,7 @@
     function loadMt5SettingsToUI() {
       const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setV('cfgMt5Bal', mt5Config.balance || 1000);
+      setV('cfgMt5BrokerLev', mt5Config.brokerLev || 500);
       setV('cfgMt5DefaultChart', mt5Config.defaultChart || 'engine');
       setV('cfgMt5GoldSym', mt5Config.goldSym || 'XAUUSD');
       setV('cfgMt5BtcSym', mt5Config.btcSym || 'BTCUSD');
@@ -6974,6 +7153,7 @@
 
     function saveMt5Settings() {
       mt5Config.balance = Math.max(10, parseFloat(document.getElementById('cfgMt5Bal')?.value) || 1000);
+      mt5Config.brokerLev = Math.max(1, parseFloat(document.getElementById('cfgMt5BrokerLev')?.value) || 500);
       mt5Config.defaultChart = document.getElementById('cfgMt5DefaultChart')?.value === 'tradingview' ? 'tradingview' : 'engine';
       mt5Config.goldSym = (document.getElementById('cfgMt5GoldSym')?.value || 'XAUUSD').trim().toUpperCase();
       mt5Config.btcSym = (document.getElementById('cfgMt5BtcSym')?.value || 'BTCUSD').trim().toUpperCase();
@@ -7251,8 +7431,142 @@
     }
 
     // =========================================================================
-    // 13. ALL-PROVIDERS LIVE AI ENGINE + AUTO-SAVE PER MODEL
+    // 13. ALL-PROVIDERS LIVE AI ENGINE (NOV 2026 MODELS + LIVE FETCH + CUSTOM)
     // =========================================================================
+    const AI_PROVIDER_CATALOG = {
+      gemini: {
+        label: 'GEMINI',
+        defaultModel: 'gemini-4-hydrogen',
+        models: [
+          { id: 'gemini-4-hydrogen', label: 'gemini-4-hydrogen (Gemini 4 Flagship Speed)' },
+          { id: 'gemini-4-argon', label: 'gemini-4-argon (Gemini 4 Efficient Reasoning)' },
+          { id: 'gemini-4-neon', label: 'gemini-4-neon (Gemini 4 Frontier)' },
+          { id: 'gemini-4-carbon', label: 'gemini-4-carbon (Gemini 4 Deepest)' },
+          { id: 'gemini-3.8-flash', label: 'gemini-3.8-flash (Gemini 3.8 Stable)' },
+          { id: 'gemini-3.6-flash', label: 'gemini-3.6-flash (Gemini 3.6 Stable)' },
+          { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite (Ultra-Fast Lite)' },
+          { id: 'gemini-3-flash-preview', label: 'gemini-3-flash-preview' }
+        ]
+      },
+      nvidia: {
+        label: 'NVIDIA NIM',
+        defaultModel: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+        models: [
+          { id: 'nvidia/nemotron-3.5-lightning-30b-a3b', label: 'nvidia/nemotron-3.5-lightning-30b-a3b (Fast)' },
+          { id: 'nvidia/nemotron-3-ultra-550b-a55b', label: 'nvidia/nemotron-3-ultra-550b-a55b (550B Ultra)' },
+          { id: 'nvidia/nemotron-3.5-super-vl-120b-a12b', label: 'nvidia/nemotron-3.5-super-vl-120b-a12b' },
+          { id: 'nvidia/nemotron-3.5-bolt-e4b', label: 'nvidia/nemotron-3.5-bolt-e4b (Low Latency)' },
+          { id: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', label: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning' },
+          { id: 'meta/llama-3.3-70b-instruct', label: 'meta/llama-3.3-70b-instruct' },
+          { id: 'deepseek-ai/deepseek-r1', label: 'deepseek-ai/deepseek-r1' }
+        ]
+      },
+      openai: {
+        label: 'OPENAI',
+        defaultModel: 'gpt-6.2-sol',
+        models: [
+          { id: 'gpt-6.2-sol', label: 'gpt-6.2-sol (Balanced Workhorse)' },
+          { id: 'gpt-6.2-astra', label: 'gpt-6.2-astra (Flagship Reasoning)' },
+          { id: 'gpt-6.1-terra', label: 'gpt-6.1-terra (Visual / Efficient)' },
+          { id: 'gpt-6-luna', label: 'gpt-6-luna (Fast / Low Cost)' },
+          { id: 'gpt-oss-120b', label: 'gpt-oss-120b (Open Weight)' }
+        ]
+      },
+      claude: {
+        label: 'CLAUDE',
+        defaultModel: 'claude-sonnet-5-5',
+        models: [
+          { id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5 (Fast + Strong)' },
+          { id: 'claude-opus-5-5', label: 'claude-opus-5-5 (Deep Reasoning)' },
+          { id: 'claude-fable-5-2', label: 'claude-fable-5-2 (Flagship Frontier)' },
+          { id: 'claude-haiku-5-5', label: 'claude-haiku-5-5 (Instant Speed)' }
+        ]
+      },
+      xai: {
+        label: 'XAI GROK',
+        defaultModel: 'grok-4.7',
+        models: [
+          { id: 'grok-4.7', label: 'grok-4.7 (Current Flagship)' },
+          { id: 'grok-4.6', label: 'grok-4.6 (Fast Reasoning)' },
+          { id: 'grok-4.20-0309-reasoning', label: 'grok-4.20-0309-reasoning' },
+          { id: 'grok-3-latest', label: 'grok-3-latest' }
+        ]
+      },
+      deepseek: {
+        label: 'DEEPSEEK',
+        defaultModel: 'deepseek-flash',
+        models: [
+          { id: 'deepseek-flash', label: 'deepseek-flash (DeepSeek-V4 Flash)' },
+          { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro (DeepSeek-V4 Pro)' }
+        ]
+      },
+      groq: {
+        label: 'GROQ LPU',
+        defaultModel: 'gpt-oss-120b',
+        models: [
+          { id: 'gpt-oss-120b', label: 'gpt-oss-120b (Ultra-Fast LPU)' },
+          { id: 'qwen3-32b', label: 'qwen3-32b (Qwen3 Thinking)' },
+          { id: 'gpt-oss-20b', label: 'gpt-oss-20b (Instant)' }
+        ]
+      },
+      openrouter: {
+        label: 'OPENROUTER',
+        defaultModel: 'nvidia/nemotron-3-ultra-550b-a55b',
+        models: [
+          { id: 'nvidia/nemotron-3-ultra-550b-a55b', label: 'nvidia/nemotron-3-ultra-550b-a55b' },
+          { id: 'google/gemini-4-hydrogen', label: 'google/gemini-4-hydrogen' },
+          { id: 'openai/gpt-6.2-astra', label: 'openai/gpt-6.2-astra' },
+          { id: 'anthropic/claude-sonnet-5-5', label: 'anthropic/claude-sonnet-5-5' },
+          { id: 'deepseek/deepseek-v4-pro', label: 'deepseek/deepseek-v4-pro' },
+          { id: 'google/gemma-4-31b-it:free', label: 'google/gemma-4-31b-it:free (Free Tier)' }
+        ]
+      },
+      autonomous_rl: {
+        label: 'ON-DEVICE RL',
+        defaultModel: 'Autonomous On-Device Quant',
+        models: []
+      }
+    };
+
+    function getProviderModelOptions(p) {
+      const cat = AI_PROVIDER_CATALOG[p] || AI_PROVIDER_CATALOG.gemini;
+      const base = cat.models.map(m => ({ id: m.id, label: m.label }));
+      const liveList = Array.isArray(dynamicFetchedModels[p]) ? dynamicFetchedModels[p] : [];
+      const seen = new Set(base.map(m => m.id));
+      liveList.forEach(id => {
+        if (id && !seen.has(id)) {
+          seen.add(id);
+          base.push({ id, label: `${id} (Live API)` });
+        }
+      });
+      const activeM = savedAiModels[p] || (aiConfig.provider === p ? aiConfig.modelName : '');
+      if (activeM && !seen.has(activeM) && p !== 'autonomous_rl') {
+        base.unshift({ id: activeM, label: `${activeM} (Custom)` });
+      }
+      return base;
+    }
+
+    function populateProviderModelSelect(p, selectedModel) {
+      const sel = document.getElementById('cfgAiModelSelect');
+      const cntEl = document.getElementById('lblAiFetchCount');
+      const customInp = document.getElementById('cfgAiModelName');
+      if (!sel) return;
+      const opts = getProviderModelOptions(p);
+      sel.innerHTML = opts.map(o => `<option value="${o.id}">${o.label}</option>`).join('')
+        + (p === 'autonomous_rl' ? '' : '<option value="__custom__">+ Type Custom Model ID...</option>');
+      const target = selectedModel || (AI_PROVIDER_CATALOG[p]?.defaultModel || '');
+      if (opts.some(o => o.id === target)) {
+        sel.value = target;
+      } else if (p !== 'autonomous_rl') {
+        sel.value = '__custom__';
+      }
+      if (customInp && p !== 'autonomous_rl') customInp.value = target;
+      if (cntEl) {
+        const liveLen = Array.isArray(dynamicFetchedModels[p]) ? dynamicFetchedModels[p].length : 0;
+        cntEl.textContent = liveLen > 0 ? `${liveLen} Live Models` : 'Curated Nov 2026';
+      }
+    }
+
     function onAiApiKeyInput(val) {
       const p = document.getElementById('cfgAiProvider').value;
       savedAiApiKeys[p] = val.trim();
@@ -7266,75 +7580,99 @@
     function saveAiKeyExplicit() {
       const inp = document.getElementById('cfgAiApiKey');
       if (inp) onAiApiKeyInput(inp.value);
-      showToast(`💾 Saved ${aiConfig.provider.toUpperCase()} API Key!`);
+      showToast(`💾 Saved ${aiConfig.provider.toUpperCase()} API Key & Model!`);
     }
 
     function updateAiKeySavedLabel(p) {
       const lbl = document.getElementById('lblAiKeySavedStatus');
+      const keyLbl = document.getElementById('lblAiProviderKey');
       const hasKey = Boolean(savedAiApiKeys[p]);
       if (lbl) {
         lbl.textContent = hasKey ? 'KEY SAVED ✓' : 'NOT SET';
         lbl.style.color = hasKey ? 'var(--bull)' : 'var(--text-dim)';
       }
-      document.getElementById('lblAiProviderKey').textContent = `${p.toUpperCase()} API KEY`;
+      if (keyLbl) {
+        const cat = AI_PROVIDER_CATALOG[p];
+        keyLbl.textContent = `${cat ? cat.label : p.toUpperCase()} API KEY`;
+      }
+    }
+
+    function persistActiveModelName(p, rawModel) {
+      const cleaned = String(rawModel || '').trim().replace(/^models\//, '');
+      const finalM = cleaned || (AI_PROVIDER_CATALOG[p]?.defaultModel || 'gemini-4-hydrogen');
+      aiConfig.provider = p;
+      aiConfig.modelName = finalM;
+      if (p !== 'autonomous_rl') {
+        savedAiModels[p] = finalM;
+        localStorage.setItem('neuro_saved_ai_models', JSON.stringify(savedAiModels));
+      }
+      localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
+      updateAiBadge();
     }
 
     function onAiProviderChange(isStartup = false) {
       const sel = document.getElementById('cfgAiProvider');
-      if (isStartup && aiConfig.provider) sel.value = aiConfig.provider;
-      const p = sel.value;
-
-      document.getElementById('groupGeminiModels').style.display = p === 'gemini' ? 'block' : 'none';
-      document.getElementById('groupXaiModels').style.display = p === 'xai' ? 'block' : 'none';
-      document.getElementById('groupNvidiaModels').style.display = p === 'nvidia' ? 'block' : 'none';
-      document.getElementById('groupCustomModel').style.display = ['openai', 'claude', 'deepseek'].includes(p) ? 'block' : 'none';
-      document.getElementById('groupAiKey').style.display = p === 'autonomous_rl' ? 'none' : 'block';
-
-      if (p === 'gemini') {
-        const gs = document.getElementById('cfgGeminiModelSelect');
-        if (isStartup && Array.from(gs.options).some(o => o.value === aiConfig.modelName)) gs.value = aiConfig.modelName;
-        aiConfig.modelName = gs.value;
-      } else if (p === 'xai') {
-        const xs = document.getElementById('cfgXaiModelSelect');
-        if (isStartup && Array.from(xs.options).some(o => o.value === aiConfig.modelName)) xs.value = aiConfig.modelName;
-        aiConfig.modelName = xs.value;
-      } else if (p === 'nvidia') {
-        const ns = document.getElementById('cfgNvidiaModelSelect');
-        if (isStartup && Array.from(ns.options).some(o => o.value === aiConfig.modelName)) ns.value = aiConfig.modelName;
-        aiConfig.modelName = ns.value;
-      } else if (p === 'autonomous_rl') {
-        aiConfig.modelName = 'Autonomous On-Device Quant';
-      } else {
-        const txt = document.getElementById('cfgAiModelName');
-        const def = p === 'openai' ? 'gpt-4o' : p === 'claude' ? 'claude-3-7-sonnet-20250219' : 'deepseek-chat';
-        txt.value = (isStartup && aiConfig.modelName && aiConfig.provider === p) ? aiConfig.modelName : def;
-        aiConfig.modelName = txt.value;
+      if (isStartup && aiConfig.provider && AI_PROVIDER_CATALOG[aiConfig.provider]) {
+        sel.value = aiConfig.provider;
       }
+      const p = sel.value;
+      const isRl = p === 'autonomous_rl';
+
+      const grpSel = document.getElementById('groupModelSelect');
+      const grpCust = document.getElementById('groupCustomModel');
+      const grpKey = document.getElementById('groupAiKey');
+      if (grpSel) grpSel.style.display = isRl ? 'none' : 'block';
+      if (grpCust) grpCust.style.display = isRl ? 'none' : 'block';
+      if (grpKey) grpKey.style.display = isRl ? 'none' : 'block';
+
+      const cat = AI_PROVIDER_CATALOG[p] || AI_PROVIDER_CATALOG.gemini;
+      let chosen = (isStartup && aiConfig.provider === p && aiConfig.modelName)
+        ? aiConfig.modelName
+        : (savedAiModels[p] || cat.defaultModel);
+      if (STALE_MODEL_MIGRATION[chosen]) chosen = STALE_MODEL_MIGRATION[chosen];
+
+      populateProviderModelSelect(p, chosen);
+      persistActiveModelName(p, chosen);
 
       const keyInp = document.getElementById('cfgAiApiKey');
       const restoredKey = savedAiApiKeys[p] || '';
       if (keyInp) keyInp.value = restoredKey;
-      aiConfig.provider = p;
       aiConfig.apiKey = restoredKey;
       localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
       updateAiKeySavedLabel(p);
-      updateAiBadge();
     }
 
-    function onModelSelectChange() {
+    function onAiPresetSelectChange() {
       const p = document.getElementById('cfgAiProvider').value;
-      if (p === 'gemini') aiConfig.modelName = document.getElementById('cfgGeminiModelSelect').value;
-      else if (p === 'xai') aiConfig.modelName = document.getElementById('cfgXaiModelSelect').value;
-      else if (p === 'nvidia') aiConfig.modelName = document.getElementById('cfgNvidiaModelSelect').value;
-      else if (p === 'autonomous_rl') aiConfig.modelName = 'Autonomous On-Device Quant';
-      else aiConfig.modelName = document.getElementById('cfgAiModelName').value.trim();
-      localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
-      updateAiBadge();
+      const sel = document.getElementById('cfgAiModelSelect');
+      const txt = document.getElementById('cfgAiModelName');
+      if (!sel) return;
+      if (sel.value === '__custom__') {
+        if (txt) { txt.focus(); txt.select(); }
+        return;
+      }
+      if (txt) txt.value = sel.value;
+      persistActiveModelName(p, sel.value);
+    }
+
+    function onAiCustomModelInput(val) {
+      const p = document.getElementById('cfgAiProvider').value;
+      const cleaned = String(val || '').trim().replace(/^models\//, '');
+      const sel = document.getElementById('cfgAiModelSelect');
+      if (sel) {
+        const match = Array.from(sel.options).some(o => o.value === cleaned);
+        sel.value = match ? cleaned : '__custom__';
+      }
+      persistActiveModelName(p, cleaned);
     }
 
     function updateAiBadge() {
-      const name = aiConfig.modelName || 'gemini-3.8-flash';
-      const shortName = name.includes('3.8') ? 'Gemini 3.8' : name.split('/').pop().slice(0, 14);
+      const name = aiConfig.modelName || 'gemini-4-hydrogen';
+      const shortName = name.includes('gemini-4-')
+        ? ('Gem4 ' + name.replace('gemini-4-', '').slice(0, 6))
+        : name.includes('3.8')
+          ? 'Gemini 3.8'
+          : name.split('/').pop().slice(0, 14);
       document.getElementById('hdrAiModelName').textContent = shortName;
       document.getElementById('mqAiModel').textContent = name;
       document.getElementById('mqAiModel2').textContent = name;
@@ -7361,57 +7699,201 @@
       }
     }
 
+    function parseNativeBridgeResponse(resStr) {
+      const parsed = JSON.parse(resStr || '{}');
+      if (parsed.error) throw new Error(parsed.error);
+      const rawBody = parsed.body || '';
+      let bodyObj = {};
+      try { bodyObj = JSON.parse(rawBody || '{}'); } catch (e) {}
+      if (parsed.status >= 400) {
+        const msg = bodyObj?.error?.message || bodyObj?.detail || bodyObj?.title || bodyObj?.message || rawBody.slice(0, 140) || `HTTP ${parsed.status}`;
+        throw new Error(`HTTP ${parsed.status}: ${msg}`);
+      }
+      return bodyObj;
+    }
+
     async function smartFetchJson(url, fetchOpts = {}) {
-      if (url.includes('integrate.api.nvidia.com') && window.AndroidHttpBridge && typeof window.AndroidHttpBridge.request === 'function') {
+      const hasNative = Boolean(window.AndroidHttpBridge && typeof window.AndroidHttpBridge.request === 'function');
+      if (hasNative && url.includes('integrate.api.nvidia.com')) {
         const resStr = window.AndroidHttpBridge.request(
           url,
           fetchOpts.method || 'GET',
           JSON.stringify(fetchOpts.headers || {}),
           fetchOpts.body || ''
         );
-        const parsed = JSON.parse(resStr);
-        if (parsed.error) throw new Error(parsed.error);
-        const rawBody = parsed.body || '';
-        let bodyObj = {};
-        try { bodyObj = JSON.parse(rawBody || '{}'); } catch (e) {}
-        if (parsed.status >= 400 && !bodyObj?.error) {
-          throw new Error(`HTTP ${parsed.status}: ${rawBody.slice(0, 120) || 'API error'}`);
-        }
-        return bodyObj;
+        return parseNativeBridgeResponse(resStr);
       }
-      const r = await fetch(url, fetchOpts);
-      const raw = await r.text();
-      let data = {};
       try {
-        data = JSON.parse(raw || '{}');
-      } catch (e) {
-        throw new Error(`HTTP ${r.status}: ${raw.slice(0, 120) || 'Non-JSON response'}`);
+        const r = await fetch(url, fetchOpts);
+        const raw = await r.text();
+        let data = {};
+        try {
+          data = JSON.parse(raw || '{}');
+        } catch (e) {
+          throw new Error(`HTTP ${r.status}: ${raw.slice(0, 140) || 'Non-JSON response'}`);
+        }
+        if (!r.ok) {
+          const msg = data?.error?.message || data?.detail || data?.title || data?.message || raw.slice(0, 140) || 'Request failed';
+          throw new Error(`HTTP ${r.status}: ${msg}`);
+        }
+        return data;
+      } catch (err) {
+        if (hasNative && err instanceof TypeError && url.startsWith('http')) {
+          const resStr = window.AndroidHttpBridge.request(
+            url,
+            fetchOpts.method || 'GET',
+            JSON.stringify(fetchOpts.headers || {}),
+            fetchOpts.body || ''
+          );
+          return parseNativeBridgeResponse(resStr);
+        }
+        throw err;
       }
-      if (!r.ok && !data.error) {
-        throw new Error(`HTTP ${r.status}: ${raw.slice(0, 120) || 'Request failed'}`);
-      }
-      return data;
     }
 
-    async function callLiveAiPrompt(promptText, maxTokens = 80) {
+    async function fetchLiveProviderModels() {
+      const p = document.getElementById('cfgAiProvider').value;
+      const keyInp = document.getElementById('cfgAiApiKey');
+      const key = (keyInp?.value || savedAiApiKeys[p] || '').trim();
+      const resEl = document.getElementById('testAiResult');
+      const btn = document.getElementById('btnFetchAiModels');
+      if (p === 'autonomous_rl') return;
+      if (!key && p !== 'nvidia' && p !== 'openrouter') {
+        if (resEl) { resEl.textContent = `⚠️ Paste your ${p.toUpperCase()} API Key first to load models.`; resEl.style.color = '#f59e0b'; }
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+      if (resEl) { resEl.textContent = `⏳ Fetching live ${p.toUpperCase()} models...`; resEl.style.color = 'var(--text-muted)'; }
+      try {
+        let ids = [];
+        if (p === 'gemini') {
+          const d = await smartFetchJson(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=200`);
+          ids = (d.models || [])
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''))
+            .filter(id => id && !/(embedding|imagen|veo|tts|transcribe|nano-banana|aqa)/i.test(id))
+            .sort((a, b) => {
+              const score = s => s.startsWith('gemini-4') ? 40 : s.startsWith('gemini-3') ? 30 : s.startsWith('gemini-2.5') ? 10 : 0;
+              return score(b) - score(a);
+            });
+        } else {
+          const modelUrls = {
+            nvidia: 'https://integrate.api.nvidia.com/v1/models',
+            openai: 'https://api.openai.com/v1/models',
+            claude: 'https://api.anthropic.com/v1/models',
+            xai: 'https://api.x.ai/v1/models',
+            deepseek: 'https://api.deepseek.com/models',
+            groq: 'https://api.groq.com/openai/v1/models',
+            openrouter: 'https://openrouter.ai/api/v1/models'
+          };
+          const headers = p === 'claude'
+            ? { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }
+            : (key ? { 'Authorization': `Bearer ${key}` } : {});
+          const d = await smartFetchJson(modelUrls[p], { method: 'GET', headers });
+          ids = (d.data || [])
+            .map(m => String(m.id || ''))
+            .filter(id => id && !/(embed|rerank|safety|guard|whisper|tts|dall-e|moderation|image)/i.test(id));
+          if (p === 'nvidia') {
+            ids.sort((a, b) => (/nemotron/i.test(b) ? 1 : 0) - (/nemotron/i.test(a) ? 1 : 0));
+          } else if (p === 'openrouter') {
+            ids = ids.slice(0, 60);
+          }
+        }
+        if (!ids.length) throw new Error('No chat models returned by provider');
+        dynamicFetchedModels[p] = ids;
+        localStorage.setItem('neuro_fetched_ai_models', JSON.stringify(dynamicFetchedModels));
+        const curModel = (document.getElementById('cfgAiModelName')?.value || '').trim();
+        const nextModel = ids.includes(curModel) ? curModel : (AI_PROVIDER_CATALOG[p]?.models.find(m => ids.includes(m.id))?.id || ids[0]);
+        populateProviderModelSelect(p, nextModel);
+        persistActiveModelName(p, nextModel);
+        if (resEl) { resEl.textContent = `✓ Loaded ${ids.length} live ${p.toUpperCase()} models! Active: ${nextModel}`; resEl.style.color = 'var(--bull)'; }
+      } catch (err) {
+        const hint = (p === 'nvidia' && err.message.includes('Failed to fetch'))
+          ? 'NVIDIA NIM blocks direct browser CORS (works natively inside Android APK, or use OpenRouter).'
+          : err.message;
+        if (resEl) { resEl.textContent = `❌ Fetch Models failed: ${hint}`; resEl.style.color = 'var(--bear)'; }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '↻ FETCH'; }
+      }
+    }
+
+    function extractGeminiText(d) {
+      const parts = d?.candidates?.[0]?.content?.parts;
+      if (Array.isArray(parts)) {
+        const vis = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
+        if (vis) return vis;
+      }
+      if (Array.isArray(d?.steps)) {
+        for (let i = d.steps.length - 1; i >= 0; i--) {
+          const blocks = d.steps[i]?.content;
+          if (Array.isArray(blocks)) {
+            const txt = blocks.filter(b => b && b.type === 'text' && b.text).map(b => b.text).join('').trim();
+            if (txt) return txt;
+          }
+        }
+      }
+      if (Array.isArray(d?.outputs)) {
+        for (let i = d.outputs.length - 1; i >= 0; i--) {
+          if (typeof d.outputs[i]?.text === 'string' && d.outputs[i].text.trim()) {
+            return d.outputs[i].text.trim();
+          }
+        }
+      }
+      return '';
+    }
+
+    function extractChatCompletionText(d) {
+      const msg = d?.choices?.[0]?.message;
+      const raw = typeof msg?.content === 'string'
+        ? msg.content
+        : (Array.isArray(msg?.content) ? msg.content.map(c => c?.text || '').join('') : '');
+      const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (cleaned) return cleaned;
+      if (typeof msg?.reasoning_content === 'string' && msg.reasoning_content.trim()) {
+        return msg.reasoning_content.trim();
+      }
+      return '';
+    }
+
+    async function callLiveAiPrompt(promptText, maxTokens = 120) {
       const provider = aiConfig.provider;
-      const model = aiConfig.modelName;
-      const key = savedAiApiKeys[provider] || aiConfig.apiKey;
+      const model = String(aiConfig.modelName || AI_PROVIDER_CATALOG[provider]?.defaultModel || '').trim().replace(/^models\//, '');
+      const key = (savedAiApiKeys[provider] || aiConfig.apiKey || '').trim();
       if (provider === 'autonomous_rl') return 'Local Quant Core Active (Free On-Device).';
       if (!key) throw new Error(`No API Key saved for ${provider.toUpperCase()}`);
+      if (!model) throw new Error(`Select or enter a model ID for ${provider.toUpperCase()}`);
+
+      const tokenBudget = Math.max(256, maxTokens * 4);
 
       if (provider === 'gemini') {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-        const d = await smartFetchJson(url, {
+        const genUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        try {
+          const d = await smartFetchJson(genUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { maxOutputTokens: Math.max(1024, maxTokens * 12) }
+            })
+          });
+          const txt = extractGeminiText(d);
+          if (txt) return txt;
+        } catch (err) {
+          if (!/^gemini-4/i.test(model)) throw err;
+        }
+        const intUrl = `https://generativelanguage.googleapis.com/v1beta/interactions?key=${encodeURIComponent(key)}`;
+        const dInt = await smartFetchJson(intUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { maxOutputTokens: maxTokens }
+            model,
+            input: promptText,
+            generation_config: { thinking_level: 'low', max_output_tokens: Math.max(1024, maxTokens * 12) }
           })
         });
-        if (d.candidates?.[0]?.content?.parts?.[0]?.text) return d.candidates[0].content.parts[0].text.trim();
-        throw new Error(d.error?.message || 'Gemini rejected request');
+        const txtInt = extractGeminiText(dInt);
+        if (txtInt) return txtInt;
+        throw new Error(dInt?.errors?.[0]?.message || 'Gemini returned empty output');
       }
 
       if (provider === 'claude') {
@@ -7423,42 +7905,59 @@
             'anthropic-dangerous-direct-browser-access': 'true',
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ model: model || 'claude-3-7-sonnet-20250219', max_tokens: maxTokens, messages: [{ role: 'user', content: promptText }] })
+          body: JSON.stringify({ model, max_tokens: tokenBudget, messages: [{ role: 'user', content: promptText }] })
         });
-        if (d.content?.[0]?.text) return d.content[0].text.trim();
+        const claudeTxt = Array.isArray(d.content)
+          ? d.content.filter(b => b && b.type === 'text' && b.text).map(b => b.text).join('').trim()
+          : '';
+        if (claudeTxt) return claudeTxt;
         throw new Error(d.error?.message || 'Claude rejected request');
       }
 
       const endpoints = {
-        xai: 'https://api.x.ai/v1/chat/completions',
+        nvidia: 'https://integrate.api.nvidia.com/v1/chat/completions',
         openai: 'https://api.openai.com/v1/chat/completions',
+        xai: 'https://api.x.ai/v1/chat/completions',
         deepseek: 'https://api.deepseek.com/chat/completions',
-        nvidia: 'https://integrate.api.nvidia.com/v1/chat/completions'
+        groq: 'https://api.groq.com/openai/v1/chat/completions',
+        openrouter: 'https://openrouter.ai/api/v1/chat/completions'
       };
       const ep = endpoints[provider];
       if (!ep) throw new Error('Unsupported provider');
+      const headers = { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' };
+      if (provider === 'openrouter') {
+        headers['HTTP-Referer'] = 'https://rizwanami2.github.io/neurotrade-android/';
+        headers['X-Title'] = 'NEUROTRADE';
+      }
+      const payload = { model, messages: [{ role: 'user', content: promptText }] };
+      if (provider === 'openai') payload.max_completion_tokens = tokenBudget;
+      else payload.max_tokens = tokenBudget;
+
       const d = await smartFetchJson(ep, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages: [{ role: 'user', content: promptText }], max_tokens: maxTokens })
+        headers,
+        body: JSON.stringify(payload)
       });
-      if (d.choices?.[0]?.message?.content) return d.choices[0].message.content.trim();
-      throw new Error(d.error?.message || `${provider} rejected request`);
+      const reply = extractChatCompletionText(d);
+      if (reply) return reply;
+      throw new Error(d.error?.message || `${provider} returned empty response`);
     }
 
     async function testLiveAiConnection() {
       const resEl = document.getElementById('testAiResult');
       const inp = document.getElementById('cfgAiApiKey');
+      const mInp = document.getElementById('cfgAiModelName');
       if (inp) onAiApiKeyInput(inp.value);
+      if (mInp && aiConfig.provider !== 'autonomous_rl') persistActiveModelName(aiConfig.provider, mInp.value);
       resEl.textContent = `⏳ Testing live ${aiConfig.provider.toUpperCase()} (${aiConfig.modelName})...`;
       resEl.style.color = 'var(--text-muted)';
       try {
-        const reply = await callLiveAiPrompt('Reply with OK.', 12);
-        resEl.textContent = `✓ Live ${aiConfig.modelName} connected: "${reply.slice(0, 40)}"`;
+        const reply = await callLiveAiPrompt('Reply with OK.', 64);
+        resEl.textContent = `✓ Live ${aiConfig.modelName} connected: "${reply.slice(0, 48)}"`;
         resEl.style.color = 'var(--bull)';
       } catch (err) {
         const hint = (aiConfig.provider === 'nvidia' && err.message.includes('Failed to fetch'))
-          ? 'NVIDIA NIM blocks direct browser CORS (requires native APK proxy).'
+          ? 'NVIDIA NIM blocks direct browser CORS (works in Android APK, or use OpenRouter on Web).'
           : err.message;
         resEl.textContent = `❌ ${hint}`;
         resEl.style.color = 'var(--bear)';
@@ -7671,14 +8170,14 @@
       toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
     }
 
-    const WEB_UI_VERSION = '1.3';
+    const WEB_UI_VERSION = '1.4';
     let latestApkMeta = {
-      versionCode: 4,
-      versionName: '1.3',
-      tag: 'v1.3',
-      apkName: 'NEUROTRADE_v1.3.apk',
-      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.3.apk',
-      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.3/NEUROTRADE_v1.3.apk',
+      versionCode: 5,
+      versionName: '1.4',
+      tag: 'v1.4',
+      apkName: 'NEUROTRADE_v1.4.apk',
+      apkUrl: 'https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.4.apk',
+      releaseUrl: 'https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.4/NEUROTRADE_v1.4.apk',
       notes: ''
     };
 
@@ -7934,17 +8433,23 @@
       savedProfiles = map.neuro_profiles ? Object.assign({}, strategyProfiles, parseJ(map.neuro_profiles, {})) : JSON.parse(JSON.stringify(strategyProfiles));
       activeProfileKey = (map.neuro_active_profile && strategyProfiles[map.neuro_active_profile]) ? map.neuro_active_profile : 'balanced';
       if (map.neuro_saved_ai_keys) savedAiApiKeys = Object.assign(savedAiApiKeys, parseJ(map.neuro_saved_ai_keys, {}));
+      if (map.neuro_saved_ai_models) savedAiModels = Object.assign(savedAiModels, parseJ(map.neuro_saved_ai_models, {}));
+      if (map.neuro_fetched_ai_models) dynamicFetchedModels = Object.assign(dynamicFetchedModels, parseJ(map.neuro_fetched_ai_models, {}));
       if (map.neuro_ai_config) aiConfig = Object.assign(aiConfig, parseJ(map.neuro_ai_config, {}));
+      if (aiConfig.modelName && STALE_MODEL_MIGRATION[aiConfig.modelName]) aiConfig.modelName = STALE_MODEL_MIGRATION[aiConfig.modelName];
       savedDeltaKeys = map.neuro_saved_delta_keys
         ? Object.assign({ demo: { apiKey: '', apiSecret: '' }, live: { apiKey: '', apiSecret: '' } }, parseJ(map.neuro_saved_delta_keys, {}))
         : { demo: { apiKey: '', apiSecret: '' }, live: { apiKey: '', apiSecret: '' } };
       mt5Config = Object.assign({
-        balance: 1000, goldSym: 'XAUUSD', btcSym: 'BTCUSD', goldUnitMult: 100, btcUnitMult: 1,
-        basisOffset: { BTCUSD: 0, XAUTUSD: 0 }, defaultChart: 'engine', tpMode: 'profile',
+        balance: 1000, brokerLev: 500, goldSym: 'XAUUSD', btcSym: 'BTCUSD', goldUnitMult: 100, btcUnitMult: 1,
+        lotMode: 'risk_pct', manualLot: 0.01, basisOffset: { BTCUSD: 0, XAUTUSD: 0 }, defaultChart: 'engine', tpMode: 'profile',
         bridgeEnabled: false, bridgeUrl: '', bridgeSecret: ''
       }, parseJ(map.neuro_mt5_config, {}));
       if (!mt5Config.basisOffset) mt5Config.basisOffset = { BTCUSD: 0, XAUTUSD: 0 };
       if (!['1.8r', 'profile', '3.2r'].includes(mt5Config.tpMode)) mt5Config.tpMode = 'profile';
+      if (!['risk_pct', 'manual'].includes(mt5Config.lotMode)) mt5Config.lotMode = 'risk_pct';
+      mt5Config.brokerLev = Math.max(1, parseFloat(mt5Config.brokerLev) || 500);
+      mt5Config.manualLot = normalizeMt5Lot(mt5Config.manualLot);
       deltaTradingMode = (map.neuro_delta_mode && ['demo', 'live', 'mt5'].includes(map.neuro_delta_mode)) ? map.neuro_delta_mode : 'demo';
       chartFeedSource = map.neuro_chart_source === 'spot' ? 'spot' : (deltaTradingMode === 'mt5' ? 'spot' : 'delta');
       chartRenderMode = map.neuro_chart_render === 'tradingview' ? 'tradingview' : 'engine';

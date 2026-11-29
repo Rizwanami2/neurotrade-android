@@ -1,9 +1,9 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "tag": "v1.3",
-  "apkName": "NEUROTRADE_v1.3.apk",
-  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.3.apk",
-  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.3/NEUROTRADE_v1.3.apk",
-  "notes": "Oracle Always Free E2.1.Micro MT5 Bridge + Auto-Trade routing + in-app APK updater"
+  "versionCode": 5,
+  "versionName": "1.4",
+  "tag": "v1.4",
+  "apkName": "NEUROTRADE_v1.4.apk",
+  "apkUrl": "https://rizwanami2.github.io/neurotrade-android/NEUROTRADE_v1.4.apk",
+  "releaseUrl": "https://github.com/Rizwanami2/neurotrade-android/releases/download/v1.4/NEUROTRADE_v1.4.apk",
+  "notes": "MT5 0.01 standard lot & Manual Buy/Sell separation + Gemini 4, NVIDIA Nemotron 3/3.5, Grok 4.7, GPT-6, Claude 5.5, live model fetch & custom model IDs"
 }
