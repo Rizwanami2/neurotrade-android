@@ -55,6 +55,14 @@ test('MT5 Relay enforces secret auth, validates order bounds, and completes poll
     });
     assert.equal(tooBig.status, 400);
 
+    // Reject negative SL/TP values
+    const negSl = await fetch(`${base}/api/command`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+      body: JSON.stringify({ action: 'BUY', symbol: 'XAUUSD', volume: 0.02, sl: -10, tp: 3675 })
+    });
+    assert.equal(negSl.status, 400);
+
     // Enqueue valid BUY command and verify EA receives + acks it once
     const buyRes = await fetch(`${base}/api/command`, {
       method: 'POST',

@@ -3,7 +3,7 @@
 //|     Localhost HTTP Bridge EA for Oracle E2.1.Micro + NEUROTRADE  |
 //+------------------------------------------------------------------+
 #property copyright "NEUROTRADE"
-#property version   "1.30"
+#property version   "1.40"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -15,13 +15,16 @@ input ulong  InpMagic             = 202611;
 input string InpGoldSym           = "XAUUSD";
 input string InpBtcSym            = "BTCUSD";
 input bool   InpAllowLiveTrading  = false;   // Keep false while testing on Demo
-input double InpMaxLot            = 0.10;
+input double InpMaxLotGold        = 0.10;
+input double InpMaxLotBtc         = 0.20;
 input int    InpMaxOpenPositions  = 3;
 input int    InpDeviationPts      = 35;
 
 CTrade trade;
 string g_seenCmdIds[32];
 int    g_seenIdx = 0;
+int    g_lastPollHttpErr = 0;
+uint   g_lastPollErrLogMs = 0;
 
 bool WasCmdProcessed(const string cmdId) {
    if(cmdId == "") return false;
@@ -74,14 +77,62 @@ double GetJsonNum(const string obj, const string key) {
    return StringToDouble(StringSubstr(obj, start, i - start));
 }
 
+double GetMaxLotForSymbol(const string sym) {
+   string up = sym;
+   StringToUpper(up);
+   string btcUp = InpBtcSym;
+   StringToUpper(btcUp);
+   if((btcUp != "" && up == btcUp) || StringFind(up, "BTC") >= 0) return InpMaxLotBtc;
+   return InpMaxLotGold;
+}
+
 double NormalizeLots(const string sym, const double lots) {
+   double capLot = GetMaxLotForSymbol(sym);
    double minV = SymbolInfoDouble(sym, SYMBOL_VOLUME_MIN);
-   double maxV = MathMin(SymbolInfoDouble(sym, SYMBOL_VOLUME_MAX), InpMaxLot);
+   if(minV <= 0) minV = 0.01;
+   double symMax = SymbolInfoDouble(sym, SYMBOL_VOLUME_MAX);
+   if(symMax <= 0) symMax = capLot;
+   double maxV = MathMin(symMax, capLot);
    double step = SymbolInfoDouble(sym, SYMBOL_VOLUME_STEP);
    if(step <= 0) step = 0.01;
    double clamped = MathMax(minV, MathMin(maxV, lots));
    double stepped = MathFloor((clamped + step * 0.5) / step) * step;
    return NormalizeDouble(stepped, 2);
+}
+
+double NormalizePriceToTick(const string sym, const double px) {
+   if(px <= 0.0) return 0.0;
+   int digits = (int)SymbolInfoInteger(sym, SYMBOL_DIGITS);
+   double tick = SymbolInfoDouble(sym, SYMBOL_TRADE_TICK_SIZE);
+   if(tick > 0.0) {
+      return NormalizeDouble(MathRound(px / tick) * tick, digits);
+   }
+   return NormalizeDouble(px, digits);
+}
+
+string ValidateStopsLevel(const string sym, const bool isBuy, const double sl, const double tp) {
+   double bid = SymbolInfoDouble(sym, SYMBOL_BID);
+   double ask = SymbolInfoDouble(sym, SYMBOL_ASK);
+   if(bid <= 0.0 || ask <= 0.0) return "No live broker quote for " + sym;
+   long stopsPts = SymbolInfoInteger(sym, SYMBOL_TRADE_STOPS_LEVEL);
+   double point = SymbolInfoDouble(sym, SYMBOL_POINT);
+   double minDist = (stopsPts > 0 && point > 0.0) ? (stopsPts * point) : 0.0;
+   if(isBuy) {
+      if(sl > 0.0 && sl >= bid) return "BUY SL must be below Bid";
+      if(tp > 0.0 && tp <= ask) return "BUY TP must be above Ask";
+      if(minDist > 0.0) {
+         if(sl > 0.0 && (bid - sl) < minDist) return StringFormat("BUY SL inside StopsLevel (%I64d pts)", stopsPts);
+         if(tp > 0.0 && (tp - ask) < minDist) return StringFormat("BUY TP inside StopsLevel (%I64d pts)", stopsPts);
+      }
+   } else {
+      if(sl > 0.0 && sl <= ask) return "SELL SL must be above Ask";
+      if(tp > 0.0 && tp >= bid) return "SELL TP must be below Bid";
+      if(minDist > 0.0) {
+         if(sl > 0.0 && (sl - ask) < minDist) return StringFormat("SELL SL inside StopsLevel (%I64d pts)", stopsPts);
+         if(tp > 0.0 && (bid - tp) < minDist) return StringFormat("SELL TP inside StopsLevel (%I64d pts)", stopsPts);
+      }
+   }
+   return "";
 }
 
 void SendAck(const string cmdId, const string status, const ulong ticket, const double fillPrice, const string msg) {
@@ -95,7 +146,11 @@ void SendAck(const string cmdId, const string status, const ulong ticket, const 
    StringToCharArray(json, data, 0, WHOLE_ARRAY, CP_UTF8);
    ArrayResize(data, ArraySize(data) - 1);
    string hdrs = "Content-Type: application/json\r\nX-Bridge-Secret: " + InpBridgeSecret + "\r\n";
-   WebRequest("POST", InpRelayUrl + "/ea/ack", hdrs, 3000, data, result, respHeaders);
+   ResetLastError();
+   int ackStatus = WebRequest("POST", InpRelayUrl + "/ea/ack", hdrs, 3000, data, result, respHeaders);
+   if(ackStatus < 200 || ackStatus >= 300) {
+      PrintFormat("[NeuroTradeBridge] Ack HTTP %d (err %d) cmdId=%s status=%s", ackStatus, GetLastError(), cmdId, status);
+   }
 }
 
 void ExecuteCommandObj(const string obj) {
@@ -129,24 +184,39 @@ void ExecuteCommandObj(const string obj) {
          return;
       }
       SymbolSelect(sym, true);
-      int digits = (int)SymbolInfoInteger(sym, SYMBOL_DIGITS);
+      bool isBuy = (action == "BUY");
       double normVol = NormalizeLots(sym, vol);
-      double normSl = (sl > 0) ? NormalizeDouble(sl, digits) : 0.0;
-      double normTp = (tp > 0) ? NormalizeDouble(tp, digits) : 0.0;
+      double normSl = NormalizePriceToTick(sym, sl);
+      double normTp = NormalizePriceToTick(sym, tp);
+      string stopErr = ValidateStopsLevel(sym, isBuy, normSl, normTp);
+      if(stopErr != "") {
+         PrintFormat("[NeuroTradeBridge] Pre-check rejected %s %s: %s", action, sym, stopErr);
+         SendAck(cmdId, "REJECTED", 0, 0.0, stopErr);
+         return;
+      }
       trade.SetExpertMagicNumber(InpMagic);
       trade.SetDeviationInPoints(InpDeviationPts);
-      bool ok = (action == "BUY")
+      trade.SetTypeFillingBySymbol(sym);
+      bool ok = isBuy
          ? trade.Buy(normVol, sym, 0.0, normSl, normTp, comment)
          : trade.Sell(normVol, sym, 0.0, normSl, normTp, comment);
       ulong dealTicket = trade.ResultOrder();
       double fillPx = trade.ResultPrice();
-      SendAck(cmdId, ok ? "FILLED" : "REJECTED", dealTicket, fillPx, trade.ResultRetcodeDescription());
+      string resMsg = ok
+         ? trade.ResultRetcodeDescription()
+         : StringFormat("Ret %u: %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
+      if(!ok) PrintFormat("[NeuroTradeBridge] %s %s rejected -> %s", action, sym, resMsg);
+      SendAck(cmdId, ok ? "FILLED" : "REJECTED", dealTicket, fillPx, resMsg);
       return;
    }
 
    if(action == "CLOSE" && ticket > 0) {
+      if(PositionSelectByTicket(ticket)) {
+         trade.SetTypeFillingBySymbol(PositionGetString(POSITION_SYMBOL));
+      }
       bool ok = trade.PositionClose(ticket, InpDeviationPts);
-      SendAck(cmdId, ok ? "CLOSED" : "REJECTED", ticket, trade.ResultPrice(), trade.ResultRetcodeDescription());
+      string resMsg = ok ? trade.ResultRetcodeDescription() : StringFormat("Ret %u: %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
+      SendAck(cmdId, ok ? "CLOSED" : "REJECTED", ticket, trade.ResultPrice(), resMsg);
       return;
    }
 
@@ -156,9 +226,11 @@ void ExecuteCommandObj(const string obj) {
          return;
       }
       string posSym = PositionGetString(POSITION_SYMBOL);
+      trade.SetTypeFillingBySymbol(posSym);
       double normVol = NormalizeLots(posSym, vol);
       bool ok = trade.PositionClosePartial(ticket, normVol, InpDeviationPts);
-      SendAck(cmdId, ok ? "PARTIAL_CLOSED" : "REJECTED", ticket, trade.ResultPrice(), trade.ResultRetcodeDescription());
+      string resMsg = ok ? trade.ResultRetcodeDescription() : StringFormat("Ret %u: %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
+      SendAck(cmdId, ok ? "PARTIAL_CLOSED" : "REJECTED", ticket, trade.ResultPrice(), resMsg);
       return;
    }
 
@@ -168,11 +240,17 @@ void ExecuteCommandObj(const string obj) {
          return;
       }
       string posSym = PositionGetString(POSITION_SYMBOL);
-      int digits = (int)SymbolInfoInteger(posSym, SYMBOL_DIGITS);
-      double normSl = (sl > 0) ? NormalizeDouble(sl, digits) : 0.0;
-      double normTp = (tp > 0) ? NormalizeDouble(tp, digits) : 0.0;
+      bool isPosBuy = (PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY);
+      double normSl = NormalizePriceToTick(posSym, sl);
+      double normTp = NormalizePriceToTick(posSym, tp);
+      string stopErr = ValidateStopsLevel(posSym, isPosBuy, normSl, normTp);
+      if(stopErr != "") {
+         SendAck(cmdId, "REJECTED", ticket, 0.0, stopErr);
+         return;
+      }
       bool ok = trade.PositionModify(ticket, normSl, normTp);
-      SendAck(cmdId, ok ? "MODIFIED" : "REJECTED", ticket, 0.0, trade.ResultRetcodeDescription());
+      string resMsg = ok ? trade.ResultRetcodeDescription() : StringFormat("Ret %u: %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
+      SendAck(cmdId, ok ? "MODIFIED" : "REJECTED", ticket, 0.0, resMsg);
       return;
    }
 
@@ -305,7 +383,16 @@ void OnTimer() {
       return;
    }
    if(status == 200) {
+      g_lastPollHttpErr = 0;
       string respText = CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8);
       ProcessPollResponse(respText);
+   } else {
+      uint nowTick = GetTickCount();
+      if(status != g_lastPollHttpErr || (nowTick - g_lastPollErrLogMs) >= 10000) {
+         g_lastPollHttpErr = status;
+         g_lastPollErrLogMs = nowTick;
+         string errBody = StringSubstr(CharArrayToString(result, 0, WHOLE_ARRAY, CP_UTF8), 0, 120);
+         PrintFormat("[NeuroTradeBridge] Poll HTTP %d (check InpBridgeSecret / relay): %s", status, errBody);
+      }
    }
 }

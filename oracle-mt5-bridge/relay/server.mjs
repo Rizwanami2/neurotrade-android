@@ -108,6 +108,9 @@ export function createBridgeServer(options = {}) {
     const ticket = body?.ticket !== undefined ? Number(body.ticket) : 0;
     const sl = Number(body?.sl || 0);
     const tp = Number(body?.tp || 0);
+    if (!Number.isFinite(sl) || sl < 0 || !Number.isFinite(tp) || tp < 0) {
+      return { error: 'Invalid negative or non-finite SL/TP price' };
+    }
     const comment = String(body?.comment || 'NeuroTrade').replace(/[^a-zA-Z0-9._ -]/g, '').slice(0, 24);
 
     if (action === 'BUY' || action === 'SELL') {

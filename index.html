@@ -2087,7 +2087,7 @@
         </div>
 
         <div class="ai-consult-bar">
-          <span id="aiLiveVerdictText" style="color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;">AI Consult: Ready</span>
+          <span id="aiLiveVerdictText" onclick="if(liveAiVerdict && liveAiVerdict.summary) showToast('🤖 ' + liveAiVerdict.summary)" style="color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0; cursor:pointer;" title="Tap to view full AI verdict">AI Consult: Ready</span>
           <div style="display:flex; gap:4px; flex-shrink:0;">
             <button type="button" class="btn-ai-consult" id="btnAutoAiToggle" onclick="toggleAutoAiConsult()" title="Auto-Consult AI on candle open/close">AUTO AI: OFF</button>
             <button type="button" class="btn-ai-consult" id="btnConsultAi" onclick="runLiveAiConsult(true)">🤖 CONSULT</button>
@@ -2112,6 +2112,7 @@
         <div class="trade-meta-row">
           <span>Bal: <b id="paperBalDisplay" style="color:#fff">$10,000.00</b></span>
           <span>Lev: <b id="displayLev">5x</b></span>
+          <span id="metaLotBadge">Lot: <b id="displayActiveLot" style="color:var(--gold)">--</b></span>
           <span>Mode: <b id="displayTradeMode" style="color:var(--brand)">Manual</b></span>
           <span>Env: <b id="displayExecRoute" style="color:#38bdf8">PAPER</b></span>
         </div>
@@ -2281,6 +2282,11 @@
             </div>
           </div>
 
+          <div id="mt5QuoteSpreadBar" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-family:var(--mono); font-size:8.5px; color:var(--text-muted);">
+            <span id="mt5QuoteBidAsk">SPOT REF: <b style="color:#fff">--</b></span>
+            <span id="mt5QuoteSpread">Spread: <b>--</b></span>
+          </div>
+
           <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; background:#080a0f; border:1px solid var(--border); border-radius:6px; padding:3px;">
             <button type="button" class="chart-src-btn" id="mt5TpBtn1" onclick="setMt5TpMode('1.8r')">🎯 1.8R SAFE</button>
             <button type="button" class="chart-src-btn active spot" id="mt5TpBtnProf" onclick="setMt5TpMode('profile')">⚖️ PROFILE TP</button>
@@ -2296,7 +2302,11 @@
               </div>
             </div>
             <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-              <input type="number" id="mMt5ManualLot" value="0.01" step="0.01" min="0.01" oninput="onMt5ManualLotInput(this.value)" onchange="onMt5ManualLotInput(this.value)" style="width:74px; min-width:0; background:#141923; border:1px solid var(--border); color:#fff; padding:5px 6px; border-radius:5px; font-family:var(--mono); font-size:11px; font-weight:700; text-align:center;">
+              <div style="display:flex; align-items:center; gap:3px; flex-shrink:0;">
+                <button type="button" class="pct-chip" id="btnMt5LotMinus" onclick="stepMt5ManualLot(-0.01)" title="Decrease 0.01 lot" style="min-width:26px; padding:4px 6px;">−</button>
+                <input type="number" id="mMt5ManualLot" value="0.01" step="0.01" min="0.01" oninput="onMt5ManualLotInput(this.value)" onchange="onMt5ManualLotInput(this.value)" style="width:62px; min-width:0; background:#141923; border:1px solid var(--border); color:#fff; padding:5px 4px; border-radius:5px; font-family:var(--mono); font-size:11px; font-weight:700; text-align:center;">
+                <button type="button" class="pct-chip" id="btnMt5LotPlus" onclick="stepMt5ManualLot(0.01)" title="Increase 0.01 lot" style="min-width:26px; padding:4px 6px;">+</button>
+              </div>
               <div style="display:flex; gap:4px; flex:1; min-width:0; flex-wrap:wrap;">
                 <button type="button" class="pct-chip" onclick="setQuickMt5Lot(0.01)">0.01</button>
                 <button type="button" class="pct-chip" onclick="setQuickMt5Lot(0.02)">0.02</button>
@@ -2310,6 +2320,23 @@
               <span id="mt5LotMarginDisp" style="color:#fff;">Margin ~$-- @ 1:500</span>
             </div>
             <div id="mt5LotCapWarn" style="display:none; font-family:var(--mono); font-size:8.5px; color:#fbbf24; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); border-radius:4px; padding:3px 6px;"></div>
+          </div>
+
+          <div class="fitted-tp-sl-grid" style="margin:0;">
+            <div class="fitted-field-grp">
+              <label style="color:var(--bear); display:flex; justify-content:space-between; align-items:center;">
+                <span>MT5 SL ($)</span>
+                <span style="cursor:pointer; color:#94a3b8; font-weight:600;" onclick="clearMt5CustomSltp('sl')">↺ Auto</span>
+              </label>
+              <input type="number" id="mMt5CustomSl" step="0.01" placeholder="Auto ATR..." oninput="onMt5CustomSltpInput()">
+            </div>
+            <div class="fitted-field-grp">
+              <label style="color:var(--bull); display:flex; justify-content:space-between; align-items:center;">
+                <span>MT5 TP ($)</span>
+                <span style="cursor:pointer; color:#94a3b8; font-weight:600;" onclick="clearMt5CustomSltp('tp')">↺ Auto</span>
+              </label>
+              <input type="number" id="mMt5CustomTp" step="0.01" placeholder="Auto R:R..." oninput="onMt5CustomSltpInput()">
+            </div>
           </div>
 
           <div class="mt5-copy-grid">
@@ -2339,8 +2366,9 @@
             </div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:9px; color:var(--text-muted); padding:2px 2px;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-family:var(--mono); font-size:9px; color:var(--text-muted); padding:2px 2px;">
             <span>Risk: <b id="mt5TicRiskAmt" style="color:#fff">$10.00</b></span>
+            <span>R:R <b id="mt5TicRrDisp" style="color:var(--brand)">1:2.2</b></span>
             <span>MT5 BE: <b id="mt5TicBePrice" style="color:#38bdf8">--</b></span>
           </div>
 
@@ -2484,6 +2512,15 @@
         <div id="subTradePositions">
           <div class="active-trades-container" id="runningPositionsList">
             <div class="empty-state-card">No active positions running.</div>
+          </div>
+          <div class="fitted-order-card" id="mt5AckFeedCard" style="display:none; margin-top:8px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+              <span style="font-size:10px; font-weight:700; font-family:var(--mono); color:var(--gold);">⚡ MT5 EA EXECUTION FEED</span>
+              <span class="dex-tag" id="mt5AckCountTag">0 acks</span>
+            </div>
+            <div id="mt5AckFeedList" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;">
+              <div style="color:var(--text-muted); font-size:9.5px; font-family:var(--mono);">No EA execution events yet.</div>
+            </div>
           </div>
         </div>
 
@@ -2770,11 +2807,12 @@
             </div>
           </div>
 
+          <div id="aiProviderCorsHint" style="display:none; font-family:var(--mono); font-size:9.5px; padding:6px 8px; border-radius:6px; margin-bottom:8px; line-height:1.4;"></div>
           <div class="api-test-row">
             <button type="button" class="btn-test-ai" style="border-color:var(--brand); color:#38bdf8;" onclick="saveAiKeyExplicit()">💾 SAVE AI KEY</button>
             <button type="button" class="btn-test-ai" onclick="testLiveAiConnection()">🧪 TEST LIVE AI API</button>
           </div>
-          <div id="testAiResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-top:8px; word-break:break-word;"></div>
+          <div id="testAiResult" style="font-family:var(--mono); font-size:10px; color:var(--text-muted); margin-top:8px; word-break:break-word; white-space:pre-wrap; max-height:110px; overflow-y:auto; line-height:1.4;"></div>
         </div>
 
         <!-- PROFILE PARAMETERS -->
@@ -3138,6 +3176,10 @@
       }
     };
 
+    function escHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
     function fmtPrice(val, sym = currentAsset) {
       if (val === null || val === undefined || isNaN(val)) return '--';
       const dec = sym === 'XAUTUSD' ? 2 : 1;
@@ -3459,9 +3501,12 @@
       profit: 0,
       positions: [],
       quotes: {},
+      recentAcks: [],
       error: '',
       lastSyncMs: 0
     };
+    let mt5AckSeenMap = {};
+    let mt5AcksInitialized = false;
     function isMt5BridgeActive() {
       return deltaTradingMode === 'mt5' && Boolean(mt5Config.bridgeEnabled && mt5Config.bridgeUrl && mt5Config.bridgeSecret);
     }
@@ -5157,8 +5202,30 @@
       return isDeltaSignedApiReady() ? 'TESTNET LIVE' : 'PAPER ONLINE';
     }
 
+    function updateActiveLotBadge() {
+      const lotEl = document.getElementById('displayActiveLot');
+      if (!lotEl) return;
+      if (deltaTradingMode === 'mt5') {
+        const mt5LotVal = typeof computeMt5CopilotPlan === 'function'
+          ? computeMt5CopilotPlan(currentAsset).mt5Lot
+          : normalizeMt5Lot(mt5Config.manualLot).toFixed(2);
+        lotEl.textContent = `${mt5LotVal} MT5`;
+        lotEl.style.color = 'var(--gold)';
+      } else {
+        const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+        if (prof.autoLotMode === 'risk_pct') {
+          lotEl.textContent = `${prof.riskPct || 1}% Risk`;
+          lotEl.style.color = '#38bdf8';
+        } else {
+          lotEl.textContent = `${prof.lot || 0.05} ct`;
+          lotEl.style.color = '#fff';
+        }
+      }
+    }
+
     function updateExecutionRouteLabels() {
       const lbl = getExecRouteLabel();
+      updateActiveLotBadge();
       const routeEl = document.getElementById('displayExecRoute');
       if (routeEl) {
         routeEl.textContent = lbl;
@@ -5305,11 +5372,37 @@
       if (!isMt5BridgeActive()) {
         liveMt5BridgeState.connected = false;
         liveMt5BridgeState.eaOnline = false;
+        liveMt5BridgeState.recentAcks = [];
+        mt5AckSeenMap = {};
+        mt5AcksInitialized = false;
         return false;
       }
       try {
         const res = await mt5BridgeRequest('/api/state', 'GET');
         const ea = res.ea || {};
+        const acks = Array.isArray(res.recentAcks) ? res.recentAcks : [];
+        if (!mt5AcksInitialized) {
+          acks.forEach(a => { if (a?.cmdId) mt5AckSeenMap[a.cmdId] = true; });
+          mt5AcksInitialized = true;
+        } else {
+          for (let i = acks.length - 1; i >= 0; i--) {
+            const a = acks[i];
+            if (!a || !a.cmdId || mt5AckSeenMap[a.cmdId]) continue;
+            mt5AckSeenMap[a.cmdId] = true;
+            const st = String(a.status || 'INFO').toUpperCase();
+            if (st === 'OK' && String(a.message || '') === 'Pong') continue;
+            const tkStr = Number(a.ticket) > 0 ? ` #${a.ticket}` : '';
+            const pxNum = Number(a.fillPrice || 0);
+            const pxStr = pxNum > 0 ? ` @ $${pxNum.toFixed(pxNum > 10000 ? 1 : 2)}` : '';
+            const msgStr = a.message ? ` • ${a.message}` : '';
+            if (st === 'REJECTED' || st === 'BLOCKED' || st === 'IGNORED') {
+              showToast(`❌ MT5 ${st}${tkStr}${msgStr}`);
+            } else {
+              triggerSignalFeedback('trade');
+              showToast(`✅ MT5 ${st}${tkStr}${pxStr}${msgStr}`);
+            }
+          }
+        }
         liveMt5BridgeState = {
           connected: true,
           eaOnline: Boolean(res.eaOnline),
@@ -5324,6 +5417,7 @@
           profit: Number(ea.profit || 0),
           positions: Array.isArray(ea.positions) ? ea.positions : [],
           quotes: ea.quotes || {},
+          recentAcks: acks,
           error: '',
           lastSyncMs: Date.now()
         };
@@ -5415,6 +5509,27 @@
       renderMt5CopilotPanel();
     }
 
+    function stepMt5ManualLot(delta) {
+      const inp = document.getElementById('mMt5ManualLot');
+      const cur = parseFloat(inp?.value);
+      const fallback = parseFloat(computeMt5CopilotPlan(currentAsset).mt5Lot) || mt5Config.manualLot || 0.01;
+      const base = Number.isFinite(cur) && cur > 0 ? cur : fallback;
+      const next = normalizeMt5Lot(Math.max(0.01, base + Number(delta || 0)));
+      setQuickMt5Lot(next);
+    }
+
+    function onMt5CustomSltpInput() {
+      renderMt5CopilotPanel();
+    }
+
+    function clearMt5CustomSltp(which = 'both') {
+      const slEl = document.getElementById('mMt5CustomSl');
+      const tpEl = document.getElementById('mMt5CustomTp');
+      if ((which === 'sl' || which === 'both') && slEl) slEl.value = '';
+      if ((which === 'tp' || which === 'both') && tpEl) tpEl.value = '';
+      renderMt5CopilotPanel();
+    }
+
     async function executeMt5ManualOrder(side) {
       const dir = side === 'SELL' ? 'SELL' : 'BUY';
       if (currentAsset === 'XAUTUSD' && isForexGoldWeekendClosed()) {
@@ -5424,17 +5539,38 @@
       if (!plan.entryNum || plan.entryNum <= 0) {
         return showToast('⚠️ Waiting for live price before placing MT5 order.');
       }
+      const isBuy = dir === 'BUY';
+      const rawCsl = parseFloat(document.getElementById('mMt5CustomSl')?.value);
+      const rawCtp = parseFloat(document.getElementById('mMt5CustomTp')?.value);
+      if (Number.isFinite(rawCsl) && rawCsl > 0) {
+        if (isBuy && rawCsl >= plan.entryNum) return showToast(`⚠️ Invalid BUY SL: must be below entry $${plan.entry}`);
+        if (!isBuy && rawCsl <= plan.entryNum) return showToast(`⚠️ Invalid SELL SL: must be above entry $${plan.entry}`);
+      }
+      if (Number.isFinite(rawCtp) && rawCtp > 0) {
+        if (isBuy && rawCtp <= plan.entryNum) return showToast(`⚠️ Invalid BUY TP: must be above entry $${plan.entry}`);
+        if (!isBuy && rawCtp >= plan.entryNum) return showToast(`⚠️ Invalid SELL TP: must be below entry $${plan.entry}`);
+      }
       const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
       const atr = getAssetAtr(currentAsset);
-      const slDist = computeDefaultSlDist(currentAsset, atr, prof);
-      const tpDist = slDist * plan.tpMult;
-      const isBuy = dir === 'BUY';
-      const slNum = isBuy ? (plan.entryNum - slDist) : (plan.entryNum + slDist);
-      const tpNum = isBuy ? (plan.entryNum + tpDist) : (plan.entryNum - tpDist);
+      const defSlDist = computeDefaultSlDist(currentAsset, atr, prof);
+      const defTpDist = defSlDist * plan.tpMult;
+      const slNum = (Number.isFinite(rawCsl) && rawCsl > 0)
+        ? roundTick(rawCsl, currentAsset)
+        : (isBuy ? (plan.entryNum - defSlDist) : (plan.entryNum + defSlDist));
+      const tpNum = (Number.isFinite(rawCtp) && rawCtp > 0)
+        ? roundTick(rawCtp, currentAsset)
+        : (isBuy ? (plan.entryNum + defTpDist) : (plan.entryNum - defTpDist));
+      const actualSlDist = Math.max(0.01, Math.abs(plan.entryNum - slNum));
+      const cap = (isMt5BridgeActive() && liveMt5BridgeState.eaOnline && liveMt5BridgeState.balance > 0)
+        ? liveMt5BridgeState.balance
+        : Math.max(10, parseFloat(mt5Config.balance) || 1000);
+      const autoRiskLots = normalizeMt5Lot((cap * ((parseFloat(prof.riskPct) || 1.0) / 100)) / (actualSlDist * plan.unitMult)).toFixed(2);
+      const finalMt5Lot = plan.lotMode === 'manual' ? plan.mt5Lot : autoRiskLots;
       const customPlan = Object.assign({}, plan, {
         side: dir,
         isHold: false,
         verdict: `MANUAL ${dir}`,
+        mt5Lot: finalMt5Lot,
         slNum,
         tpNum,
         sl: slNum.toFixed(plan.dec),
@@ -5467,6 +5603,7 @@
             tp: roundTick(p.tpNum, currentAsset),
             comment: 'NeuroTrade'
           });
+          mt5AcksInitialized = true;
           triggerSignalFeedback('trade');
           showToast(`✅ Queued #${res.cmd?.cmdId?.slice(-6) || 'MT5'} for ${p.displaySym} ${p.side} (${p.mt5Lot})`);
           setTimeout(() => syncMt5BridgeState(false), 1200);
@@ -5508,6 +5645,7 @@
       }
       try {
         await mt5BridgeRequest('/api/command', 'POST', payload);
+        mt5AcksInitialized = true;
         showToast(`✅ Sent ${action} for MT5 ticket #${ticket}`);
         setTimeout(() => syncMt5BridgeState(false), 1100);
       } catch (err) {
@@ -5530,6 +5668,7 @@
           ],
           onConfirm: async () => {
             await mt5BridgeRequest('/api/command', 'POST', { action: 'CLOSE_ALL' });
+            mt5AcksInitialized = true;
             showToast('🚨 Sent CLOSE_ALL to Oracle MT5 EA!');
             setTimeout(() => syncMt5BridgeState(false), 1200);
           }
@@ -5708,6 +5847,7 @@
             tp: roundTick(tp, currentAsset),
             comment: 'NeuroAuto'
           });
+          mt5AcksInitialized = true;
           triggerSignalFeedback('trade');
           showToast(`🤖 Auto-Executed MT5 EA ${side}: ${getDisplaySymbol(currentAsset)} (${safeMt5Lot} lot)`);
           setTimeout(() => syncMt5BridgeState(false), 1200);
@@ -5868,8 +6008,17 @@
       const tpMult = mt5Config.tpMode === '1.8r' ? 1.8 : mt5Config.tpMode === '3.2r' ? 3.2 : (parseFloat(prof.tpRatio) || 2.2);
       const tpDist = slDist * tpMult;
       const entry = liveRef;
-      const sl = isLong ? (entry - slDist) : (entry + slDist);
-      const tp = isLong ? (entry + tpDist) : (entry - tpDist);
+      const defaultSlNum = isLong ? (entry - slDist) : (entry + slDist);
+      const defaultTpNum = isLong ? (entry + tpDist) : (entry - tpDist);
+      const rawCsl = sym === currentAsset ? parseFloat(document.getElementById('mMt5CustomSl')?.value) : NaN;
+      const rawCtp = sym === currentAsset ? parseFloat(document.getElementById('mMt5CustomTp')?.value) : NaN;
+      const hasCustomSl = entry > 0 && Number.isFinite(rawCsl) && rawCsl > 0 && (isLong ? rawCsl < entry : rawCsl > entry);
+      const hasCustomTp = entry > 0 && Number.isFinite(rawCtp) && rawCtp > 0 && (isLong ? rawCtp > entry : rawCtp < entry);
+      const sl = hasCustomSl ? roundTick(rawCsl, sym) : defaultSlNum;
+      const tp = hasCustomTp ? roundTick(rawCtp, sym) : defaultTpNum;
+      const effSlDist = (entry > 0 && Math.abs(entry - sl) > 0) ? Math.abs(entry - sl) : slDist;
+      const effTpDist = (entry > 0 && Math.abs(tp - entry) > 0) ? Math.abs(tp - entry) : tpDist;
+      const rrRatio = effSlDist > 0 ? (effTpDist / effSlDist) : tpMult;
       const unitMult = sym === 'XAUTUSD' ? (parseFloat(mt5Config.goldUnitMult) || 100) : (parseFloat(mt5Config.btcUnitMult) || 1);
       const brokerLev = Math.max(1, parseFloat(mt5Config.brokerLev) || 500);
       const cap = (isMt5BridgeActive() && liveMt5BridgeState.eaOnline && liveMt5BridgeState.balance > 0)
@@ -5877,12 +6026,12 @@
         : Math.max(10, parseFloat(mt5Config.balance) || 1000);
       const riskPct = parseFloat(prof.riskPct) || 1.0;
       const autoRiskDollars = cap * (riskPct / 100);
-      const rawLot = (slDist > 0 && unitMult > 0) ? (autoRiskDollars / (slDist * unitMult)) : 0.01;
+      const rawLot = (effSlDist > 0 && unitMult > 0) ? (autoRiskDollars / (effSlDist * unitMult)) : 0.01;
       const autoMt5Lot = normalizeMt5Lot(rawLot);
       const isManualLot = mt5Config.lotMode === 'manual';
       const activeLot = isManualLot ? normalizeMt5Lot(mt5Config.manualLot) : autoMt5Lot;
       const units = activeLot * unitMult;
-      const slRiskDollars = slDist * units;
+      const slRiskDollars = effSlDist * units;
       const estMargin = liveRef > 0 ? ((units * liveRef) / brokerLev) : 0;
       const capLot = getMt5BridgeLotCap(sym);
       const overCap = activeLot > capLot;
@@ -5903,6 +6052,11 @@
         entry: entry > 0 ? entry.toFixed(dec) : '--',
         sl: entry > 0 ? sl.toFixed(dec) : '--',
         tp: entry > 0 ? tp.toFixed(dec) : '--',
+        defaultSl: entry > 0 ? defaultSlNum.toFixed(dec) : 'Auto ATR...',
+        defaultTp: entry > 0 ? defaultTpNum.toFixed(dec) : 'Auto R:R...',
+        hasCustomSl,
+        hasCustomTp,
+        rrText: rrRatio.toFixed(1),
         be: entry > 0 ? be.toFixed(dec) : '--',
         entryNum: entry,
         slNum: sl,
@@ -5931,6 +6085,28 @@
       }
       const wkndEl = document.getElementById('mt5WeekendNotice');
       if (wkndEl) wkndEl.style.display = (currentAsset === 'XAUTUSD' && isForexGoldWeekendClosed()) ? 'block' : 'none';
+
+      const bidAskEl = document.getElementById('mt5QuoteBidAsk');
+      const spreadEl = document.getElementById('mt5QuoteSpread');
+      const q = (isMt5BridgeActive() && liveMt5BridgeState.eaOnline)
+        ? liveMt5BridgeState.quotes?.[plan.displaySym]
+        : null;
+      if (bidAskEl && spreadEl) {
+        if (q && Number(q.bid) > 0 && Number(q.ask) > 0) {
+          const qDec = Number.isFinite(Number(q.digits)) ? Math.min(4, Math.max(0, Number(q.digits))) : plan.dec;
+          const spr = Math.max(0, Number(q.ask) - Number(q.bid));
+          const wideThreshold = currentAsset === 'XAUTUSD' ? 0.60 : 40;
+          const sprColor = spr > wideThreshold ? '#fbbf24' : 'var(--bull)';
+          bidAskEl.innerHTML = `MT5 BID: <b style="color:#fff">${Number(q.bid).toFixed(qDec)}</b> • ASK: <b style="color:#fff">${Number(q.ask).toFixed(qDec)}</b>`;
+          spreadEl.innerHTML = `Spread: <b style="color:${sprColor}">$${spr.toFixed(qDec)}</b>`;
+        } else {
+          bidAskEl.innerHTML = `SPOT REF: <b style="color:#fff">${plan.entry !== '--' ? '$' + plan.entry : '--'}</b>`;
+          spreadEl.innerHTML = isMt5BridgeActive()
+            ? 'Spread: <b style="color:#f59e0b">Waiting EA Quote</b>'
+            : 'Spread: <b style="color:var(--text-dim)">Pair Bridge for Bid/Ask</b>';
+        }
+      }
+
       const tp1 = document.getElementById('mt5TpBtn1');
       const tpp = document.getElementById('mt5TpBtnProf');
       const tp2 = document.getElementById('mt5TpBtn2');
@@ -5946,6 +6122,11 @@
       if (lotInp && document.activeElement !== lotInp) {
         lotInp.value = plan.mt5Lot;
       }
+      const cslInp = document.getElementById('mMt5CustomSl');
+      const ctpInp = document.getElementById('mMt5CustomTp');
+      if (cslInp && !cslInp.value) cslInp.placeholder = plan.entryNum > 0 ? `Auto ${plan.defaultSl}` : 'Auto ATR...';
+      if (ctpInp && !ctpInp.value) ctpInp.placeholder = plan.entryNum > 0 ? `Auto ${plan.defaultTp}` : 'Auto R:R...';
+
       const unitSym = currentAsset === 'XAUTUSD' ? 'oz' : 'BTC';
       const unitDec = currentAsset === 'XAUTUSD' ? (plan.units >= 1 ? 1 : 2) : 2;
       setTxt('mt5LotExposureDisp', `${plan.mt5Lot} lot = ${plan.units.toFixed(unitDec)} ${unitSym} ($${plan.units.toFixed(2)}/$1 move)`);
@@ -5954,7 +6135,7 @@
       if (warnEl) {
         if (plan.overCap) {
           warnEl.style.display = 'block';
-          warnEl.textContent = `⚠️ ${plan.mt5Lot} lot exceeds Oracle EA default cap (${plan.capLot.toFixed(2)} max). Raise EA InpMaxLot / relay env or lower lot.`;
+          warnEl.textContent = `⚠️ ${plan.mt5Lot} lot exceeds Oracle EA default cap (${plan.capLot.toFixed(2)} max). Raise EA InpMaxLotGold/Btc / relay env or lower lot.`;
         } else {
           warnEl.style.display = 'none';
         }
@@ -5976,10 +6157,12 @@
       }
       setTxt('mt5TicLot', plan.mt5Lot);
       setTxt('mt5TicEntry', plan.entry);
-      setTxt('mt5TicSl', plan.sl);
-      setTxt('mt5TicTp', `${plan.tp} (${plan.tpMult}R)`);
+      setTxt('mt5TicSl', plan.hasCustomSl ? `${plan.sl} ✎` : plan.sl);
+      setTxt('mt5TicTp', plan.hasCustomTp ? `${plan.tp} ✎` : `${plan.tp} (${plan.tpMult}R)`);
       setTxt('mt5TicRiskAmt', `$${plan.riskDollars.toFixed(2)}`);
+      setTxt('mt5TicRrDisp', `1:${plan.rrText} R`);
       setTxt('mt5TicBePrice', plan.be);
+      updateActiveLotBadge();
     }
 
     async function calibrateMt5BasisOffset() {
@@ -6200,8 +6383,45 @@
       renderAccountAndTradesUI();
     }
 
+    function renderMt5AckFeedCard() {
+      const card = document.getElementById('mt5AckFeedCard');
+      const list = document.getElementById('mt5AckFeedList');
+      const tag = document.getElementById('mt5AckCountTag');
+      if (!card || !list) return;
+      if (!isMt5BridgeActive()) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      const acks = (liveMt5BridgeState.recentAcks || []).filter(a => !(String(a?.status || '').toUpperCase() === 'OK' && String(a?.message || '') === 'Pong'));
+      if (tag) tag.textContent = `${acks.length} ack${acks.length === 1 ? '' : 's'}`;
+      if (!acks.length) {
+        list.innerHTML = `<div style="color:var(--text-muted); font-size:9.5px; font-family:var(--mono);">No EA execution events yet. Place or modify an MT5 order to see live fill confirmations.</div>`;
+        return;
+      }
+      list.innerHTML = acks.slice(0, 8).map(a => {
+        const st = String(a.status || 'INFO').toUpperCase();
+        const isErr = st === 'REJECTED' || st === 'BLOCKED' || st === 'IGNORED';
+        const stColor = isErr ? 'var(--bear)' : 'var(--bull)';
+        const stBg = isErr ? 'var(--bear-bg)' : 'var(--bull-bg)';
+        const tsTxt = a.ts ? new Date(a.ts).toLocaleTimeString([], { hour12: false }) : '';
+        const pxNum = Number(a.fillPrice || 0);
+        const pxTxt = pxNum > 0 ? ` @ $${pxNum.toFixed(pxNum > 10000 ? 1 : 2)}` : '';
+        const tkTxt = Number(a.ticket) > 0 ? ` #${Number(a.ticket)}` : '';
+        return `
+          <div style="background:#080a0f; border:1px solid var(--border); border-left:2px solid ${stColor}; border-radius:6px; padding:6px 8px; font-family:var(--mono); font-size:9px; display:flex; flex-direction:column; gap:2px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span><b style="background:${stBg}; color:${stColor}; padding:1px 5px; border-radius:3px; font-size:8.5px;">${escHtml(st)}</b>${escHtml(tkTxt)}${escHtml(pxTxt)}</span>
+              <span style="color:var(--text-dim); font-size:8px;">${escHtml(tsTxt)}</span>
+            </div>
+            <div style="color:var(--text-muted); word-break:break-word;">${escHtml(a.message || a.cmdId || 'Acknowledged by MT5 EA')}</div>
+          </div>`;
+      }).join('');
+    }
+
     function renderRunningTrades() {
       const container = document.getElementById('runningPositionsList');
+      renderMt5AckFeedCard();
       if (isMt5BridgeActive()) {
         if (!liveMt5BridgeState.eaOnline) {
           container.innerHTML = `<div class="empty-state-card">${liveMt5BridgeState.error ? '⚠️ ' + liveMt5BridgeState.error : 'Oracle Relay ready — waiting for NeuroTradeBridge.mq5 inside MTrading MT5.'}</div>`;
@@ -6961,6 +7181,7 @@
       const sbEl = document.getElementById('cfgStartingBal');
       if (sbEl) sbEl.value = String(parseFloat(Number(paperBalance || 10000).toFixed(2)));
       updateModeDisplay();
+      updateActiveLotBadge();
     }
 
     function saveActiveProfile() {
@@ -6994,6 +7215,7 @@
       localStorage.setItem('neuro_auto_trade_enabled', isAutoTradeGlobalOn ? '1' : '0');
       document.getElementById('displayLev').textContent = `${prof.leverage}x`;
       updateAutoTradeUI(isAutoTradeGlobalOn);
+      updateActiveLotBadge();
       renderAccountAndTradesUI();
       if (currentCandles.length > 5) fetchDeltaCandles();
       showToast(`✓ Saved profile: ${prof.name}`);
@@ -7162,6 +7384,8 @@
       mt5Config.bridgeEnabled = Boolean(document.getElementById('cfgMt5BridgeEnabled')?.checked);
       mt5Config.bridgeUrl = String(document.getElementById('cfgMt5BridgeUrl')?.value || '').trim().replace(/\/+$/, '');
       mt5Config.bridgeSecret = String(document.getElementById('cfgMt5BridgeSecret')?.value || '').trim();
+      mt5AckSeenMap = {};
+      mt5AcksInitialized = false;
       saveMt5Config();
       if (deltaTradingMode === 'mt5' && mt5Config.defaultChart !== chartRenderMode) {
         setChartFeedMode('spot', mt5Config.defaultChart);
@@ -7640,6 +7864,29 @@
       aiConfig.apiKey = restoredKey;
       localStorage.setItem('neuro_ai_config', JSON.stringify(aiConfig));
       updateAiKeySavedLabel(p);
+      updateAiCorsHint(p);
+    }
+
+    function updateAiCorsHint(p) {
+      const hintEl = document.getElementById('aiProviderCorsHint');
+      if (!hintEl) return;
+      if (p === 'nvidia') {
+        const hasNative = Boolean(window.AndroidHttpBridge && typeof window.AndroidHttpBridge.request === 'function');
+        hintEl.style.display = 'block';
+        if (hasNative) {
+          hintEl.style.background = 'var(--bull-bg)';
+          hintEl.style.border = '1px solid rgba(16,185,129,0.35)';
+          hintEl.style.color = '#86efac';
+          hintEl.textContent = '✓ NVIDIA NIM routes through Android Native HTTP Bridge (CORS bypassed cleanly inside app).';
+        } else {
+          hintEl.style.background = 'rgba(245,158,11,0.12)';
+          hintEl.style.border = '1px solid rgba(245,158,11,0.35)';
+          hintEl.style.color = '#fde68a';
+          hintEl.textContent = 'ℹ️ Browser CORS Note: integrate.api.nvidia.com blocks direct browser calls on Web, but works inside the Android APK via AndroidHttpBridge (or use OpenRouter/Groq on Web).';
+        }
+      } else {
+        hintEl.style.display = 'none';
+      }
     }
 
     function onAiPresetSelectChange() {
@@ -7764,6 +8011,7 @@
       }
       if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
       if (resEl) { resEl.textContent = `⏳ Fetching live ${p.toUpperCase()} models...`; resEl.style.color = 'var(--text-muted)'; }
+      const tFetchStart = Date.now();
       try {
         let ids = [];
         if (p === 'gemini') {
@@ -7806,7 +8054,8 @@
         const nextModel = ids.includes(curModel) ? curModel : (AI_PROVIDER_CATALOG[p]?.models.find(m => ids.includes(m.id))?.id || ids[0]);
         populateProviderModelSelect(p, nextModel);
         persistActiveModelName(p, nextModel);
-        if (resEl) { resEl.textContent = `✓ Loaded ${ids.length} live ${p.toUpperCase()} models! Active: ${nextModel}`; resEl.style.color = 'var(--bull)'; }
+        const fetchMs = Date.now() - tFetchStart;
+        if (resEl) { resEl.textContent = `✓ Loaded ${ids.length} live ${p.toUpperCase()} models (${fetchMs}ms)! Active: ${nextModel}`; resEl.style.color = 'var(--bull)'; }
       } catch (err) {
         const hint = (p === 'nvidia' && err.message.includes('Failed to fetch'))
           ? 'NVIDIA NIM blocks direct browser CORS (works natively inside Android APK, or use OpenRouter).'
@@ -7951,9 +8200,11 @@
       if (mInp && aiConfig.provider !== 'autonomous_rl') persistActiveModelName(aiConfig.provider, mInp.value);
       resEl.textContent = `⏳ Testing live ${aiConfig.provider.toUpperCase()} (${aiConfig.modelName})...`;
       resEl.style.color = 'var(--text-muted)';
+      const tStart = Date.now();
       try {
         const reply = await callLiveAiPrompt('Reply with OK.', 64);
-        resEl.textContent = `✓ Live ${aiConfig.modelName} connected: "${reply.slice(0, 48)}"`;
+        const latencyMs = Date.now() - tStart;
+        resEl.textContent = `✓ Live ${aiConfig.modelName} connected (${latencyMs}ms): "${reply}"`;
         resEl.style.color = 'var(--bull)';
       } catch (err) {
         const hint = (aiConfig.provider === 'nvidia' && err.message.includes('Failed to fetch'))
@@ -8047,6 +8298,10 @@
     function switchAsset(asset) {
       currentAsset = asset;
       isFirstChartLoad = true;
+      const mt5Sl = document.getElementById('mMt5CustomSl');
+      const mt5Tp = document.getElementById('mMt5CustomTp');
+      if (mt5Sl) mt5Sl.value = '';
+      if (mt5Tp) mt5Tp.value = '';
       document.getElementById('tabBtc').classList.toggle('active', asset === 'BTCUSD');
       document.getElementById('tabGold').classList.toggle('active', asset === 'XAUTUSD');
       document.getElementById('mOrderAsset').value = asset;
