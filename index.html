@@ -3493,6 +3493,17 @@
     if (!['risk_pct', 'manual'].includes(mt5Config.lotMode)) mt5Config.lotMode = 'risk_pct';
     mt5Config.brokerLev = Math.max(1, parseFloat(mt5Config.brokerLev) || 500);
     mt5Config.manualLot = Math.max(0.01, parseFloat((Math.round((parseFloat(mt5Config.manualLot) || 0.01) * 100) / 100).toFixed(2)));
+    function sanitizeMt5Symbol(raw, assetKey = 'XAUTUSD') {
+      const cleaned = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9._-]/g, '');
+      if (assetKey === 'XAUTUSD') {
+        if (!cleaned || /^XAUT(E|USD|USDT?)?$/i.test(cleaned)) return 'XAUUSD';
+        return cleaned;
+      }
+      if (!cleaned || /^BTCUSDT$/i.test(cleaned)) return 'BTCUSD';
+      return cleaned;
+    }
+    mt5Config.goldSym = sanitizeMt5Symbol(mt5Config.goldSym, 'XAUTUSD');
+    mt5Config.btcSym = sanitizeMt5Symbol(mt5Config.btcSym, 'BTCUSD');
     let liveMt5BridgeState = {
       connected: false,
       eaOnline: false,
@@ -3505,6 +3516,8 @@
       freeMargin: 0,
       margin: 0,
       profit: 0,
+      goldSym: '',
+      btcSym: '',
       positions: [],
       quotes: {},
       recentAcks: [],
@@ -3539,9 +3552,38 @@
     function saveMt5Config() {
       localStorage.setItem('neuro_mt5_config', JSON.stringify(mt5Config));
     }
+    function findBridgeQuoteEntry(quotes, sym = currentAsset) {
+      const qObj = quotes || {};
+      const cfgSym = sym === 'XAUTUSD'
+        ? sanitizeMt5Symbol(mt5Config.goldSym, 'XAUTUSD')
+        : sanitizeMt5Symbol(mt5Config.btcSym, 'BTCUSD');
+      if (qObj[cfgSym] && Number(qObj[cfgSym].bid) > 0) {
+        return { sym: cfgSym, quote: qObj[cfgSym] };
+      }
+      const eaSym = sym === 'XAUTUSD' ? liveMt5BridgeState.goldSym : liveMt5BridgeState.btcSym;
+      if (eaSym && qObj[eaSym] && Number(qObj[eaSym].bid) > 0) {
+        return { sym: eaSym, quote: qObj[eaSym] };
+      }
+      const entries = Object.entries(qObj).filter(([, v]) => v && Number(v.bid) > 0);
+      if (sym === 'XAUTUSD') {
+        const hit = entries.find(([k]) => /^GOLD/i.test(k) || (/XAU/i.test(k) && !/XAUEUR|XAUJPY|XAUAUD|XAUGBP|XAUCHF|XAUT/i.test(k)));
+        if (hit) return { sym: hit[0], quote: hit[1] };
+      } else {
+        const hit = entries.find(([k]) => /BTC/i.test(k));
+        if (hit) return { sym: hit[0], quote: hit[1] };
+      }
+      return null;
+    }
+
     function getDisplaySymbol(sym = currentAsset) {
       if (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') {
-        return sym === 'XAUTUSD' ? (mt5Config.goldSym || 'XAUUSD') : (mt5Config.btcSym || 'BTCUSD');
+        if (isMt5BridgeActive() && liveMt5BridgeState.eaOnline) {
+          const hit = findBridgeQuoteEntry(liveMt5BridgeState.quotes, sym);
+          if (hit?.sym) return hit.sym;
+          if (sym === 'XAUTUSD' && liveMt5BridgeState.goldSym) return liveMt5BridgeState.goldSym;
+          if (sym === 'BTCUSD' && liveMt5BridgeState.btcSym) return liveMt5BridgeState.btcSym;
+        }
+        return sym === 'XAUTUSD' ? sanitizeMt5Symbol(mt5Config.goldSym, 'XAUTUSD') : sanitizeMt5Symbol(mt5Config.btcSym, 'BTCUSD');
       }
       return sym;
     }
@@ -5501,6 +5543,8 @@
           freeMargin: Number(ea.freeMargin || 0),
           margin: Number(ea.margin || 0),
           profit: Number(ea.profit || 0),
+          goldSym: String(ea.goldSym || ''),
+          btcSym: String(ea.btcSym || ''),
           positions: Array.isArray(ea.positions) ? ea.positions : [],
           quotes: ea.quotes || {},
           recentAcks: acks,
@@ -5509,8 +5553,8 @@
         };
         if (liveMt5BridgeState.eaOnline) {
           if (liveMt5BridgeState.balance > 0) mt5Config.balance = Number(liveMt5BridgeState.balance.toFixed(2));
-          const qG = liveMt5BridgeState.quotes[mt5Config.goldSym || 'XAUUSD'];
-          const qB = liveMt5BridgeState.quotes[mt5Config.btcSym || 'BTCUSD'];
+          const qG = findBridgeQuoteEntry(liveMt5BridgeState.quotes, 'XAUTUSD')?.quote;
+          const qB = findBridgeQuoteEntry(liveMt5BridgeState.quotes, 'BTCUSD')?.quote;
           if (qG && Number(qG.bid) > 0) liveMarketData['XAUTUSD'].mark = Number(qG.bid);
           if (qB && Number(qB.bid) > 0) liveMarketData['BTCUSD'].mark = Number(qB.bid);
           updateTickerLabelsBoth();
@@ -6234,7 +6278,7 @@
       const bidAskEl = document.getElementById('mt5QuoteBidAsk');
       const spreadEl = document.getElementById('mt5QuoteSpread');
       const q = (isMt5BridgeActive() && liveMt5BridgeState.eaOnline)
-        ? liveMt5BridgeState.quotes?.[plan.displaySym]
+        ? findBridgeQuoteEntry(liveMt5BridgeState.quotes, currentAsset)?.quote
         : null;
       if (bidAskEl && spreadEl) {
         if (q && Number(q.bid) > 0 && Number(q.ask) > 0) {
@@ -7587,8 +7631,14 @@
       mt5Config.balance = Math.max(10, parseFloat(document.getElementById('cfgMt5Bal')?.value) || 1000);
       mt5Config.brokerLev = Math.max(1, parseFloat(document.getElementById('cfgMt5BrokerLev')?.value) || 500);
       mt5Config.defaultChart = document.getElementById('cfgMt5DefaultChart')?.value === 'tradingview' ? 'tradingview' : 'engine';
-      mt5Config.goldSym = (document.getElementById('cfgMt5GoldSym')?.value || 'XAUUSD').trim().toUpperCase();
-      mt5Config.btcSym = (document.getElementById('cfgMt5BtcSym')?.value || 'BTCUSD').trim().toUpperCase();
+      const rawGoldSym = String(document.getElementById('cfgMt5GoldSym')?.value || '').trim().toUpperCase();
+      const rawBtcSym = String(document.getElementById('cfgMt5BtcSym')?.value || '').trim().toUpperCase();
+      mt5Config.goldSym = sanitizeMt5Symbol(rawGoldSym, 'XAUTUSD');
+      mt5Config.btcSym = sanitizeMt5Symbol(rawBtcSym, 'BTCUSD');
+      const goldEl = document.getElementById('cfgMt5GoldSym');
+      const btcEl = document.getElementById('cfgMt5BtcSym');
+      if (goldEl) goldEl.value = mt5Config.goldSym;
+      if (btcEl) btcEl.value = mt5Config.btcSym;
       mt5Config.goldUnitMult = Math.max(1, parseFloat(document.getElementById('cfgMt5GoldMult')?.value) || 100);
       mt5Config.btcUnitMult = Math.max(0.01, parseFloat(document.getElementById('cfgMt5BtcMult')?.value) || 1);
       mt5Config.bridgeEnabled = Boolean(document.getElementById('cfgMt5BridgeEnabled')?.checked);

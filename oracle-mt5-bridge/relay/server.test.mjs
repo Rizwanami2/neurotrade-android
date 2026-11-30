@@ -34,6 +34,8 @@ test('MT5 Relay enforces secret auth, validates order bounds, and completes poll
         margin: 62.5,
         profit: 12.5,
         currency: 'USD',
+        goldSym: 'XAUUSD',
+        btcSym: 'BTCUSD',
         positions: [{ ticket: 7001, symbol: 'XAUUSD', side: 'LONG', lots: 0.02, entryPrice: 3650, currentPrice: 3656.25, sl: 3640, tp: 3670, profit: 12.5 }],
         quotes: { XAUUSD: { bid: 3656.25, ask: 3656.55, digits: 2 }, BTCUSD: { bid: 59300, ask: 59320, digits: 1 } }
       })
@@ -45,6 +47,7 @@ test('MT5 Relay enforces secret auth, validates order bounds, and completes poll
     const st = await stRes.json();
     assert.equal(st.eaOnline, true);
     assert.equal(st.ea.balance, 1500);
+    assert.equal(st.ea.goldSym, 'XAUUSD');
     assert.equal(st.ea.quotes.XAUUSD.bid, 3656.25);
 
     // Reject oversized gold lot (> maxLotGold 0.05)

@@ -232,6 +232,8 @@ export function createBridgeServer(options = {}) {
           margin: Number(body.margin ?? eaState.margin ?? 0),
           profit: Number(body.profit ?? eaState.profit ?? 0),
           currency: String(body.currency || eaState.currency || 'USD'),
+          goldSym: String(body.goldSym || eaState.goldSym || ''),
+          btcSym: String(body.btcSym || eaState.btcSym || ''),
           positions: Array.isArray(body.positions) ? body.positions : eaState.positions,
           quotes: (body.quotes && typeof body.quotes === 'object') ? body.quotes : eaState.quotes
         };

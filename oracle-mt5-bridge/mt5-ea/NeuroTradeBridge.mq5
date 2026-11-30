@@ -3,7 +3,7 @@
 //|     Localhost HTTP Bridge EA for Oracle E2.1.Micro + NEUROTRADE  |
 //+------------------------------------------------------------------+
 #property copyright "NEUROTRADE"
-#property version   "1.40"
+#property version   "1.41"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -110,10 +110,116 @@ double NormalizePriceToTick(const string sym, const double px) {
    return NormalizeDouble(px, digits);
 }
 
-string ValidateStopsLevel(const string sym, const bool isBuy, const double sl, const double tp) {
-   double bid = SymbolInfoDouble(sym, SYMBOL_BID);
-   double ask = SymbolInfoDouble(sym, SYMBOL_ASK);
-   if(bid <= 0.0 || ask <= 0.0) return "No live broker quote for " + sym;
+bool HasLiveTick(const string sym, double &bidOut, double &askOut) {
+   bidOut = 0.0;
+   askOut = 0.0;
+   if(sym == "" || !SymbolInfoInteger(sym, SYMBOL_EXIST)) return false;
+   SymbolSelect(sym, true);
+   MqlTick tk;
+   if(SymbolInfoTick(sym, tk) && tk.bid > 0.0 && tk.ask > 0.0) {
+      bidOut = tk.bid;
+      askOut = tk.ask;
+      return true;
+   }
+   double b = SymbolInfoDouble(sym, SYMBOL_BID);
+   double a = SymbolInfoDouble(sym, SYMBOL_ASK);
+   if(b > 0.0 && a > 0.0) {
+      bidOut = b;
+      askOut = a;
+      return true;
+   }
+   return false;
+}
+
+bool EnsureLiveQuote(const string sym, double &bidOut, double &askOut) {
+   if(HasLiveTick(sym, bidOut, askOut)) return true;
+   if(sym == "" || !SymbolInfoInteger(sym, SYMBOL_EXIST)) return false;
+   for(int attempt = 0; attempt < 5; attempt++) {
+      Sleep(100);
+      if(HasLiveTick(sym, bidOut, askOut)) return true;
+   }
+   return false;
+}
+
+bool IsTradeableSymbolMatch(const string cand, const bool isGold, const bool isBtc) {
+   if(cand == "") return false;
+   long tradeMode = SymbolInfoInteger(cand, SYMBOL_TRADE_MODE);
+   if(tradeMode == SYMBOL_TRADE_MODE_DISABLED || tradeMode == SYMBOL_TRADE_MODE_CLOSEONLY) return false;
+   string up = cand;
+   StringToUpper(up);
+   if(isBtc) {
+      return (StringFind(up, "BTC") >= 0 && StringFind(up, "USD") >= 0);
+   }
+   if(isGold) {
+      if(up == "GOLD" || StringFind(up, "GOLD") == 0) return true;
+      return (StringFind(up, "XAU") >= 0 && StringFind(up, "USD") >= 0 && StringFind(up, "XAUT") < 0);
+   }
+   return false;
+}
+
+string ResolveBrokerSymbol(const string requestedSym, const bool waitTick = false) {
+   string req = requestedSym;
+   StringTrimLeft(req);
+   StringTrimRight(req);
+   if(req == "") return "";
+
+   string up = req;
+   StringToUpper(up);
+   bool isBtc = (StringFind(up, "BTC") >= 0);
+   bool isGold = (!isBtc) && (StringFind(up, "XAU") >= 0 || StringFind(up, "GOLD") >= 0);
+
+   double b = 0.0, a = 0.0;
+   if(SymbolInfoInteger(req, SYMBOL_EXIST)) {
+      long tm = SymbolInfoInteger(req, SYMBOL_TRADE_MODE);
+      if(tm != SYMBOL_TRADE_MODE_DISABLED && tm != SYMBOL_TRADE_MODE_CLOSEONLY) {
+         bool okTick = waitTick ? EnsureLiveQuote(req, b, a) : HasLiveTick(req, b, a);
+         if(okTick) return req;
+      }
+   }
+
+   string cfgDefault = isBtc ? InpBtcSym : (isGold ? InpGoldSym : "");
+   if(cfgDefault != "" && cfgDefault != req && SymbolInfoInteger(cfgDefault, SYMBOL_EXIST)) {
+      long tm = SymbolInfoInteger(cfgDefault, SYMBOL_TRADE_MODE);
+      if(tm != SYMBOL_TRADE_MODE_DISABLED && tm != SYMBOL_TRADE_MODE_CLOSEONLY) {
+         bool okCfg = waitTick ? EnsureLiveQuote(cfgDefault, b, a) : HasLiveTick(cfgDefault, b, a);
+         if(okCfg) return cfgDefault;
+      }
+   }
+
+   if(isGold || isBtc) {
+      int maxPass = waitTick ? 2 : 1;
+      for(int pass = 0; pass < maxPass; pass++) {
+         bool watchOnly = (pass == 0);
+         int total = SymbolsTotal(watchOnly);
+         for(int i = 0; i < total; i++) {
+            string cand = SymbolName(i, watchOnly);
+            if(IsTradeableSymbolMatch(cand, isGold, isBtc) && HasLiveTick(cand, b, a)) {
+               return cand;
+            }
+         }
+      }
+      if(waitTick) {
+         int allTot = SymbolsTotal(false);
+         for(int k = 0; k < allTot; k++) {
+            string cand2 = SymbolName(k, false);
+            if(IsTradeableSymbolMatch(cand2, isGold, isBtc) && EnsureLiveQuote(cand2, b, a)) {
+               return cand2;
+            }
+         }
+      }
+   }
+   return req;
+}
+
+string ValidateStopsLevel(const string sym, const bool isBuy, const double sl, const double tp, const bool waitTick = false) {
+   double bid = 0.0, ask = 0.0;
+   bool gotQ = waitTick ? EnsureLiveQuote(sym, bid, ask) : HasLiveTick(sym, bid, ask);
+   if(!gotQ || bid <= 0.0 || ask <= 0.0) {
+      if(!SymbolInfoInteger(sym, SYMBOL_EXIST)) return "Broker symbol '" + sym + "' not found (set MTrading Gold Symbol to XAUUSD)";
+      long tm = SymbolInfoInteger(sym, SYMBOL_TRADE_MODE);
+      if(tm == SYMBOL_TRADE_MODE_DISABLED || tm == SYMBOL_TRADE_MODE_CLOSEONLY) return "Trading disabled for '" + sym + "' (check broker suffix e.g. XAUUSD)";
+      return "No live broker quote for '" + sym + "' (check MT5 Market Watch or market hours)";
+   }
    long stopsPts = SymbolInfoInteger(sym, SYMBOL_TRADE_STOPS_LEVEL);
    double point = SymbolInfoDouble(sym, SYMBOL_POINT);
    double minDist = (stopsPts > 0 && point > 0.0) ? (stopsPts * point) : 0.0;
@@ -183,12 +289,17 @@ void ExecuteCommandObj(const string obj) {
          SendAck(cmdId, "REJECTED", 0, 0.0, "Max open positions limit reached");
          return;
       }
+      string reqSym = sym;
+      sym = ResolveBrokerSymbol(sym, true);
+      if(sym != reqSym) {
+         PrintFormat("[NeuroTradeBridge] Auto-resolved symbol '%s' -> '%s'", reqSym, sym);
+      }
       SymbolSelect(sym, true);
       bool isBuy = (action == "BUY");
       double normVol = NormalizeLots(sym, vol);
       double normSl = NormalizePriceToTick(sym, sl);
       double normTp = NormalizePriceToTick(sym, tp);
-      string stopErr = ValidateStopsLevel(sym, isBuy, normSl, normTp);
+      string stopErr = ValidateStopsLevel(sym, isBuy, normSl, normTp, true);
       if(stopErr != "") {
          PrintFormat("[NeuroTradeBridge] Pre-check rejected %s %s: %s", action, sym, stopErr);
          SendAck(cmdId, "REJECTED", 0, 0.0, stopErr);
@@ -322,19 +433,19 @@ string BuildStateJson() {
    }
    posJson += "]";
 
+   string resolvedGold = ResolveBrokerSymbol(InpGoldSym, false);
+   string resolvedBtc = ResolveBrokerSymbol(InpBtcSym, false);
    string quotesJson = "{";
    string syms[2];
-   syms[0] = InpGoldSym;
-   syms[1] = InpBtcSym;
+   syms[0] = resolvedGold;
+   syms[1] = resolvedBtc;
    bool firstQ = true;
    for(int j = 0; j < 2; j++) {
       string qs = syms[j];
       if(qs == "") continue;
-      SymbolSelect(qs, true);
-      double bid = SymbolInfoDouble(qs, SYMBOL_BID);
-      double ask = SymbolInfoDouble(qs, SYMBOL_ASK);
-      int dig = (int)SymbolInfoInteger(qs, SYMBOL_DIGITS);
-      if(bid > 0) {
+      double bid = 0.0, ask = 0.0;
+      if(HasLiveTick(qs, bid, ask)) {
+         int dig = (int)SymbolInfoInteger(qs, SYMBOL_DIGITS);
          if(!firstQ) quotesJson += ",";
          firstQ = false;
          quotesJson += StringFormat("\"%s\":{\"bid\":%.*f,\"ask\":%.*f,\"digits\":%d}",
@@ -344,9 +455,9 @@ string BuildStateJson() {
    quotesJson += "}";
 
    return StringFormat(
-      "{\"login\":\"%I64d\",\"server\":\"%s\",\"company\":\"%s\",\"currency\":\"%s\",\"isDemo\":%s,\"balance\":%.2f,\"equity\":%.2f,\"freeMargin\":%.2f,\"margin\":%.2f,\"profit\":%.2f,\"positions\":%s,\"quotes\":%s}",
+      "{\"login\":\"%I64d\",\"server\":\"%s\",\"company\":\"%s\",\"currency\":\"%s\",\"isDemo\":%s,\"balance\":%.2f,\"equity\":%.2f,\"freeMargin\":%.2f,\"margin\":%.2f,\"profit\":%.2f,\"goldSym\":\"%s\",\"btcSym\":\"%s\",\"positions\":%s,\"quotes\":%s}",
       login, JsonEscape(srv), JsonEscape(comp), JsonEscape(curr), (isDemo ? "true" : "false"),
-      bal, eq, fm, mgn, pfl, posJson, quotesJson
+      bal, eq, fm, mgn, pfl, JsonEscape(resolvedGold), JsonEscape(resolvedBtc), posJson, quotesJson
    );
 }
 
