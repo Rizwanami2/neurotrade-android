@@ -18,6 +18,7 @@ function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Bridge-Secret');
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
   res.setHeader('Cache-Control', 'no-store');
 }
 
@@ -121,7 +122,8 @@ export function createBridgeServer(options = {}) {
       if (!(volume >= 0.01) || volume > maxLot) {
         return { error: `Lot size ${volume} outside allowed [0.01 .. ${maxLot}]` };
       }
-      if ((eaState.positions || []).length >= maxOpenPositions) {
+      const pendingOpenCount = pendingCommands.filter(c => c.action === 'BUY' || c.action === 'SELL').length;
+      if (((eaState.positions || []).length + pendingOpenCount) >= maxOpenPositions) {
         return { error: `Max open MT5 positions (${maxOpenPositions}) reached` };
       }
     }
@@ -140,8 +142,8 @@ export function createBridgeServer(options = {}) {
         symbol,
         volume: Number((volume || 0).toFixed(2)),
         ticket,
-        sl: Number((sl || 0).toFixed(2)),
-        tp: Number((tp || 0).toFixed(2)),
+        sl: Number((sl || 0).toFixed(5)),
+        tp: Number((tp || 0).toFixed(5)),
         comment,
         createdAt: now,
         expiresAt: now + cmdTtlMs

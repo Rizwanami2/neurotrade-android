@@ -3,7 +3,7 @@
 //|     Localhost HTTP Bridge EA for Oracle E2.1.Micro + NEUROTRADE  |
 //+------------------------------------------------------------------+
 #property copyright "NEUROTRADE"
-#property version   "1.42"
+#property version   "1.43"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -326,6 +326,7 @@ void ExecuteCommandObj(const string obj) {
          trade.SetTypeFillingBySymbol(PositionGetString(POSITION_SYMBOL));
       }
       bool ok = trade.PositionClose(ticket, InpDeviationPts);
+      if(ok) g_lastClosedScan = 0;
       string resMsg = ok ? trade.ResultRetcodeDescription() : StringFormat("Ret %u: %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
       SendAck(cmdId, ok ? "CLOSED" : "REJECTED", ticket, trade.ResultPrice(), resMsg);
       return;
@@ -340,6 +341,7 @@ void ExecuteCommandObj(const string obj) {
       trade.SetTypeFillingBySymbol(posSym);
       double normVol = NormalizeLots(posSym, vol);
       bool ok = trade.PositionClosePartial(ticket, normVol, InpDeviationPts);
+      if(ok) g_lastClosedScan = 0;
       string resMsg = ok ? trade.ResultRetcodeDescription() : StringFormat("Ret %u: %s", trade.ResultRetcode(), trade.ResultRetcodeDescription());
       SendAck(cmdId, ok ? "PARTIAL_CLOSED" : "REJECTED", ticket, trade.ResultPrice(), resMsg);
       return;
@@ -369,8 +371,12 @@ void ExecuteCommandObj(const string obj) {
       int closed = 0;
       for(int i = PositionsTotal() - 1; i >= 0; i--) {
          ulong tk = PositionGetTicket(i);
-         if(tk > 0 && trade.PositionClose(tk, InpDeviationPts)) closed++;
+         if(tk > 0 && PositionSelectByTicket(tk)) {
+            trade.SetTypeFillingBySymbol(PositionGetString(POSITION_SYMBOL));
+            if(trade.PositionClose(tk, InpDeviationPts)) closed++;
+         }
       }
+      if(closed > 0) g_lastClosedScan = 0;
       SendAck(cmdId, "CLOSED_ALL", 0, 0.0, StringFormat("Closed %d position(s)", closed));
       return;
    }

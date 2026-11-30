@@ -3326,15 +3326,31 @@
       const saved = JSON.parse(localStorage.getItem('neuro_daily_stats') || 'null');
       const today = getTodayDateStr();
       return (saved && saved.date === today)
-        ? Object.assign({ date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0 }, saved)
-        : { date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0 };
+        ? Object.assign({ date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0, mt5OffsetDollars: 0 }, saved)
+        : { date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0, mt5OffsetDollars: 0 };
     })();
 
     function getEffectiveDailyStats() {
       const today = getTodayDateStr();
       if (dailyStats.date !== today) {
-        dailyStats = { date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0 };
+        dailyStats = { date: today, realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0, mt5OffsetDollars: 0 };
         localStorage.setItem('neuro_daily_stats', JSON.stringify(dailyStats));
+      }
+      if (deltaTradingMode === 'mt5') {
+        let todayRawPnl = 0;
+        for (const t of (tradeHistory || [])) {
+          if (!t || t.type !== 'MT5_COPILOT') continue;
+          const ms = Number(t.closeTimeMs || 0);
+          if (ms > 0 && new Date(ms).toISOString().slice(0, 10) !== today) continue;
+          todayRawPnl += parseFloat(t.pnlDollars || 0);
+        }
+        const netPnl = todayRawPnl - (parseFloat(dailyStats.mt5OffsetDollars) || 0);
+        const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
+        const baseCap = (isMt5BridgeActive() && liveMt5BridgeState.eaOnline && liveMt5BridgeState.balance > 0)
+          ? liveMt5BridgeState.balance
+          : Math.max(10, parseFloat(mt5Config.balance) || 1000);
+        const riskUnit = Math.max(1, baseCap * ((parseFloat(prof.riskPct) || 1.0) / 100));
+        return { realizedPnlDollars: netPnl, realizedR: netPnl / riskUnit, todayRawPnl, isLiveSynced: true, isMt5: true };
       }
       if (isDeltaSignedApiReady()) {
         let todayRawPnl = 0;
@@ -3347,13 +3363,14 @@
         const prof = savedProfiles[activeProfileKey] || strategyProfiles.balanced;
         const baseCap = (liveDeltaWallet.synced && liveDeltaWallet.balance > 0) ? liveDeltaWallet.balance : 1000;
         const riskUnit = Math.max(1, baseCap * ((parseFloat(prof.riskPct) || 1.0) / 100));
-        return { realizedPnlDollars: netPnl, realizedR: netPnl / riskUnit, todayRawPnl, isLiveSynced: true };
+        return { realizedPnlDollars: netPnl, realizedR: netPnl / riskUnit, todayRawPnl, isLiveSynced: true, isMt5: false };
       }
       return {
         realizedPnlDollars: dailyStats.realizedPnlDollars || 0,
         realizedR: dailyStats.realizedR || 0,
         todayRawPnl: dailyStats.realizedPnlDollars || 0,
-        isLiveSynced: false
+        isLiveSynced: false,
+        isMt5: false
       };
     }
 
@@ -3374,7 +3391,9 @@
 
     function resetDailyHalt() {
       const eff = getEffectiveDailyStats();
-      if (eff.isLiveSynced) {
+      if (eff.isMt5) {
+        dailyStats.mt5OffsetDollars = eff.todayRawPnl;
+      } else if (eff.isLiveSynced) {
         dailyStats.liveOffsetDollars = eff.todayRawPnl;
       } else {
         dailyStats.manualOverride = true;
@@ -3571,8 +3590,18 @@
     }
     let prevMt5BridgeLogin = '';
     let mt5PosSnapshotInitialized = false;
+    let mt5SyncInFlightPromise = null;
+    let mt5SyncErrorBackoffUntil = 0;
     function isMt5BridgeActive() {
       return deltaTradingMode === 'mt5' && Boolean(mt5Config.bridgeEnabled && mt5Config.bridgeUrl && mt5Config.bridgeSecret);
+    }
+
+    function shouldPreferBridgeQuote(asset = currentAsset) {
+      if (!isMt5BridgeActive() || !liveMt5BridgeState.eaOnline) return false;
+      if ((Date.now() - (liveMt5BridgeState.lastSyncMs || 0)) >= 12000) return false;
+      if (asset === 'XAUTUSD' && isForexGoldWeekendClosed()) return false;
+      const q = findBridgeQuoteEntry(liveMt5BridgeState.quotes, asset)?.quote;
+      return Boolean(q && Number(q.bid) > 0);
     }
 
     let chartFeedSource = localStorage.getItem('neuro_chart_source') === 'spot' ? 'spot' : 'delta';
@@ -4106,8 +4135,9 @@
             if (!(rawMark > 0)) return;
             spotRawMark[asset] = rawMark;
             const sh = getBasisShift(asset);
+            const bridgeBid = shouldPreferBridgeQuote(asset) ? Number(findBridgeQuoteEntry(liveMt5BridgeState.quotes, asset)?.quote?.bid || 0) : 0;
             liveMarketData[asset] = {
-              mark: rawMark + sh,
+              mark: bridgeBid > 0 ? bridgeBid : (rawMark + sh),
               change24: parseFloat(t.priceChangePercent || 0),
               high24: parseFloat(t.highPrice || rawMark) + sh,
               low24: parseFloat(t.lowPrice || rawMark) + sh,
@@ -4225,7 +4255,7 @@
           const latest = sorted[sorted.length - 1];
           if (!liveMarketData[currentAsset].mark) liveMarketData[currentAsset].mark = latest.close;
 
-          renderTickerPriceFromPrice(latest.close);
+          renderTickerPriceFromPrice(shouldPreferBridgeQuote(currentAsset) ? liveMarketData[currentAsset].mark : latest.close);
 
           // Evaluate strategy signals strictly on confirmed closed candles (prevents forming-bar flicker)
           const evalCandles = getClosedAnalysisCandles(sorted);
@@ -4321,8 +4351,10 @@
         if (!(rawMark > 0)) return;
         spotRawMark[asset] = rawMark;
         const sh = getBasisShift(asset);
+        const bridgeBid = shouldPreferBridgeQuote(asset) ? Number(findBridgeQuoteEntry(liveMt5BridgeState.quotes, asset)?.quote?.bid || 0) : 0;
+        const effMark = bridgeBid > 0 ? bridgeBid : (rawMark + sh);
         liveMarketData[asset] = {
-          mark: rawMark + sh,
+          mark: effMark,
           change24: parseFloat(d.P || 0),
           high24: parseFloat(d.h || rawMark) + sh,
           low24: parseFloat(d.l || rawMark) + sh,
@@ -4331,7 +4363,7 @@
         };
         updateTickerLabelsBoth();
         if (asset === currentAsset) {
-          renderTickerPriceFromPrice(rawMark + sh);
+          renderTickerPriceFromPrice(effMark);
           const nowMs = Date.now();
           if (nowMs - lastSpotUiTickMs >= 350) {
             lastSpotUiTickMs = nowMs;
@@ -4651,7 +4683,7 @@
       if (result.recentSweep) {
         banner.className = 'smc-sweep-banner sweep-alert';
         icon.textContent = '🚨';
-        txt.innerHTML = `<b>SWEEP:</b> ${result.recentSweep.text}`;
+        txt.innerHTML = `<b>SWEEP:</b> ${escHtml(result.recentSweep.text)}`;
         badge.textContent = 'SWEEP DETECTED';
       } else {
         banner.className = 'smc-sweep-banner';
@@ -5647,7 +5679,7 @@
       return data;
     }
 
-    async function syncMt5BridgeState(showFeedback = false) {
+    async function syncMt5BridgeState(showFeedback = false, fromTimer = false) {
       if (!isMt5BridgeActive()) {
         liveMt5BridgeState.connected = false;
         liveMt5BridgeState.eaOnline = false;
@@ -5661,9 +5693,17 @@
         updateChartPriceLines();
         return false;
       }
+      if (mt5SyncInFlightPromise) {
+        if (fromTimer) return false;
+        try { await mt5SyncInFlightPromise; } catch (e) {}
+      }
+      if (fromTimer && !showFeedback && mt5SyncErrorBackoffUntil > Date.now()) return false;
+      let resolveSync = () => {};
+      mt5SyncInFlightPromise = new Promise(r => { resolveSync = r; });
       try {
         const wasEaOnline = Boolean(liveMt5BridgeState.eaOnline);
         const res = await mt5BridgeRequest('/api/state', 'GET');
+        mt5SyncErrorBackoffUntil = 0;
         const ea = res.ea || {};
         const acks = Array.isArray(res.recentAcks) ? res.recentAcks : [];
         if (!mt5AcksInitialized) {
@@ -5877,6 +5917,7 @@
             }
             if (tradeHistory.length > 60) tradeHistory.length = 60;
             localStorage.setItem('neuro_trade_history', JSON.stringify(tradeHistory));
+            saveDailyStats();
             renderTradeJournal();
           }
         }
@@ -5893,10 +5934,14 @@
         liveMt5BridgeState.connected = false;
         liveMt5BridgeState.eaOnline = false;
         liveMt5BridgeState.error = err.message;
+        if (!showFeedback) mt5SyncErrorBackoffUntil = Date.now() + 6000;
         updateExecutionRouteLabels();
         renderAccountAndTradesUI();
         if (showFeedback) showToast(`❌ Oracle Bridge Error: ${err.message}`);
         return false;
+      } finally {
+        mt5SyncInFlightPromise = null;
+        resolveSync();
       }
     }
 
@@ -6088,6 +6133,9 @@
       const pos = (liveMt5BridgeState.positions || []).find(p => Number(p.ticket) === Number(ticket));
       const payload = { action, ticket: Number(ticket) };
       if (action === 'PARTIAL_CLOSE' && pos) {
+        if (Number(pos.lots) <= 0.01) {
+          return showToast('ℹ️ Minimum MT5 lot is 0.01 — tap CLOSE to exit full position.');
+        }
         payload.volume = Math.max(0.01, Number((Number(pos.lots) * Number(fractionOrParams || 0.5)).toFixed(2)));
       } else if (action === 'MODIFY_SLTP' && pos) {
         const sym = String(pos.symbol || '').toUpperCase().includes('BTC') ? 'BTCUSD' : 'XAUTUSD';
@@ -6930,12 +6978,12 @@
       renderMt5AckFeedCard();
       if (isMt5BridgeActive()) {
         if (!liveMt5BridgeState.eaOnline) {
-          container.innerHTML = `<div class="empty-state-card">${liveMt5BridgeState.error ? '⚠️ ' + liveMt5BridgeState.error : 'Oracle Relay ready — waiting for NeuroTradeBridge.mq5 inside MTrading MT5.'}</div>`;
+          container.innerHTML = `<div class="empty-state-card">${liveMt5BridgeState.error ? '⚠️ ' + escHtml(liveMt5BridgeState.error) : 'Oracle Relay ready — waiting for NeuroTradeBridge.mq5 inside MTrading MT5.'}</div>`;
           return;
         }
         const liveMt5Pos = liveMt5BridgeState.positions || [];
         if (liveMt5Pos.length === 0) {
-          container.innerHTML = `<div class="empty-state-card">Connected to MT5 EA (#${liveMt5BridgeState.login || 'MTrading'} • ${liveMt5BridgeState.isDemo ? 'DEMO' : 'LIVE'}). No open positions.</div>`;
+          container.innerHTML = `<div class="empty-state-card">Connected to MT5 EA (#${escHtml(liveMt5BridgeState.login || 'MTrading')} • ${liveMt5BridgeState.isDemo ? 'DEMO' : 'LIVE'}). No open positions.</div>`;
           return;
         }
         container.innerHTML = liveMt5Pos.map(p => {
@@ -6946,8 +6994,8 @@
             <div class="position-card">
               <div class="pos-card-header">
                 <div style="display:flex; align-items:center; gap:5px;">
-                  <span class="pos-badge ${isLong ? 'long' : 'short'}">${p.side}</span>
-                  <b>${p.symbol}</b> • ${Number(p.lots).toFixed(2)} lots • <span class="dex-tag">#${p.ticket}</span>
+                  <span class="pos-badge ${isLong ? 'long' : 'short'}">${escHtml(p.side)}</span>
+                  <b>${escHtml(p.symbol)}</b> • ${Number(p.lots).toFixed(2)} lots • <span class="dex-tag">#${Number(p.ticket)}</span>
                 </div>
                 <div class="pos-pnl-live" style="color:${pnl >= 0 ? 'var(--bull)' : 'var(--bear)'}">
                   ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}
@@ -6974,7 +7022,7 @@
           return;
         }
         if (liveDeltaPositions.length === 0) {
-          container.innerHTML = `<div class="empty-state-card">${liveDeltaWallet.error ? '⚠️ ' + liveDeltaWallet.error : 'No open positions on your Delta ' + deltaTradingMode.toUpperCase() + ' account.'}</div>`;
+          container.innerHTML = `<div class="empty-state-card">${liveDeltaWallet.error ? '⚠️ ' + escHtml(liveDeltaWallet.error) : 'No open positions on your Delta ' + deltaTradingMode.toUpperCase() + ' account.'}</div>`;
           return;
         }
         container.innerHTML = liveDeltaPositions.map(p => {
@@ -7149,8 +7197,8 @@
         container.innerHTML = liveDeltaOrders.map(o => `
           <div class="position-card">
             <div class="pos-card-header">
-              <span><span class="pos-badge ${o.side === 'buy' ? 'long' : 'short'}">${o.side.toUpperCase()}</span> <b>${o.product_symbol}</b> • ${o.size} cts</span>
-              <span class="dex-tag">${o.order_type}${o.post_only ? ' • POST' : ''}</span>
+              <span><span class="pos-badge ${o.side === 'buy' ? 'long' : 'short'}">${escHtml(String(o.side || '').toUpperCase())}</span> <b>${escHtml(o.product_symbol)}</b> • ${Number(o.size)} cts</span>
+              <span class="dex-tag">${escHtml(o.order_type)}${o.post_only ? ' • POST' : ''}</span>
             </div>
             <div class="pos-info-grid">
               <div>Limit: <b>$${o.limit_price || '--'}</b></div>
@@ -7183,7 +7231,7 @@
     }
 
     function updateRunningPositions() {
-      if (isDeltaSignedApiReady()) {
+      if (isDeltaSignedApiReady() || isMt5BridgeActive()) {
         renderAccountAndTradesUI();
         return;
       }
@@ -7566,7 +7614,6 @@
       const tradeDir = trade.side === 'LONG' ? 'BUY' : 'SELL';
       if (!neuralMemory.agentStats) neuralMemory.agentStats = { smart: { w: 0, l: 0 }, signal: { w: 0, l: 0 }, trend: { w: 0, l: 0 }, ai: { w: 0, l: 0 } };
       if (!neuralMemory.assetWeights) neuralMemory.assetWeights = {};
-    if (!Array.isArray(neuralMemory.learnedDealIds)) neuralMemory.learnedDealIds = [];
 
       const credited = [];
       if (trade.agentVotes && typeof trade.agentVotes === 'object') {
@@ -8373,7 +8420,7 @@
       const customInp = document.getElementById('cfgAiModelName');
       if (!sel) return;
       const opts = getProviderModelOptions(p);
-      sel.innerHTML = opts.map(o => `<option value="${o.id}">${o.label}</option>`).join('')
+      sel.innerHTML = opts.map(o => `<option value="${escHtml(o.id)}">${escHtml(o.label)}</option>`).join('')
         + (p === 'autonomous_rl' ? '' : '<option value="__custom__">+ Type Custom Model ID...</option>');
       const target = selectedModel || (AI_PROVIDER_CATALOG[p]?.defaultModel || '');
       if (opts.some(o => o.id === target)) {
@@ -9031,7 +9078,7 @@
         toast.style.cssText = 'position:fixed;bottom:64px;left:50%;transform:translateX(-50%);background:#141923;border:1px solid #3b82f6;color:#fff;padding:8px 14px;border-radius:8px;font-size:10.5px;font-family:var(--mono);box-shadow:0 8px 24px rgba(0,0,0,0.7);z-index:9999;text-align:center;max-width:90%;transition:opacity 0.25s;';
         document.body.appendChild(toast);
       }
-      toast.innerHTML = msg;
+      toast.textContent = msg;
       toast.style.opacity = '1';
       clearTimeout(toast._t);
       toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 3500);
@@ -9295,8 +9342,10 @@
       runningTrades = map.neuro_running_trades ? parseJ(map.neuro_running_trades, []) : [];
       tradeHistory = map.neuro_trade_history ? parseJ(map.neuro_trade_history, []) : [];
       pendingLimitOrders = map.neuro_pending_orders ? parseJ(map.neuro_pending_orders, []) : [];
-      dailyStats = Object.assign({ date: getTodayDateStr(), realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0 }, parseJ(map.neuro_daily_stats, {}));
+      dailyStats = Object.assign({ date: getTodayDateStr(), realizedPnlDollars: 0, realizedR: 0, manualOverride: false, liveOffsetDollars: 0, mt5OffsetDollars: 0 }, parseJ(map.neuro_daily_stats, {}));
       if (map.neuro_memory) neuralMemory = Object.assign(neuralMemory, parseJ(map.neuro_memory, {}));
+      if (!Array.isArray(neuralMemory.learnedDealIds)) neuralMemory.learnedDealIds = [];
+      mt5SignalVotesMap = map.neuro_mt5_signal_votes ? parseJ(map.neuro_mt5_signal_votes, {}) : {};
       savedProfiles = map.neuro_profiles ? Object.assign({}, strategyProfiles, parseJ(map.neuro_profiles, {})) : JSON.parse(JSON.stringify(strategyProfiles));
       activeProfileKey = (map.neuro_active_profile && strategyProfiles[map.neuro_active_profile]) ? map.neuro_active_profile : 'balanced';
       if (map.neuro_saved_ai_keys) savedAiApiKeys = Object.assign(savedAiApiKeys, parseJ(map.neuro_saved_ai_keys, {}));
@@ -9317,6 +9366,8 @@
       if (!['risk_pct', 'manual'].includes(mt5Config.lotMode)) mt5Config.lotMode = 'risk_pct';
       mt5Config.brokerLev = Math.max(1, parseFloat(mt5Config.brokerLev) || 500);
       mt5Config.manualLot = normalizeMt5Lot(mt5Config.manualLot);
+      mt5Config.goldSym = sanitizeMt5Symbol(mt5Config.goldSym, 'XAUTUSD');
+      mt5Config.btcSym = sanitizeMt5Symbol(mt5Config.btcSym, 'BTCUSD');
       deltaTradingMode = (map.neuro_delta_mode && ['demo', 'live', 'mt5'].includes(map.neuro_delta_mode)) ? map.neuro_delta_mode : 'demo';
       chartFeedSource = map.neuro_chart_source === 'spot' ? 'spot' : (deltaTradingMode === 'mt5' ? 'spot' : 'delta');
       chartRenderMode = map.neuro_chart_render === 'tradingview' ? 'tradingview' : 'engine';
@@ -9422,7 +9473,7 @@
         fetchAdvanceSnapshotForAsset(bgAsset);
       }, 20000);
       setInterval(() => { if (isDeltaSignedApiReady()) syncDeltaAccount(false); }, 10000);
-      setInterval(() => { if (isMt5BridgeActive()) syncMt5BridgeState(false); }, 2000);
+      setInterval(() => { if (isMt5BridgeActive()) syncMt5BridgeState(false, true); }, 2000);
       setInterval(() => fetchLiveMarketNews(false), 120000);
       if (isMt5BridgeActive()) syncMt5BridgeState(false);
     })();

@@ -70,15 +70,23 @@ test('MT5 Relay enforces secret auth, validates order bounds, and completes poll
     });
     assert.equal(negSl.status, 400);
 
-    // Enqueue valid BUY command and verify EA receives + acks it once
+    // Enqueue valid BUY command (with 3-digit price precision) and verify burst position cap includes queued buys
     const buyRes = await fetch(`${base}/api/command`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
-      body: JSON.stringify({ action: 'BUY', symbol: 'XAUUSD', volume: 0.03, sl: 3645.5, tp: 3675.5 })
+      body: JSON.stringify({ action: 'BUY', symbol: 'XAUUSD', volume: 0.03, sl: 3645.125, tp: 3675.5 })
     });
     const buyJson = await buyRes.json();
     assert.equal(buyRes.status, 200);
     assert.equal(buyJson.cmd.action, 'BUY');
+    assert.equal(buyJson.cmd.sl, 3645.125);
+
+    const burstCapRes = await fetch(`${base}/api/command`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+      body: JSON.stringify({ action: 'BUY', symbol: 'BTCUSD', volume: 0.02, sl: 58000, tp: 61000 })
+    });
+    assert.equal(burstCapRes.status, 400);
 
     const poll2 = await fetch(`${base}/ea/poll`, {
       method: 'POST',
