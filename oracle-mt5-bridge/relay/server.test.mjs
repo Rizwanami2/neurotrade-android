@@ -37,6 +37,7 @@ test('MT5 Relay enforces secret auth, validates order bounds, and completes poll
         goldSym: 'XAUUSD',
         btcSym: 'BTCUSD',
         positions: [{ ticket: 7001, symbol: 'XAUUSD', side: 'LONG', lots: 0.02, entryPrice: 3650, currentPrice: 3656.25, sl: 3640, tp: 3670, profit: 12.5 }],
+        closedDeals: [{ dealTicket: 9001, positionId: 7000, symbol: 'BTCUSD', side: 'LONG', lots: 0.02, entryPrice: 59000, exitPrice: 59500, profit: 10.0, swap: 0, commission: -0.2, netProfit: 9.8, closeTime: 1795900000, brokerTime: '2026-11-30 12:30', reason: 'MT5_TP', comment: 'NeuroAuto' }],
         quotes: { XAUUSD: { bid: 3656.25, ask: 3656.55, digits: 2 }, BTCUSD: { bid: 59300, ask: 59320, digits: 1 } }
       })
     });
@@ -49,6 +50,9 @@ test('MT5 Relay enforces secret auth, validates order bounds, and completes poll
     assert.equal(st.ea.balance, 1500);
     assert.equal(st.ea.goldSym, 'XAUUSD');
     assert.equal(st.ea.quotes.XAUUSD.bid, 3656.25);
+    assert.equal(st.ea.closedDeals.length, 1);
+    assert.equal(st.ea.closedDeals[0].dealTicket, 9001);
+    assert.equal(st.ea.closedDeals[0].netProfit, 9.8);
 
     // Reject oversized gold lot (> maxLotGold 0.05)
     const tooBig = await fetch(`${base}/api/command`, {

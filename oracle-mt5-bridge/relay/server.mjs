@@ -87,6 +87,7 @@ export function createBridgeServer(options = {}) {
     profit: 0,
     currency: 'USD',
     positions: [],
+    closedDeals: [],
     quotes: {}
   };
   let pendingCommands = [];
@@ -235,6 +236,7 @@ export function createBridgeServer(options = {}) {
           goldSym: String(body.goldSym || eaState.goldSym || ''),
           btcSym: String(body.btcSym || eaState.btcSym || ''),
           positions: Array.isArray(body.positions) ? body.positions : eaState.positions,
+          closedDeals: Array.isArray(body.closedDeals) ? body.closedDeals.slice(0, 40) : eaState.closedDeals,
           quotes: (body.quotes && typeof body.quotes === 'object') ? body.quotes : eaState.quotes
         };
       }

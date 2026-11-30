@@ -3,7 +3,7 @@
 //|     Localhost HTTP Bridge EA for Oracle E2.1.Micro + NEUROTRADE  |
 //+------------------------------------------------------------------+
 #property copyright "NEUROTRADE"
-#property version   "1.41"
+#property version   "1.42"
 #property strict
 
 #include <Trade\Trade.mqh>
@@ -396,6 +396,103 @@ void ProcessPollResponse(const string respText) {
    }
 }
 
+datetime g_lastClosedScan   = 0;
+int      g_lastClosedPosCnt = -1;
+string   g_cachedClosedJson = "[]";
+
+string DealReasonToStr(long reason) {
+   if (reason == DEAL_REASON_SL)     return "MT5_SL";
+   if (reason == DEAL_REASON_TP)     return "MT5_TP";
+   if (reason == DEAL_REASON_EXPERT) return "MT5_EA";
+   if (reason == DEAL_REASON_SO)     return "MT5_SO";
+   return "MT5_CLOSED";
+}
+
+string BuildClosedDealsJson() {
+   datetime nowSrv = TimeCurrent();
+   datetime nowGmt = TimeGMT();
+   int curPosCnt = PositionsTotal();
+   if (g_lastClosedScan > 0 && curPosCnt == g_lastClosedPosCnt && (nowGmt - g_lastClosedScan) < 10) {
+      return g_cachedClosedJson;
+   }
+
+   datetime endT = nowSrv + 86400;
+   if (endT < nowGmt + 86400) endT = nowGmt + 86400;
+   datetime startT = endT - 90 * 86400;
+   if (!HistorySelect(startT, endT)) {
+      return g_cachedClosedJson;
+   }
+
+   long srvRef = (long)TimeTradeServer();
+   if (srvRef <= 0) srvRef = (long)nowSrv;
+   long srvDiff = srvRef - (long)nowGmt;
+   long brokerOffsetSec = (srvDiff >= -50400 && srvDiff <= 50400)
+      ? ((long)MathRound((double)srvDiff / 900.0) * 900)
+      : 0;
+
+   int total = HistoryDealsTotal();
+   string out = "[";
+   int exported = 0;
+
+   for (int i = total - 1; i >= 0 && exported < 25; i--) {
+      ulong dTicket = HistoryDealGetTicket(i);
+      if (dTicket == 0) continue;
+
+      long dType = HistoryDealGetInteger(dTicket, DEAL_TYPE);
+      if (dType != DEAL_TYPE_BUY && dType != DEAL_TYPE_SELL) continue;
+
+      long dEntry = HistoryDealGetInteger(dTicket, DEAL_ENTRY);
+      if (dEntry != DEAL_ENTRY_OUT && dEntry != DEAL_ENTRY_OUT_BY && dEntry != DEAL_ENTRY_INOUT) continue;
+
+      ulong posId = (ulong)HistoryDealGetInteger(dTicket, DEAL_POSITION_ID);
+      string dSym = HistoryDealGetString(dTicket, DEAL_SYMBOL);
+      double dVol = HistoryDealGetDouble(dTicket, DEAL_VOLUME);
+      double dExit = HistoryDealGetDouble(dTicket, DEAL_PRICE);
+      double dProfit = HistoryDealGetDouble(dTicket, DEAL_PROFIT);
+      double dSwap = HistoryDealGetDouble(dTicket, DEAL_SWAP);
+      double dComm = HistoryDealGetDouble(dTicket, DEAL_COMMISSION);
+      double dNet = dProfit + dSwap + dComm;
+      long dReason = HistoryDealGetInteger(dTicket, DEAL_REASON);
+      string dComment = HistoryDealGetString(dTicket, DEAL_COMMENT);
+      datetime dTime = (datetime)HistoryDealGetInteger(dTicket, DEAL_TIME);
+      long dUtcSec = (long)dTime - brokerOffsetSec;
+      string dBrokerStr = TimeToString(dTime, TIME_DATE | TIME_MINUTES);
+      StringReplace(dBrokerStr, ".", "-");
+
+      double dInPrice = 0.0;
+      for (int j = i - 1; j >= 0; j--) {
+         ulong inTicket = HistoryDealGetTicket(j);
+         if (inTicket == 0) continue;
+         if ((ulong)HistoryDealGetInteger(inTicket, DEAL_POSITION_ID) != posId) continue;
+         long inEntry = HistoryDealGetInteger(inTicket, DEAL_ENTRY);
+         if (inEntry == DEAL_ENTRY_IN || inEntry == DEAL_ENTRY_INOUT) {
+            dInPrice = HistoryDealGetDouble(inTicket, DEAL_PRICE);
+            break;
+         }
+      }
+
+      int digs = (int)SymbolInfoInteger(dSym, SYMBOL_DIGITS);
+      if (digs <= 0 || digs > 8) digs = 2;
+      string posSide = (dType == DEAL_TYPE_SELL) ? "LONG" : "SHORT";
+      string item = StringFormat(
+         "{\"dealTicket\":%I64u,\"positionId\":%I64u,\"symbol\":\"%s\",\"side\":\"%s\",\"lots\":%.2f,\"entryPrice\":%s,\"exitPrice\":%s,\"profit\":%.2f,\"swap\":%.2f,\"commission\":%.2f,\"netProfit\":%.2f,\"closeTime\":%I64d,\"brokerTime\":\"%s\",\"reason\":\"%s\",\"comment\":\"%s\"}",
+         dTicket, posId, JsonEscape(dSym), posSide, dVol,
+         DoubleToString(dInPrice, digs), DoubleToString(dExit, digs),
+         dProfit, dSwap, dComm, dNet, dUtcSec, JsonEscape(dBrokerStr),
+         DealReasonToStr(dReason), JsonEscape(dComment)
+      );
+      if (exported > 0) out += ",";
+      out += item;
+      exported++;
+   }
+
+   out += "]";
+   g_cachedClosedJson = out;
+   g_lastClosedScan = nowGmt;
+   g_lastClosedPosCnt = curPosCnt;
+   return g_cachedClosedJson;
+}
+
 string BuildStateJson() {
    long login = AccountInfoInteger(ACCOUNT_LOGIN);
    string srv = AccountInfoString(ACCOUNT_SERVER);
@@ -454,10 +551,12 @@ string BuildStateJson() {
    }
    quotesJson += "}";
 
+   string closedJson = BuildClosedDealsJson();
+
    return StringFormat(
-      "{\"login\":\"%I64d\",\"server\":\"%s\",\"company\":\"%s\",\"currency\":\"%s\",\"isDemo\":%s,\"balance\":%.2f,\"equity\":%.2f,\"freeMargin\":%.2f,\"margin\":%.2f,\"profit\":%.2f,\"goldSym\":\"%s\",\"btcSym\":\"%s\",\"positions\":%s,\"quotes\":%s}",
+      "{\"login\":\"%I64d\",\"server\":\"%s\",\"company\":\"%s\",\"currency\":\"%s\",\"isDemo\":%s,\"balance\":%.2f,\"equity\":%.2f,\"freeMargin\":%.2f,\"margin\":%.2f,\"profit\":%.2f,\"goldSym\":\"%s\",\"btcSym\":\"%s\",\"positions\":%s,\"closedDeals\":%s,\"quotes\":%s}",
       login, JsonEscape(srv), JsonEscape(comp), JsonEscape(curr), (isDemo ? "true" : "false"),
-      bal, eq, fm, mgn, pfl, JsonEscape(resolvedGold), JsonEscape(resolvedBtc), posJson, quotesJson
+      bal, eq, fm, mgn, pfl, JsonEscape(resolvedGold), JsonEscape(resolvedBtc), posJson, closedJson, quotesJson
    );
 }
 
