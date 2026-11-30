@@ -3689,6 +3689,7 @@
         },
         rightPriceScale: {
           borderColor: '#252e3f',
+          autoScale: true,
           scaleMargins: { top: 0.1, bottom: 0.12 }
         },
         timeScale: {
@@ -3733,8 +3734,18 @@
       return true;
     }
 
+    function resetChartScaleAndFit() {
+      if (!chart) return;
+      try {
+        chart.priceScale('right').applyOptions({ autoScale: true, scaleMargins: { top: 0.1, bottom: 0.12 } });
+      } catch (e) {}
+      try {
+        chart.timeScale().fitContent();
+      } catch (e) {}
+    }
+
     function fitChartView() {
-      if (chart) chart.timeScale().fitContent();
+      resetChartScaleAndFit();
     }
 
     function toggleIndicator(ind) {
@@ -4150,17 +4161,6 @@
           const loadOverlay = document.getElementById('chartLoadingOverlay');
           if (loadOverlay) loadOverlay.classList.add('hidden');
 
-          if (isFirstChartLoad || needsChartFit) {
-            const chartEl = document.getElementById('chart');
-            if (chartRenderMode === 'engine' && chartEl && chartEl.clientWidth > 0) {
-              chart.timeScale().fitContent();
-              isFirstChartLoad = false;
-              needsChartFit = false;
-            } else {
-              needsChartFit = true;
-            }
-          }
-
           if (badgeEl) badgeEl.classList.remove('offline');
           if (statusEl) {
             statusEl.textContent = chartFeedSource === 'spot'
@@ -4200,6 +4200,20 @@
           computeAdvanceSetups(currentAsset, evalCandles, evalSma, evalEma, rsiVal, atrVal);
           runMultiAgentConsensus(evalCandles, evalSma, evalEma, rsiVal, atrVal, evalDt);
           updateChartPriceLines();
+
+          if (isFirstChartLoad || needsChartFit) {
+            const chartEl = document.getElementById('chart');
+            if (chartRenderMode === 'engine' && chartEl && chartEl.clientWidth > 0) {
+              resetChartScaleAndFit();
+              if (typeof requestAnimationFrame === 'function') {
+                requestAnimationFrame(() => resetChartScaleAndFit());
+              }
+              isFirstChartLoad = false;
+              needsChartFit = false;
+            } else {
+              needsChartFit = true;
+            }
+          }
 
           if (isAutoAiConsultOn && latest.time !== lastAutoAiCandleTime && (Date.now() - lastAutoAiCallMs >= 60000)) {
             lastAutoAiCandleTime = latest.time;
@@ -7685,9 +7699,9 @@
       if (bt) bt.className = (chartRenderMode === 'tradingview') ? 'chart-src-btn active spot' : 'chart-src-btn';
 
       const gl = document.getElementById('goldAssetBtnLabel');
-      if (gl) gl.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? `🟡 ${mt5Config.goldSym || 'XAUUSD'}` : '🟡 XAUTUSD';
+      if (gl) gl.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? `🟡 ${getDisplaySymbol('XAUTUSD')}` : '🟡 XAUTUSD';
       const ax = document.getElementById('advAssetXaut');
-      if (ax) ax.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? (mt5Config.goldSym || 'XAUUSD') : 'XAUTUSD';
+      if (ax) ax.textContent = (chartFeedSource === 'spot' || deltaTradingMode === 'mt5') ? getDisplaySymbol('XAUTUSD') : 'XAUTUSD';
       const oa = document.getElementById('overlayAsset');
       if (oa) oa.textContent = getDisplaySymbol(currentAsset);
       const isSpot = chartFeedSource === 'spot';
@@ -7725,7 +7739,7 @@
         } else if (chart && chartEl.clientWidth > 0) {
           chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight || 255 });
           if (needsChartFit) {
-            chart.timeScale().fitContent();
+            resetChartScaleAndFit();
             needsChartFit = false;
           }
         }
@@ -8531,7 +8545,7 @@
           if (chart && chartEl && chartEl.clientWidth > 0) {
             chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight || 255 });
             if (needsChartFit) {
-              chart.timeScale().fitContent();
+              resetChartScaleAndFit();
               needsChartFit = false;
             }
           }
@@ -8561,6 +8575,7 @@
     function switchAsset(asset) {
       currentAsset = asset;
       isFirstChartLoad = true;
+      needsChartFit = true;
       const mt5Sl = document.getElementById('mMt5CustomSl');
       const mt5Tp = document.getElementById('mMt5CustomTp');
       if (mt5Sl) mt5Sl.value = '';
@@ -8568,13 +8583,27 @@
       document.getElementById('tabBtc').classList.toggle('active', asset === 'BTCUSD');
       document.getElementById('tabGold').classList.toggle('active', asset === 'XAUTUSD');
       document.getElementById('mOrderAsset').value = asset;
-      updateChartSourceUI();
 
       if (candleSeries) {
+        while (chartPriceLines.length > 0) {
+          try { candleSeries.removePriceLine(chartPriceLines.pop()); } catch (e) {}
+        }
+        try { candleSeries.setData([]); } catch (e) {}
+        try { smaSeries?.setData([]); emaSeries?.setData([]); dtUpperSeries?.setData([]); dtLowerSeries?.setData([]); } catch (e) {}
         candleSeries.applyOptions({
           priceFormat: { type: 'price', precision: asset === 'XAUTUSD' ? 2 : 1, minMove: asset === 'XAUTUSD' ? 0.01 : 0.5 }
         });
       }
+      if (chart) {
+        try { chart.priceScale('right').applyOptions({ autoScale: true }); } catch (e) {}
+      }
+      const loadOv = document.getElementById('chartLoadingOverlay');
+      if (loadOv && chartRenderMode === 'engine') {
+        loadOv.textContent = `⏳ Loading ${getDisplaySymbol(asset)} chart...`;
+        loadOv.classList.remove('hidden');
+      }
+      updateChartSourceUI();
+      if (chartRenderMode === 'tradingview') renderTradingViewWidget();
       switchAdvanceAsset(asset);
       fetchHtfRegime(asset);
       syncActiveStreamConnection();
